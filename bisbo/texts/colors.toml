@@ -1,0 +1,80 @@
+# Textos das cores (loja e inventário).
+# As regras de edição estão no começo do common.toml.
+# A paleta e os preços ficam em bisbo/catalog/colors.toml.
+
+# Loja de cores.
+# Campos aceitos nas linhas: {nome}, {codigo}, {preco}
+# Campos aceitos no title e no footer: {pagina}, {paginas}
+[shop]
+# Botão da categoria na tela inicial da loja (até 80 caracteres).
+category = "Cores"
+title = "🎨 Loja de cores"
+footer = "Página {pagina} de {paginas}"
+# Primeira linha da loja (cor livre). Campo aceito: {preco}
+custom_line = """
+🖌️ **Cor livre** — {preco}
+*Escolha qualquer cor e dê um nome a ela.*"""
+line_buyable = "**{nome}** `{codigo}` — {preco}"
+line_owned = "✅ **{nome}** `{codigo}` — Você já tem"
+# Botão da cor livre (até 80 caracteres).
+custom_button = "Cor livre"
+# Menu de escolha (até 150 caracteres).
+select_placeholder = "Escolha uma cor da paleta para comprar"
+select_empty = "Nada para comprar nesta página"
+
+# Formulário da cor livre.
+# Limites do Discord: title e *_label até 45; *_placeholder até 100.
+[custom_modal]
+title = "Cor livre"
+code_label = "Código da cor (ex.: #FF8800)"
+code_placeholder = "#FF8800"
+name_label = "Nome da cor (até 32 caracteres)"
+name_placeholder = "Ex.: Pôr do Sol"
+
+# Confirmação de compra (só a pessoa vê; o embed já vem na cor).
+# Campos: {nome}, {codigo}, {preco}
+[confirm]
+title = "🎨 Confirmar compra"
+description = """
+Comprar a cor **{nome}** `{codigo}` por **{preco}**?
+A barra deste aviso já está nessa cor.
+O pagamento sai da carteira; se não der, do banco; se não der, dos dois."""
+# Botões (até 80 caracteres).
+confirm = "Comprar"
+cancel = "Cancelar"
+
+# Depois da compra. Campos: {membro}, {nome}, {codigo}
+[purchased]
+title = "✅ Cor comprada!"
+description = "Agora **{nome}** `{codigo}` é sua. Use `/perfil cor` para ver suas cores e escolher."
+# Anúncio público no canal onde a loja foi aberta.
+announce_title = "🛍️ Compra na loja"
+announce = "{membro} comprou a cor **{nome}** `{codigo}`!"
+
+# /perfil cor (lista). Campo no title: {nome}
+# Campos nas linhas: {numero}, {cor}, {codigo}
+# Campos no footer: {pagina}, {paginas}
+[list]
+title = "🎨 Cores de {nome}"
+empty = "Nenhuma cor comprada ainda."
+line = "`{numero}.` **{cor}** `{codigo}`"
+line_equipped = "`{numero}.` **{cor}** `{codigo}` ⭐ em uso"
+footer = "/perfil cor numero: N usa a cor · 0 volta para a padrão · Página {pagina} de {paginas}"
+
+# /perfil cor numero: N. Campos: {cor}, {codigo}
+[equip]
+equipped_title = "🎨 Cor escolhida"
+equipped_description = "Agora você está usando **{cor}** `{codigo}`."
+removed_title = "🎨 Cor padrão"
+removed_description = "Você voltou para a cor padrão do bot."
+
+# Erros (só quem usou vê).
+# Campos aceitos: {numero}, {codigo}, {preco}, {carteira}, {banco}
+[errors]
+title = "⚠️ Não deu"
+invalid_number = "Você não tem uma cor com o número **{numero}**. Veja a lista com `/perfil cor`."
+invalid_hex = "Código inválido. Use o formato `#RRGGBB` (ex.: `#FF8800`)."
+invalid_name = "O nome da cor precisa ter de 1 a 32 caracteres."
+already_owned = "Você já tem a cor `{codigo}`."
+not_for_sale = "Essa cor não está à venda."
+insufficient = "CP insuficiente. Preço: **{preco}** · Carteira: **{carteira}** · Banco: **{banco}**."

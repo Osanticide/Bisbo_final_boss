@@ -1,0 +1,265 @@
+"""Classe principal do Bisbo Final Boss."""
+
+import logging
+from collections.abc import Awaitable, Callable
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+from bisbo.catalog import ColorCatalog, TitleCatalog
+from bisbo.colors.repository import ColorRepository
+from bisbo.colors.service import ColorService
+from bisbo.config import Config
+from bisbo.database.migrations import apply_migrations
+from bisbo.database.pool import Database
+from bisbo.economy.repository import EconomyRepository
+from bisbo.economy.service import EconomyService
+from bisbo.profiles.repository import ProfileRepository
+from bisbo.profiles.service import ProfileService
+from bisbo.texts import Texts
+from bisbo.titles.repository import TitleRepository
+from bisbo.titles.service import TitleService
+from bisbo.ui.embeds import error_embed, person_color
+
+log = logging.getLogger(__name__)
+
+# Módulos carregados ao ligar. Cada entrega nova acrescenta o seu aqui.
+EXTENSIONS = (
+    "bisbo.cogs.profile",
+    "bisbo.cogs.afk",
+    "bisbo.cogs.economy",
+    "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
+)
+
+ShutdownHook = Callable[[], Awaitable[None]]
+
+
+class BisboTree(app_commands.CommandTree):
+    """Árvore de slash commands com regras que valem para todos os comandos."""
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        # Qualquer comando usado no servidor cria o perfil de quem usou.
+        bot = interaction.client
+        if (
+            isinstance(bot, BisboBot)
+            and interaction.guild_id == bot.config.guild_id
+            and bot.profiles.can_have_profile(
+                user_id=interaction.user.id, is_bot=interaction.user.bot
+            )
+        ):
+            try:
+                await bot.profiles.ensure(interaction.user.id)
+            except Exception:
+                # Não impede o comando de rodar; só registra o problema.
+                log.exception("Falha ao garantir o perfil de %s.", interaction.user.id)
+
+        return True
+
+    async def on_error(
+        self,
+        interaction: discord.Interaction,
+        error: app_commands.AppCommandError,
+    ) -> None:
+        command = interaction.command.qualified_name if interaction.command else "?"
+        log.error("Erro no comando /%s.", command, exc_info=error)
+
+        bot = interaction.client
+        if not isinstance(bot, BisboBot):
+            return
+
+        embed = error_embed(bot.texts)
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(embed=embed, ephemeral=True)
+            else:
+                await interaction.response.send_message(embed=embed, ephemeral=True)
+        except discord.HTTPException:
+            pass
+
+
+class BisboBot(commands.Bot):
+    def __init__(
+        self,
+        config: Config,
+        texts: Texts,
+        title_catalog: TitleCatalog,
+        color_catalog: ColorCatalog,
+    ):
+        intents = discord.Intents.default()
+        intents.members = True  # lista de membros e entradas/saídas
+        intents.message_content = True  # saber se a mensagem tem texto
+
+        super().__init__(
+            command_prefix=commands.when_mentioned,
+            intents=intents,
+            help_command=None,
+            tree_cls=BisboTree,
+            allowed_mentions=discord.AllowedMentions(everyone=False, roles=False),
+        )
+
+        self.config = config
+        self.texts = texts
+        self.title_catalog = title_catalog
+        self.color_catalog = color_catalog
+        self.db = Database(config.database_url)
+        self._profiles: ProfileService | None = None
+        self._economy: EconomyService | None = None
+        self._titles: TitleService | None = None
+        self._colors: ColorService | None = None
+        self._shutdown_hooks: list[ShutdownHook] = []
+
+    # --- acesso aos serviços ------------------------------------------------
+
+    @property
+    def profiles(self) -> ProfileService:
+        if self._profiles is None:
+            raise RuntimeError("O serviço de perfis ainda não foi iniciado.")
+        return self._profiles
+
+    @property
+    def economy(self) -> EconomyService:
+        if self._economy is None:
+            raise RuntimeError("O serviço de economia ainda não foi iniciado.")
+        return self._economy
+
+    @property
+    def titles(self) -> TitleService:
+        if self._titles is None:
+            raise RuntimeError("O serviço de títulos ainda não foi iniciado.")
+        return self._titles
+
+    @property
+    def colors(self) -> ColorService:
+        if self._colors is None:
+            raise RuntimeError("O serviço de cores ainda não foi iniciado.")
+        return self._colors
+
+    async def person_color(self, user_id: int) -> discord.Color:
+        """Cor de perfil de alguém, para a regra "embeds da pessoa usam a cor dela"."""
+
+        profile = await self.profiles.get(user_id)
+        return person_color(profile.color if profile else None)
+
+    @property
+    def guild(self) -> discord.Guild | None:
+        """O servidor configurado no .env (None se o bot não estiver nele)."""
+
+        return self.get_guild(self.config.guild_id)
+
+    @property
+    def afk_channel(self) -> discord.VoiceChannel | None:
+        """Canal AFK: o do .env, se preenchido; senão, o Canal inativo do servidor."""
+
+        guild = self.guild
+        if guild is None:
+            return None
+
+        if self.config.afk_channel_id is not None:
+            channel = guild.get_channel(self.config.afk_channel_id)
+            return channel if isinstance(channel, discord.VoiceChannel) else None
+
+        return guild.afk_channel
+
+    @property
+    def level_up_channel(self) -> discord.TextChannel | None:
+        """Canal dos avisos de nível ganhos em call (LEVEL_UP_CHANNEL_ID)."""
+
+        guild = self.guild
+        if guild is None or self.config.level_up_channel_id is None:
+            return None
+
+        channel = guild.get_channel(self.config.level_up_channel_id)
+        return channel if isinstance(channel, discord.TextChannel) else None
+
+    # --- rotinas de desligamento --------------------------------------------
+
+    def add_shutdown_hook(self, hook: ShutdownHook) -> None:
+        self._shutdown_hooks.append(hook)
+
+    def remove_shutdown_hook(self, hook: ShutdownHook) -> None:
+        if hook in self._shutdown_hooks:
+            self._shutdown_hooks.remove(hook)
+
+    # --- ciclo de vida ------------------------------------------------------
+
+    async def setup_hook(self) -> None:
+        await self.db.connect()
+        await apply_migrations(self.db.pool)
+
+        # setup_hook roda depois do login, então self.user já existe.
+        assert self.user is not None
+        self._profiles = ProfileService(
+            ProfileRepository(self.db.pool),
+            bot_user_id=self.user.id,
+        )
+        economy_repository = EconomyRepository(self.db.pool)
+        self._economy = EconomyService(economy_repository, bot_user_id=self.user.id)
+        self._titles = TitleService(
+            self.title_catalog,
+            TitleRepository(self.db.pool),
+            economy_repository,
+            bot_user_id=self.user.id,
+        )
+        self._colors = ColorService(
+            self.color_catalog,
+            ColorRepository(self.db.pool),
+            economy_repository,
+            bot_user_id=self.user.id,
+        )
+        # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
+        await self._titles.grant_all_level_titles()
+
+        for extension in EXTENSIONS:
+            await self.load_extension(extension)
+            log.info("Módulo carregado: %s", extension)
+
+        guild = discord.Object(id=self.config.guild_id)
+        self.tree.copy_global_to(guild=guild)
+        try:
+            synced = await self.tree.sync(guild=guild)
+        except discord.Forbidden:
+            log.error(
+                "Não consegui sincronizar os comandos no servidor %s. "
+                "O bot foi convidado com o escopo applications.commands?",
+                self.config.guild_id,
+            )
+        else:
+            log.info("%d comando(s) sincronizado(s) com o servidor.", len(synced))
+
+    async def on_ready(self) -> None:
+        log.info("Bisbo Final Boss online como %s (ID %s).", self.user, self.user.id)
+
+        if self.guild is None:
+            log.error(
+                "O bot não está no servidor configurado (DISCORD_GUILD_ID=%s). "
+                "Convide-o pelo link gerado no OAuth2 do Developer Portal.",
+                self.config.guild_id,
+            )
+            return
+
+        if self.afk_channel is None:
+            log.warning(
+                "Nenhum canal AFK encontrado (AFK_CHANNEL_ID ou Canal inativo do servidor). "
+                "O tempo em call conta em todos os canais e ninguém é movido."
+            )
+        if self.level_up_channel is None:
+            log.warning(
+                "LEVEL_UP_CHANNEL_ID vazio ou inválido: avisos de nível ganhos em call "
+                "não serão enviados."
+            )
+
+    async def on_message(self, message: discord.Message) -> None:
+        # O bot só usa slash commands: não processa comandos de prefixo.
+        # Os módulos continuam recebendo as mensagens pelos seus listeners.
+        return
+
+    async def close(self) -> None:
+        for hook in list(self._shutdown_hooks):
+            try:
+                await hook()
+            except Exception:
+                log.exception("Falha numa rotina de desligamento.")
+
+        await super().close()
+        await self.db.close()

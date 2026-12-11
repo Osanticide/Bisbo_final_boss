@@ -1,0 +1,10 @@
+# Textos da loja do perfil (tela inicial com as categorias).
+# As regras de edição estão no começo do common.toml.
+# Os textos de cada categoria ficam no arquivo dela (ex.: titles.toml).
+
+[home]
+title = "🛒 Loja do perfil"
+description = "Escolha uma categoria abaixo."
+footer = "Loja"
+# Botão para voltar a esta tela (até 80 caracteres).
+back = "Voltar"

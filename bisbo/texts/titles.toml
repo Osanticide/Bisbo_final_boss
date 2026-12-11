@@ -1,0 +1,70 @@
+# Textos dos títulos (loja e inventário).
+# As regras de edição estão no começo do common.toml.
+# A lista de títulos em si fica em bisbo/catalog/titles.toml.
+
+# Loja de títulos.
+# Campos aceitos nas linhas: {nome}, {descricao}, {preco}, {nivel}
+# Campos aceitos no footer: {pagina}, {paginas}
+[shop]
+# Botão da categoria na tela inicial da loja (até 80 caracteres).
+category = "Títulos"
+title = "🎖️ Loja de títulos"
+footer = "Página {pagina} de {paginas}"
+line_buyable = """
+**{nome}** — {preco}
+*{descricao}*"""
+line_owned = """
+✅ **{nome}** — Você já tem
+*{descricao}*"""
+line_locked = """
+🔒 **{nome}** — Nível {nivel}
+*{descricao}*"""
+# Menu de escolha (até 150 caracteres).
+select_placeholder = "Escolha um título para comprar"
+select_empty = "Nada para comprar nesta página"
+
+# Confirmação de compra (só a pessoa vê). Campos: {nome}, {preco}
+[confirm]
+title = "🛒 Confirmar compra"
+description = """
+Comprar o título **{nome}** por **{preco}**?
+O pagamento sai da carteira; se não der, do banco; se não der, dos dois."""
+# Botões (até 80 caracteres).
+confirm = "Comprar"
+cancel = "Cancelar"
+
+# Depois da compra. Campos: {membro}, {nome}
+[purchased]
+title = "✅ Título comprado!"
+description = "Agora **{nome}** é seu. Use `/perfil titulo` para ver seus títulos e equipar."
+# Anúncio público no canal onde a loja foi aberta.
+announce_title = "🛍️ Compra na loja"
+announce = "{membro} comprou o título **{nome}**!"
+
+# /perfil titulo (lista). Campos no title: {nome}
+# Campos nas linhas: {numero}, {titulo}
+# Campos no footer: {pagina}, {paginas}
+[list]
+title = "🎖️ Títulos de {nome}"
+empty = "Nenhum título ainda."
+line = "`{numero}.` {titulo}"
+line_equipped = "`{numero}.` **{titulo}** ⭐ equipado"
+unknown = "*título removido*"
+footer = "/perfil titulo numero: N equipa · 0 tira o título · Página {pagina} de {paginas}"
+
+# /perfil titulo numero: N. Campo aceito: {titulo}
+[equip]
+equipped_title = "🎖️ Título equipado"
+equipped_description = "Agora você está usando **{titulo}**."
+removed_title = "🧹 Título removido"
+removed_description = "Você está sem título."
+
+# Erros (só quem usou vê).
+# Campos aceitos: {numero}, {preco}, {carteira}, {banco}
+[errors]
+title = "⚠️ Não deu"
+invalid_number = "Você não tem um título com o número **{numero}**. Veja a lista com `/perfil titulo`."
+title_gone = "Esse título não existe mais."
+already_owned = "Você já tem esse título."
+not_for_sale = "Esse título não está à venda."
+insufficient = "CP insuficiente. Preço: **{preco}** · Carteira: **{carteira}** · Banco: **{banco}**."

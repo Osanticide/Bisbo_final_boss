@@ -1,0 +1,63 @@
+# Textos do módulo de perfil.
+# As regras de edição estão no começo do common.toml.
+
+# /perfil ver
+# Campos aceitos em todos os textos desta seção:
+# {membro} (menção), {nome}, {nivel}, {xp}, {necessario}, {faltam}, {barra},
+# {carteira}, {banco}, {patrimonio}
+[view]
+title = "Perfil de {nome}"
+# Usado no lugar de title quando a pessoa tem título equipado.
+# Campos: os de cima e {titulo}
+title_with_title = "Perfil de {nome} · 〔{titulo}〕"
+identity_name = "👤 Identidade"
+identity_value = """
+**Usuário:** {membro}
+**Nível:** {nivel}"""
+xp_name = "✨ Experiência"
+xp_value = """
+{barra}
+**{xp} / {necessario} XP**
+Faltam **{faltam} XP** para o próximo nível."""
+economy_name = "💰 Economia"
+economy_value = """
+**Carteira:** {carteira}
+**Banco:** {banco}
+**Patrimônio:** {patrimonio}"""
+footer = "Perfil"
+
+# Quando alguém usa /perfil ver em um bot.
+[no_profile]
+title = "🤖 Sem perfil"
+description = "Bots não têm perfil."
+
+# Aviso de nível novo.
+# Campos aceitos em todos os textos desta seção:
+# {membro} (menção), {nome}, {nivel}, {niveis} (quantos subiu),
+# {faltam} (XP para o próximo), {proximo} (número do próximo nível)
+[level_up]
+# Texto fora do embed. É ele que notifica a pessoa (por isso a menção).
+content = "{membro}"
+title = "🎉 Subiu de nível!"
+# Usado quando sobe 1 nível.
+description_single = "{membro} chegou ao **nível {nivel}**!"
+# Usado quando sobe 2 ou mais níveis de uma vez.
+description_multiple = "{membro} subiu **{niveis} níveis** e chegou ao **nível {nivel}**!"
+next_level = "Faltam **{faltam} XP** para o nível {proximo}."
+# Linha extra quando o nível dá título(s) novo(s). Campo: {titulos}
+new_titles = "🎖️ Novo título: **{titulos}**"
+footer = "Nível"
+
+# /perfil bio (formulário)
+# Limites do Discord: modal_title e input_label até 45 caracteres;
+# input_placeholder até 100.
+[bio]
+modal_title = "Sua bio"
+input_label = "Bio (deixe vazio para apagar)"
+input_placeholder = "Escreva algo sobre você. Links e formatação valem!"
+
+# Confirmação (só a pessoa vê). Campo aceito em saved_description: {bio}
+saved_title = "✅ Bio atualizada"
+saved_description = "{bio}"
+cleared_title = "🧹 Bio apagada"
+cleared_description = "Sua bio agora está vazia."

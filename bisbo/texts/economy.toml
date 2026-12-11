@@ -1,0 +1,96 @@
+# Textos do módulo de economia.
+# As regras de edição estão no começo do common.toml.
+
+# Nomes das contas.
+[accounts]
+wallet = "carteira"
+bank = "banco"
+# Usados em frases como "Você não tem 10,00 CP na carteira".
+wallet_in = "na carteira"
+bank_in = "no banco"
+
+# /saldo
+# Campos aceitos no title: {membro}, {nome}
+[balance]
+title = "💰 Saldo de {nome}"
+wallet_name = "👛 Carteira"
+bank_name = "🏦 Banco"
+total_name = "💎 Patrimônio"
+footer = "Economia"
+
+# /depositar — campos: {valor} (debitado), {liquido} (o que entrou), {taxa}
+[deposit]
+title = "🏦 Depósito feito"
+description = """
+Saíram **{valor}** da carteira.
+Entraram **{liquido}** no banco.
+Taxa do Bisbo (5%): **{taxa}**"""
+
+# /sacar — campos: {valor} (debitado), {liquido} (o que entrou), {taxa}
+[withdraw]
+title = "👛 Saque feito"
+description = """
+Saíram **{valor}** do banco.
+Entraram **{liquido}** na carteira.
+Taxa do Bisbo (5%): **{taxa}**"""
+
+# /transferir
+# Campos: {membro} (quem recebeu), {nome}, {valor} (debitado de você),
+# {liquido} (o que a pessoa recebeu), {taxa}, {conta} (carteira ou banco)
+[transfer]
+title = "💸 Transferência feita"
+description = """
+{membro} recebeu **{liquido}** ({conta}).
+Debitado de você: **{valor}** ({conta})
+Taxa do Bisbo (5%): **{taxa}**"""
+
+# /extrato
+# Campos aceitos no title e no footer: {nome}, {pagina}, {paginas}
+[statement]
+title = "📜 Extrato de {nome}"
+empty = "Nenhuma movimentação ainda."
+footer = "Página {pagina} de {paginas}"
+# Cada linha. Campos: {data}, {emoji}, {tipo}, {valor}, {conta}
+line = "{data} {emoji} **{tipo}** · {valor} ({conta})"
+
+# Nome de cada tipo de movimentação.
+# Campos aceitos: {outro} (a outra pessoa), {item} (o que foi comprado)
+[statement.kinds]
+deposit = "Depósito"
+withdraw = "Saque"
+transfer_out = "Transferência para {outro}"
+transfer_in = "Transferência de {outro}"
+fee = "Taxa recebida de {outro}"
+admin_grant = "CP dado pelo admin"
+purchase = "Compra · {item}"
+sale = "Venda para {outro} · {item}"
+
+# Emoji de cada tipo de movimentação.
+[statement.emojis]
+deposit = "🏦"
+withdraw = "👛"
+transfer_out = "📤"
+transfer_in = "📥"
+fee = "🧾"
+admin_grant = "🎁"
+purchase = "🛒"
+sale = "🏪"
+
+# Mensagens de erro (só quem usou o comando vê).
+# Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")
+[errors]
+title = "⚠️ Não deu"
+invalid_amount = "Valor inválido. Use um número (como `10`, `10,50` ou `10.50`), `tudo` ou `metade`."
+below_minimum = "O valor mínimo é **0,01 CP**."
+empty_account = "Você não tem CP {conta}."
+insufficient = "Você não tem **{valor}** {conta}. Saldo: **{saldo}**."
+fee_too_high = "Esse valor é pequeno demais para cobrir a taxa de 5%."
+self_transfer = "Você não pode transferir CP para si mesmo."
+bot_transfer = "Não dá para transferir CP para bots."
+
+# /admin dar-cp (temporário, até a ferramenta CLI existir)
+# Campos aceitos: {membro}, {nome}, {valor}
+[admin]
+not_owner = "Só o dono do bot pode usar este comando."
+grant_title = "✅ CP adicionado"
+grant_description = "{membro} recebeu **{valor}** na carteira."

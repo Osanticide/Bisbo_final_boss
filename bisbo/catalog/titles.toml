@@ -1,0 +1,111 @@
+# Catálogo de títulos.
+#
+# Cada título começa com [titulos.IDENTIFICADOR].
+# O identificador é o que fica salvo no banco: use só letras minúsculas
+# sem acento, números e _ — e NUNCA troque depois que alguém tiver o título.
+#
+# Campos:
+#   nome       como aparece no perfil (até 40 caracteres)
+#   descricao  texto curto mostrado na loja (até 100 caracteres)
+#   preco      preço em CP (títulos à venda), ex.: 500 ou 750.50
+#   nivel      nível que desbloqueia (títulos de nível; não são vendidos)
+#   na_loja    opcional. false = sai da loja, mas quem já tem continua
+#              com ele (padrão: true)
+#
+# Cada título tem preco OU nivel, nunca os dois.
+# Para criar um título novo, é só acrescentar um bloco e reiniciar o bot.
+# Títulos de nível novos são dados (sem aviso) a quem já passou do nível.
+
+# --- À venda ----------------------------------------------------------------
+
+[titulos.cacador_de_memes]
+nome = "Caçador de Memes"
+descricao = "Sempre tem a figurinha certa na hora certa."
+preco = 500
+
+[titulos.rei_do_chat]
+nome = "Rei do Chat"
+descricao = "Nenhuma conversa morre enquanto ele estiver por perto."
+preco = 600
+
+[titulos.fantasma_da_call]
+nome = "Fantasma da Call"
+descricao = "Está na call, mas ninguém sabe se está ouvindo."
+preco = 600
+
+[titulos.colecionador]
+nome = "Colecionador"
+descricao = "Gosta de ter um pouco de tudo."
+preco = 700
+
+[titulos.apostador_nato]
+nome = "Apostador Nato"
+descricao = "A sorte é uma questão de insistência."
+preco = 750
+
+[titulos.magnata_em_treino]
+nome = "Magnata em Treino"
+descricao = "O primeiro milhão está logo ali."
+preco = 800
+
+[titulos.lenda_do_servidor]
+nome = "Lenda do Servidor"
+descricao = "Contam histórias sobre ele nos canais antigos."
+preco = 900
+
+[titulos.bispo_supremo]
+nome = "Bispo Supremo"
+descricao = "Anda na diagonal e não pede licença."
+preco = 1000
+
+# --- Por nível (não são vendidos) --------------------------------------------
+
+[titulos.nivel_10]
+nome = "Aprendiz"
+descricao = "Chegou ao nível 10."
+nivel = 10
+
+[titulos.nivel_20]
+nome = "Veterano"
+descricao = "Chegou ao nível 20."
+nivel = 20
+
+[titulos.nivel_30]
+nome = "Experiente"
+descricao = "Chegou ao nível 30."
+nivel = 30
+
+[titulos.nivel_40]
+nome = "Especialista"
+descricao = "Chegou ao nível 40."
+nivel = 40
+
+[titulos.nivel_50]
+nome = "Mestre"
+descricao = "Chegou ao nível 50."
+nivel = 50
+
+[titulos.nivel_60]
+nome = "Grão-Mestre"
+descricao = "Chegou ao nível 60."
+nivel = 60
+
+[titulos.nivel_70]
+nome = "Lenda Viva"
+descricao = "Chegou ao nível 70."
+nivel = 70
+
+[titulos.nivel_80]
+nome = "Mítico"
+descricao = "Chegou ao nível 80."
+nivel = 80
+
+[titulos.nivel_90]
+nome = "Imortal"
+descricao = "Chegou ao nível 90."
+nivel = 90
+
+[titulos.nivel_100]
+nome = "Final Boss"
+descricao = "Chegou ao nível 100."
+nivel = 100

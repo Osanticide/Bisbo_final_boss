@@ -1,0 +1,21 @@
+# Textos gerais do bot (usados por todos os módulos).
+#
+# Como editar:
+# - Campos entre chaves, como {secao}, são preenchidos pelo bot.
+#   Cada texto só aceita os campos listados no comentário acima dele.
+# - Para escrever uma chave de verdade no texto, use {{ e }}.
+# - Onde o valor for uma lista [...], o bot sorteia uma das opções.
+# - Texto de várias linhas: use três aspas """ ... """.
+# - Depois de editar, reinicie o bot. Se algo estiver errado,
+#   ele avisa no terminal e não liga.
+
+bot_name = "Bisbo Final Boss"
+
+# Rodapé dos embeds. Campos: {bot}, {secao}
+footer = "{bot} • {secao}"
+
+warning_title = "⚠️ Atenção"
+
+[errors]
+generic_title = "❌ Algo deu errado"
+generic = "Não consegui concluir esse comando. Tente de novo em instantes."

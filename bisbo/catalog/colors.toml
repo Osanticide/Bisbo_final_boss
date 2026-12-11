@@ -1,0 +1,67 @@
+# Catálogo de cores do perfil.
+#
+# Preços (iguais para todas as cores da paleta):
+#   preco_paleta   preço de cada cor da paleta
+#   preco_livre    preço da cor livre (a pessoa escolhe o código e o nome)
+#
+# Cada cor da paleta começa com [cores.IDENTIFICADOR].
+# Use só letras minúsculas sem acento, números e _ no identificador.
+#
+# Campos:
+#   nome     como aparece na loja e na lista (até 32 caracteres)
+#   codigo   a cor, no formato "#RRGGBB" (ex.: "#E0115F")
+#   na_loja  opcional. false = sai da loja (quem comprou continua com ela)
+#
+# Quem compra uma cor guarda o nome e o código daquele momento: mudar o
+# código aqui depois não muda a cor de quem já comprou.
+
+preco_paleta = 500
+preco_livre = 1500
+
+[cores.vermelho_rubi]
+nome = "Vermelho Rubi"
+codigo = "#E0115F"
+
+[cores.laranja_brasa]
+nome = "Laranja Brasa"
+codigo = "#FF6F1A"
+
+[cores.amarelo_ouro]
+nome = "Amarelo Ouro"
+codigo = "#FFC72C"
+
+[cores.verde_esmeralda]
+nome = "Verde Esmeralda"
+codigo = "#2ECC71"
+
+[cores.verde_menta]
+nome = "Verde Menta"
+codigo = "#7FFFD4"
+
+[cores.azul_celeste]
+nome = "Azul Celeste"
+codigo = "#4FC3F7"
+
+[cores.azul_meia_noite]
+nome = "Azul Meia-noite"
+codigo = "#1E3A8A"
+
+[cores.roxo_ametista]
+nome = "Roxo Ametista"
+codigo = "#9B59B6"
+
+[cores.rosa_chiclete]
+nome = "Rosa Chiclete"
+codigo = "#FF69B4"
+
+[cores.marrom_cafe]
+nome = "Marrom Café"
+codigo = "#6F4E37"
+
+[cores.cinza_grafite]
+nome = "Cinza Grafite"
+codigo = "#4B4F54"
+
+[cores.branco_neve]
+nome = "Branco Neve"
+codigo = "#F5F7FA"

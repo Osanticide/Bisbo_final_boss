@@ -1,0 +1,79 @@
+"""Estruturas de dados da economia."""
+
+import uuid
+from dataclasses import dataclass, fields
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any, Mapping
+
+
+class Account(StrEnum):
+    WALLET = "wallet"
+    BANK = "bank"
+
+
+class EntryKind(StrEnum):
+    DEPOSIT = "deposit"
+    WITHDRAW = "withdraw"
+    TRANSFER_OUT = "transfer_out"
+    TRANSFER_IN = "transfer_in"
+    FEE = "fee"
+    ADMIN_GRANT = "admin_grant"
+    PURCHASE = "purchase"
+    SALE = "sale"  # o Bisbo recebendo o valor de uma compra
+
+
+@dataclass(frozen=True, slots=True)
+class Balance:
+    wallet: Decimal
+    bank: Decimal
+
+    @property
+    def total(self) -> Decimal:
+        return self.wallet + self.bank
+
+    def get(self, account: Account) -> Decimal:
+        return self.wallet if account is Account.WALLET else self.bank
+
+
+@dataclass(frozen=True, slots=True)
+class Change:
+    """Uma mudança de saldo a aplicar (vira uma linha no extrato)."""
+
+    user_id: int
+    account: Account
+    amount: Decimal
+    kind: EntryKind
+    operation_id: uuid.UUID
+    counterparty_id: int | None = None
+    fee: Decimal | None = None
+    note: str | None = None  # ex.: nome do item comprado
+
+
+@dataclass(frozen=True, slots=True)
+class LedgerEntry:
+    id: int
+    user_id: int
+    account: str
+    amount: Decimal
+    balance_after: Decimal
+    kind: str
+    counterparty_id: int | None
+    fee: Decimal | None
+    note: str | None
+    created_at: datetime
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, Any]) -> "LedgerEntry":
+        return cls(**{field.name: record[field.name] for field in fields(cls)})
+
+
+@dataclass(frozen=True, slots=True)
+class MoveResult:
+    """Resultado de depósito, saque ou transferência."""
+
+    amount: Decimal  # total debitado
+    fee: Decimal  # taxa do Bisbo
+    net: Decimal  # o que chegou no destino
+    source: Account

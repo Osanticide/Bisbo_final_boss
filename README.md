@@ -1,0 +1,173 @@
+# Bisbo Final Boss
+
+Bot de Discord em Python, feito para um único servidor.
+Organizado em pilares (administração, jogos e lazer, economia e perfil)
+sobre um núcleo comum.
+
+## Estado atual
+
+### Entrega 1 — esqueleto e base do perfil
+- Conexão com PostgreSQL e migrações numeradas.
+- Criação automática de perfil (primeira mensagem, primeiro comando,
+  entrada no servidor e `/perfil ver` em quem ainda não tem perfil).
+- Bots não têm perfil, exceto o próprio Bisbo Final Boss.
+- Quem sai do servidor mantém o perfil, marcado como fora.
+- Estatísticas: mensagens válidas, tempo em call e data de criação.
+- Comando `/perfil ver [membro]`.
+
+### Entrega 2 — XP por mensagem e aviso de nível
+- 10 XP a cada 5 mensagens válidas, sem tempo de espera entre elas.
+- Curva de nível: `15 × nível`; o XP que sobra passa para o próximo nível.
+- Aviso de nível novo em embed, no canal da mensagem, notificando a pessoa.
+- XP retroativo das mensagens contadas antes da entrega 2 (sem aviso).
+- Textos do bot em arquivos TOML (`bisbo/texts/`).
+
+### Entrega 3 — XP por call e AFK automático
+- 22 XP a cada 10 minutos em call; o tempo acumula entre entradas.
+- O canal AFK não conta (nem XP, nem tempo em call).
+- XP retroativo do tempo em call contado antes da entrega 3 (sem aviso).
+- Aviso de nível ganho em call no canal `LEVEL_UP_CHANNEL_ID`.
+- Vai para o AFK, sem aviso: quem está sozinho na call há 2 horas
+  (bots não contam como companhia) ou mutado/ensurdecido há 30 minutos
+  (pela própria pessoa ou pela moderação).
+- "Sem falar por 30 minutos" fica com o próprio Discord: Configurações do
+  servidor → Visão geral → Tempo limite de inatividade.
+- O bot precisa da permissão **Mover membros**.
+
+### Entrega 4 — bio
+- `/perfil bio` abre um formulário já preenchido com a bio atual.
+- Até 100 caracteres; deixar vazio e salvar apaga a bio.
+- Quebras de linha, links e formatação do Discord são permitidos; o perfil
+  mostra a bio exatamente como foi escrita.
+- A confirmação aparece só para quem editou.
+
+### Entrega 5A — economia básica
+- CP com centavos, em carteira e banco (sem juros).
+- `/saldo [membro]`, `/depositar valor`, `/sacar valor`,
+  `/transferir origem valor membro` e `/extrato` (só o seu, 10 por página).
+- Valores: `10`, `10,50`, `10.50`, `tudo` ou `metade`. O valor digitado é o
+  total debitado.
+- Taxa de 5% em depósito, saque e transferência, que vai para a carteira do Bisbo.
+- Na transferência, quem recebe ganha na mesma conta de onde saiu.
+- Não dá para transferir para si mesmo nem para bots (incluindo o Bisbo).
+- Toda movimentação fica no extrato (tabela `ledger_entries`).
+- O `/perfil ver` mostra carteira, banco e patrimônio.
+- **Temporário:** `/admin dar-cp membro valor`, só para o dono do bot,
+  até a ferramenta CLI existir.
+
+### Entrega 5B — títulos
+- Catálogo em `bisbo/catalog/titles.toml` (nome, descrição, preço ou nível).
+  Para criar ou mudar títulos, edite o arquivo e reinicie o bot.
+- `/perfil loja`: loja do perfil por categorias. Em Títulos: lista em
+  páginas → escolha no menu → confirmação → compra. Só quem abriu vê; a
+  compra é anunciada no canal.
+- Pagamento: carteira; se não der, banco; se não der, os dois juntos.
+  O CP vai para a carteira do Bisbo.
+- Títulos de nível (10 a 100): entram no inventário ao subir e aparecem no
+  aviso de nível. Ao ligar, quem já passou do nível recebe (sem aviso).
+- `/perfil titulo`: lista pública dos seus títulos, numerada pela ordem em
+  que você conseguiu. `numero: N` equipa; `numero: 0` tira o título.
+- O título equipado aparece no perfil: "Perfil de Fulano · 〔Título〕".
+- Título fora da loja (`na_loja = false`): sai da loja, quem tem continua.
+
+### Entrega 5C — cores
+- Catálogo em `bisbo/catalog/colors.toml`: preço da paleta (500 CP), preço da
+  cor livre (1.500 CP) e as cores da paleta (nome e código `#RRGGBB`).
+- `/perfil loja` → Cores: a cor livre fica no topo; a paleta vem em páginas.
+  Cor livre: botão → formulário (código + nome, até 32 caracteres) →
+  confirmação já pintada da cor → compra. Paleta: menu → confirmação → compra.
+- Cada pessoa tem cada código uma vez só (comprado na paleta ou como livre).
+  Cor livre igual a uma da paleta custa o preço da cor livre.
+- `/perfil cor`: lista pública das suas cores, numerada pela ordem de compra.
+  `numero: N` usa a cor; `numero: 0` volta para a cor padrão do bot.
+- Preto puro (`#000000`) vira `#010101`, porque o Discord mostra 0 como "sem cor".
+- **Regra do bot:** os embeds da pessoa usam a cor de perfil dela (perfil,
+  saldo, extrato, listas, loja, aviso de nível...). Exceções: erros e avisos,
+  e a confirmação/anúncio de compra de cor (mostram a cor comprada).
+
+## Textos do bot
+
+Todos os textos ficam em `bisbo/texts/`, um arquivo por módulo
+(`common.toml`, `profile.toml`...). As regras de edição estão no começo
+do `common.toml`. Resumo:
+
+- Campos como `{membro}` são preenchidos pelo bot; cada texto só aceita
+  os campos listados no comentário acima dele.
+- Uma lista `["opção 1", "opção 2"]` faz o bot sortear uma das opções.
+- Ao ligar, o bot confere todos os textos; se algo estiver errado, ele
+  mostra o problema no terminal e não liga.
+- Texto novo: acrescente a chave também em `bisbo/texts/spec.py`.
+
+## Como rodar (Windows, PowerShell)
+
+Na pasta do projeto:
+
+```powershell
+# 1. Criar e ativar o ambiente virtual (só na primeira vez cria)
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# 2. Instalar as dependências
+pip install -r requirements-dev.txt
+
+# 3. Criar o .env a partir do modelo e preencher
+copy .env.example .env
+
+# 4. Ligar o bot
+python bot.py
+```
+
+Para desligar, use `Ctrl + C` no terminal.
+
+> Se o PowerShell bloquear o `Activate.ps1`, rode uma vez:
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+## Testes
+
+```powershell
+pytest
+```
+
+## Estrutura
+
+```
+bot.py                      ponto de entrada
+bisbo/
+  main.py                   lê o .env, liga os logs e roda o bot
+  bot.py                    classe do bot e regras comuns a todos os comandos
+  config.py                 leitura e validação do .env
+  logging_setup.py          logs no terminal e em logs/bisbo.log
+  database/
+    pool.py                 conexão com o PostgreSQL
+    migrations.py           aplica as migrações pendentes ao ligar
+    migrations/             arquivos 001_nome.sql, 002_nome.sql...
+  profiles/                 regras e dados do perfil (sem Discord)
+    rules.py                quem tem perfil, o que conta como mensagem
+    leveling.py             curva de nível e regras de XP
+    voice_tracker.py        contagem do tempo em call
+    repository.py           SQL da tabela profiles
+    service.py              ponto de acesso usado pelos módulos
+  admin/                    regras do pilar de administração (sem Discord)
+    afk_watcher.py          quando mandar alguém para o AFK
+  catalog/                  catálogo de itens (titles.toml, colors.toml) e leitor
+  titles/                   inventário de títulos, níveis, equipar, comprar
+  colors/                   inventário de cores, cor livre, escolher, comprar
+  economy/                  regras e dados da economia (sem Discord)
+    money.py                valores, taxa de 5%, formato "1.234,56 CP"
+    repository.py           SQL de saldos e extrato
+    service.py              depósito, saque, transferência, extrato
+  cogs/
+    profile.py              comandos e eventos do perfil
+    afk.py                  envio automático ao canal AFK
+    economy.py              /saldo, /depositar, /sacar, /transferir, /extrato
+    admin_tools.py          /admin dar-cp (temporário)
+  texts/                    textos do bot (TOML) e a lista do que cada um aceita
+  ui/                       embeds e formatação visual
+tests/                      testes com pytest
+```
+
+## Regras do banco
+
+- Nunca edite uma migração que já foi aplicada.
+- Para mudar o banco, crie um arquivo novo com o próximo número
+  (ex.: `002_message_xp.sql`).
