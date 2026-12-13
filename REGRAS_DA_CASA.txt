@@ -1,0 +1,117 @@
+REGRAS DA CASA — Cassino do Bisbo (SEGREDO)
+============================================
+
+Este arquivo explica o que o guia do cassino NÃO conta: as chances de
+verdade e as regras escondidas. O guia (/cassino guide) mostra só como
+jogar e quanto cada coisa paga.
+
+Os números ficam no código:
+  - regras escondidas ............ bisbo/casino/house.py
+  - chances e prêmios dos jogos .. bisbo/casino/games.py
+Mudou um número lá? Atualize este arquivo também.
+
+
+1. FATOR DE SORTE
+-----------------
+Toda jogada tem um "fator de sorte" que multiplica a chance de vitória:
+  1,00 = chance normal · 0,50 = metade da chance · 0 = derrota garantida.
+O fator é: calor × isca × ressaca. Nenhuma jogada passa de 95% de chance.
+
+
+2. CALOR (quem está lucrando, perde chance)
+-------------------------------------------
+A casa olha o lucro da pessoa no cassino nas últimas 24 horas
+(prêmios − apostas, somando todos os jogos):
+
+  lucro abaixo de 5.000 CP ......... fator 1,00
+  a partir de 5.000 CP ............. fator 0,90
+  a partir de 20.000 CP ............ fator 0,80
+  a partir de 50.000 CP ............ fator 0,70
+  a partir de 100.000 CP ........... fator 0,60
+
+Quem está no prejuízo joga com fator normal (a casa não "ajuda").
+
+
+3. ISCA (primeira jogada do dia)
+--------------------------------
+A primeira jogada do dia em CADA jogo (o dia vira à meia-noite de
+Brasília) tem fator × 1,15. É o "hoje eu tô com sorte".
+
+
+4. RESSACA (depois de ganhar, a sorte some)
+-------------------------------------------
+  Coinflip: ganhou → as próximas 3 jogadas de coinflip, dentro de 1 hora,
+            são DERROTA GARANTIDA (fator 0).
+  Slots:    prêmio de 10× ou mais → as próximas 5 jogadas de slots,
+            dentro de 1 hora, têm metade da chance (fator 0,5).
+  Dice:     acertou o "Exatamente 7" ou a "Dupla" (5×) → as próximas
+            3 jogadas de dice, dentro de 1 hora, têm metade da chance.
+
+A ressaca fica guardada no banco: reiniciar o bot não zera.
+Depois de 1 hora ela acaba, mesmo que sobrem jogadas.
+
+
+5. QUASE-VITÓRIA (só visual)
+----------------------------
+No slots, 35% das derrotas aparecem como "por pouco": 💎 💎 ❌ ou
+7️⃣ 7️⃣ ❌. Não muda nada no resultado, só na sensação.
+
+
+6. VITÓRIA DISFARÇADA
+---------------------
+No slots, uma 🍒 paga 0,5× (metade da aposta) e aparece como vitória
+("GANHOU 50 CP!"). A pessoa comemora enquanto perde metade. Duas 🍒
+pagam 2×. Para o jackpot e o Bisbo, a metade perdida conta como perda.
+
+
+7. CHANCES DE VERDADE (sem calor, sem isca, sem ressaca)
+--------------------------------------------------------
+Coinflip: 47% de chance de ganhar; paga 2×.
+  Quem joga 1 vez por hora recebe de volta ~94% do que aposta.
+  Quem joga sem parar (com a ressaca) recebe de volta ~39%.
+
+Slots: ganha alguma coisa em ~31,5% das rodadas; devolve ~78%.
+  💎 💎 💎  100×  ... 0,1%
+  7️⃣ 7️⃣ 7️⃣   40×  ... 0,2%
+  🔔 🔔 🔔   20×  ... 0,6%
+  🍇 🍇 🍇    8×  ... 1,0%
+  🍋 🍋 🍋    8×  ... 1,0%
+  🍒 🍒 🍒    5×  ... 1,6%
+  🍒 🍒 (duas)  2×  ... 7,0%
+  🍒 (uma)    0,5× ... 20,0%   ← a vitória disfarçada
+  Pares sem cereja não pagam.
+
+Dice (dois dados honestos, ajustados pelo fator):
+  Acima de 7 ....... 41,7% de chance, paga 2,2× → devolve ~92%
+  Abaixo de 7 ...... 41,7% de chance, paga 2,2× → devolve ~92%
+  Exatamente 7 ..... 16,7% de chance, paga 5×   → devolve ~83%
+  Dupla ............ 16,7% de chance, paga 5×   → devolve ~83%
+  O 7 é da casa nas apostas acima/abaixo.
+
+
+8. PARA ONDE VAI O DINHEIRO
+---------------------------
+Perda de uma jogada (aposta − prêmio, quando o prêmio é menor):
+  10% → Jackpot do Bisbo · 90% → carteira do Bisbo.
+Os prêmios são criados na hora: o Bisbo só recebe, nunca paga.
+(Isto o guia conta; só os 10%/90% são públicos.)
+
+
+9. ANÚNCIO ESCANDALOSO
+----------------------
+Sai quando o prêmio é de 10× a aposta ou mais, OU quando o lucro da
+jogada é de 20.000 CP ou mais.
+
+
+10. JACKPOT DO BISBO
+--------------------
+Sorteio toda segunda às 12h (Brasília). Concorre quem jogou desde o
+último sorteio. O sorteio é honesto: chance igual para cada concorrente.
+Se ninguém jogou, o valor acumula. Se o bot estiver desligado na hora,
+o sorteio acontece assim que ele ligar.
+
+
+11. ACOMPANHAR
+--------------
+/admin cassino membro (só administradores, só leitura) mostra o calor,
+a isca disponível hoje, a ressaca ativa e os totais de uma pessoa.

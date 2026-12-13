@@ -1,0 +1,187 @@
+# Textos do cassino (/cassino ..., /jackpot ...).
+# As regras de edição estão no começo do common.toml.
+#
+# O guia NÃO fala de chances nem das regras escondidas da casa
+# (elas estão no REGRAS_DA_CASA.txt, na raiz do projeto).
+# As tabelas de prêmio do guia são montadas pelo bot com os valores do código.
+
+# Nome de cada jogo (aparece nos resultados, no extrato e no guia).
+[games]
+coinflip = "Coinflip"
+slots = "Slots"
+dice = "Dice"
+
+[coin]
+heads = "Cara"
+tails = "Coroa"
+
+[dice_bets]
+high = "Acima de 7"
+low = "Abaixo de 7"
+seven = "Exatamente 7"
+double = "Dupla (dados iguais)"
+
+# Resultado de uma jogada.
+# Campos aceitos em todos os textos desta seção:
+# {membro}, {nome}, {jogo}, {aposta}, {premio}, {carteira}, {parte_jackpot},
+# {lado}, {escolha}, {rolos}, {dado1}, {dado2}, {soma}, {aposta_tipo}
+[play]
+title_coinflip = "🪙 Coinflip"
+title_slots = "🎰 Slots"
+title_dice = "🎲 Dice"
+coinflip_line = "A moeda caiu em **{lado}**. Você escolheu **{escolha}**."
+slots_line = "# {rolos}"
+dice_line = "## 🎲 {dado1} + {dado2} = {soma}\nSua aposta: **{aposta_tipo}**"
+# Sai sempre que volta algum CP (mesmo que seja menos do que a aposta).
+win = [
+    "🎉 **GANHOU {premio}!**",
+    "🤑 **É DINHEIRO! {premio}!**",
+    "✨ **Na conta: {premio}!**",
+]
+loss = [
+    "💀 Perdeu **{aposta}**.",
+    "📉 A casa agradece: **{aposta}**.",
+    "🫠 Lá se foram **{aposta}**.",
+]
+near_miss = [
+    "😱 **POR POUCO!** Perdeu **{aposta}**.",
+    "🤏 Faltou isso aqui! Perdeu **{aposta}**.",
+]
+bet_name = "Aposta"
+bet_value = "{aposta}"
+prize_name = "Prêmio"
+prize_value = "{premio}"
+wallet_name = "Carteira"
+wallet_value = "{carteira}"
+footer_loss = "Cassino do Bisbo • {parte_jackpot} foram para o Jackpot do Bisbo"
+footer = "Cassino do Bisbo"
+
+# Anúncio escandaloso de vitória grande (10× ou mais, ou lucro de 20.000 CP).
+# Campos aceitos: {membro}, {nome}, {jogo}, {aposta}, {premio}, {multiplicador}
+[announce]
+content = "🚨🚨🚨 {membro} 🚨🚨🚨"
+title = [
+    "💥💰 QUE ISSO?! 💰💥",
+    "🎰🔥 A CASA TREMEU! 🔥🎰",
+    "🚨 ALERTA DE MILIONÁRIO 🚨",
+]
+description = """
+# {premio}
+**{nome}** apostou **{aposta}** no **{jogo}** e saiu com **{multiplicador}** a aposta!
+O Bisbo está chorando no cofre. 😭"""
+
+# /jackpot valor e /jackpot concorrentes e o sorteio de segunda.
+# Campos em value_*: {valor}, {proximo}, {quando}, {concorrentes}
+# Campos em competitors_line: {posicao}, {membro}, {jogadas}
+# Campos em competitors_footer: {pagina}, {paginas}
+# Campos em draw_*: {membro}, {nome}, {valor}, {concorrentes}, {proximo}, {quando}
+[jackpot]
+value_title = "💰 Jackpot do Bisbo"
+value_description = """
+# {valor}
+Próximo sorteio: {proximo} ({quando})
+Concorrendo: **{concorrentes}** pessoa(s) · veja em `/jackpot concorrentes`"""
+competitors_title = "🎟️ Concorrentes desta semana"
+competitors_line = "**{posicao}.** {membro} · {jogadas} jogada(s)"
+competitors_empty = "Ninguém jogou no cassino desde o último sorteio. Jogue para concorrer!"
+competitors_footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
+draw_content = "🎰🚨 {membro} 🚨🎰"
+draw_title = "💰💰 SORTEIO DO JACKPOT DO BISBO 💰💰"
+draw_description = """
+# {valor}
+Entre **{concorrentes}** concorrente(s), quem levou tudo foi **{membro}**!
+O próximo sorteio é {proximo} ({quando})."""
+draw_nobody_title = "💰 Jackpot do Bisbo"
+draw_nobody = """
+Ninguém jogou no cassino esta semana, então ninguém concorreu.
+O jackpot de **{valor}** continua acumulando! Próximo sorteio: {proximo} ({quando})."""
+
+# /cassino ranking (lucro = prêmios − apostas, de todos os tempos)
+# Campos em line: {posicao}, {medalha}, {membro}, {lucro}, {jogadas}
+# Campos em footer: {pagina}, {paginas}
+[ranking]
+title = "🏆 Ranking do Cassino"
+description = "Lucro de cada um no cassino desde sempre (prêmios − apostas)."
+line = "{medalha} **{posicao}.** {membro} · **{lucro}** · {jogadas} jogada(s)"
+empty = "Ninguém jogou no cassino ainda."
+footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
+
+# /cassino guide — uma página por tema.
+# Campos aceitos em todas as páginas: {canal}, {multiplicador}
+# Campos em slots_line: {simbolos}, {multiplicador}
+# Campos em dice_line: {aposta_tipo}, {multiplicador}
+# Campos em footer: {pagina}, {paginas}
+[guide]
+overview_title = "🎰 Cassino do Bisbo"
+overview = """
+Bem-vindo ao Cassino do Bisbo! Os jogos funcionam só em {canal}.
+
+**Como apostar**
+• A aposta sai sempre da **carteira** (o banco fica protegido).
+• O valor pode ser um número (`100`, `100,50`), `tudo` ou `metade`.
+• Não tem aposta máxima nem limite de jogadas.
+
+**Para onde vai o que você perde**
+• **10%** vai para o **Jackpot do Bisbo**, que é sorteado toda segunda.
+• **90%** vai para o bolso do Bisbo.
+
+**E mais**
+• Vitórias grandes são anunciadas para todo mundo. 🚨
+• `/cassino ranking` mostra quem mais lucrou (ou perdeu) no cassino.
+
+Use os botões para ver cada jogo."""
+jackpot_title = "💰 Jackpot do Bisbo"
+jackpot = """
+Toda vez que alguém perde no cassino, **10%** da perda entra no Jackpot do Bisbo.
+
+**Sorteio:** toda **segunda-feira, às 12h** (horário de Brasília).
+**Quem concorre:** todo mundo que jogou no cassino desde o último sorteio. Cada concorrente tem a mesma chance, não importa quanto jogou.
+**Prêmio:** o ganhador leva **tudo** o que estiver acumulado, direto na carteira.
+Se ninguém jogou na semana, não tem sorteio e o valor continua acumulando.
+
+`/jackpot valor` mostra quanto já tem. `/jackpot concorrentes` mostra quem está concorrendo."""
+coinflip_title = "🪙 Coinflip"
+coinflip = """
+`/cassino coinflip escolha valor`
+
+Escolha **cara** ou **coroa** e jogue a moeda.
+Acertou: recebe **{multiplicador}** a aposta.
+Errou: perde a aposta."""
+slots_title = "🎰 Slots"
+slots = """
+`/cassino slots valor`
+
+Gire os três rolos e torça.
+**Prêmios** (× a aposta):"""
+slots_line = "{simbolos} → **{multiplicador}**"
+slots_note = "Pares (fora a 🍒) não pagam nada."
+dice_title = "🎲 Dice"
+dice = """
+`/cassino dice aposta valor`
+
+Dois dados são jogados. Escolha no que apostar:"""
+dice_line = "**{aposta_tipo}** → **{multiplicador}**"
+footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
+
+# /admin cassino membro (só administradores; só mostra, não muda nada).
+# Campos aceitos em todos: {membro}, {nome}, {lucro_24h}, {fator}, {jogos},
+# {jogo}, {restantes}, {ate}, {lucro_total}, {apostado}, {jogadas}
+[admin]
+title = "🕵️ A casa de olho em {nome}"
+heat_name = "🔥 Calor"
+heat_value = "Lucro nas últimas 24h: **{lucro_24h}**\nFator de sorte: **{fator}**"
+bait_name = "🪝 Isca disponível hoje"
+bait_value = "{jogos}"
+bait_none = "Nenhuma (já jogou tudo hoje)"
+hangover_name = "🥴 Ressaca"
+hangover_line = "**{jogo}:** {restantes} jogada(s), até {ate}"
+hangover_none = "Nenhuma"
+totals_name = "📊 Desde sempre"
+totals_value = "Lucro: **{lucro_total}** · Apostado: **{apostado}** · {jogadas} jogada(s)"
+not_admin = "Só administradores podem usar este comando."
+
+# Erros (só quem usou vê). Campo aceito: {canal}
+[errors]
+title = "⚠️ Não deu"
+wrong_channel = "Os jogos do cassino só funcionam em {canal}."
+no_channel = "O canal do cassino não está configurado (CASINO_CHANNEL_ID no .env)."

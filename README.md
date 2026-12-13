@@ -105,6 +105,21 @@ sobre um núcleo comum.
   XP de perfil: 10 (diária), 40 (semanal), 150 (mensal).
 - Salário e rewards aparecem no `/extrato`.
 
+### Entrega 7A — cassino (coinflip, slots, dice) e Jackpot do Bisbo
+- `/cassino coinflip`, `/cassino slots` e `/cassino dice`: só funcionam no canal
+  do cassino (`CASINO_CHANNEL_ID` no `.env`). A aposta sai da carteira
+  (aceita `tudo` e `metade`); sem aposta máxima nem limite de jogadas.
+- Perda: 10% para o Jackpot do Bisbo, 90% para a carteira do Bisbo.
+- Vitórias grandes ganham um anúncio escandaloso no canal.
+- `/cassino guide`: guia em páginas (jogos, prêmios, jackpot). Não mostra
+  chances nem as regras escondidas.
+- `/cassino ranking`: lucro de cada um no cassino (prêmios − apostas).
+- `/jackpot valor` e `/jackpot concorrentes`. Sorteio automático toda segunda
+  às 12h (Brasília) entre quem jogou na semana; anúncio no canal do cassino.
+- `/admin cassino membro`: só administradores; mostra (sem mudar nada) o que a
+  casa sabe da pessoa.
+- **Regras escondidas:** veja `REGRAS_DA_CASA.txt` (segredo!).
+
 ## Textos do bot
 
 Todos os textos ficam em `bisbo/texts/`, um arquivo por módulo
@@ -174,6 +189,7 @@ bisbo/
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
   rewards/                  daily, weekly, monthly: sorteio, reset, bônus
+  casino/                   cassino: regras da casa, jogos, jackpot
   economy/                  regras e dados da economia (sem Discord)
     money.py                valores, taxa de 5%, formato "1.234,56 CP"
     repository.py           SQL de saldos e extrato
@@ -184,7 +200,8 @@ bisbo/
     economy.py              /saldo, /depositar, /sacar, /transferir, /extrato
     jobs.py                 /trabalho ...
     rewards.py              /reward ...
-    admin_tools.py          /admin dar-cp (temporário)
+    casino.py               /cassino ... e /jackpot ... (e o sorteio de segunda)
+    admin_tools.py          /admin dar-cp (temporário) e /admin cassino
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual
 tests/                      testes com pytest

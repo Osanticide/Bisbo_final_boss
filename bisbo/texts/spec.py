@@ -60,12 +60,26 @@ _REWARD_CLAIM = frozenset(
 _REWARD_LINE = frozenset({"nome", "minimo", "maximo", "xp", "estado"})
 _REWARD_ERROR = frozenset({"nome", "proxima"})
 
+_CASINO_PLAY = frozenset(
+    {"membro", "nome", "jogo", "aposta", "premio", "carteira", "parte_jackpot", "lado",
+     "escolha", "rolos", "dado1", "dado2", "soma", "aposta_tipo"}
+)
+_CASINO_ANNOUNCE = frozenset({"membro", "nome", "jogo", "aposta", "premio", "multiplicador"})
+_JACKPOT_VALUE = frozenset({"valor", "proximo", "quando", "concorrentes"})
+_JACKPOT_DRAW = frozenset({"membro", "nome", "valor", "concorrentes", "proximo", "quando"})
+_PAGES = frozenset({"pagina", "paginas"})
+_GUIDE = frozenset({"canal", "multiplicador"})
+_CASINO_ADMIN = frozenset(
+    {"membro", "nome", "lucro_24h", "fator", "jogos", "jogo", "restantes", "ate",
+     "lucro_total", "apostado", "jogadas"}
+)
+
 _COLOR_ERRORS = (
     "invalid_number", "invalid_hex", "invalid_name", "already_owned", "not_for_sale", "insufficient",
 )
 _ECO_KINDS = (
     "deposit", "withdraw", "transfer_out", "transfer_in", "fee", "admin_grant", "purchase",
-    "sale", "job_pay", "reward",
+    "sale", "job_pay", "reward", "casino", "casino_house", "jackpot",
 )
 _ECO_ERRORS = (
     "invalid_amount", "below_minimum", "empty_account", "insufficient",
@@ -265,6 +279,64 @@ SPEC: dict[str, frozenset[str]] = {
     "rewards.info.footer": _NONE,
     "rewards.errors.title": _NONE,
     "rewards.errors.already_claimed": _REWARD_ERROR,
+    # casino.toml — /cassino e /jackpot
+    "casino.games.coinflip": _NONE,
+    "casino.games.slots": _NONE,
+    "casino.games.dice": _NONE,
+    "casino.coin.heads": _NONE,
+    "casino.coin.tails": _NONE,
+    "casino.dice_bets.high": _NONE,
+    "casino.dice_bets.low": _NONE,
+    "casino.dice_bets.seven": _NONE,
+    "casino.dice_bets.double": _NONE,
+    **{
+        f"casino.play.{key}": _CASINO_PLAY
+        for key in (
+            "title_coinflip", "title_slots", "title_dice", "coinflip_line", "slots_line",
+            "dice_line", "win", "loss", "near_miss", "bet_name", "bet_value", "prize_name",
+            "prize_value", "wallet_name", "wallet_value", "footer_loss", "footer",
+        )
+    },
+    "casino.announce.content": _CASINO_ANNOUNCE,
+    "casino.announce.title": _CASINO_ANNOUNCE,
+    "casino.announce.description": _CASINO_ANNOUNCE,
+    "casino.jackpot.value_title": _JACKPOT_VALUE,
+    "casino.jackpot.value_description": _JACKPOT_VALUE,
+    "casino.jackpot.competitors_title": _NONE,
+    "casino.jackpot.competitors_line": frozenset({"posicao", "membro", "jogadas"}),
+    "casino.jackpot.competitors_empty": _NONE,
+    "casino.jackpot.competitors_footer": _PAGES,
+    "casino.jackpot.draw_content": _JACKPOT_DRAW,
+    "casino.jackpot.draw_title": _JACKPOT_DRAW,
+    "casino.jackpot.draw_description": _JACKPOT_DRAW,
+    "casino.jackpot.draw_nobody_title": _JACKPOT_DRAW,
+    "casino.jackpot.draw_nobody": _JACKPOT_DRAW,
+    "casino.ranking.title": _NONE,
+    "casino.ranking.description": _NONE,
+    "casino.ranking.line": frozenset({"posicao", "medalha", "membro", "lucro", "jogadas"}),
+    "casino.ranking.empty": _NONE,
+    "casino.ranking.footer": _PAGES,
+    **{
+        f"casino.guide.{key}": _GUIDE
+        for key in (
+            "overview_title", "overview", "jackpot_title", "jackpot", "coinflip_title",
+            "coinflip", "slots_title", "slots", "slots_note", "dice_title", "dice",
+        )
+    },
+    "casino.guide.slots_line": frozenset({"simbolos", "multiplicador"}),
+    "casino.guide.dice_line": frozenset({"aposta_tipo", "multiplicador"}),
+    "casino.guide.footer": _PAGES,
+    **{
+        f"casino.admin.{key}": _CASINO_ADMIN
+        for key in (
+            "title", "heat_name", "heat_value", "bait_name", "bait_value", "bait_none",
+            "hangover_name", "hangover_line", "hangover_none", "totals_name", "totals_value",
+            "not_admin",
+        )
+    },
+    "casino.errors.title": _NONE,
+    "casino.errors.wrong_channel": frozenset({"canal"}),
+    "casino.errors.no_channel": _NONE,
 }
 
 # Tamanho máximo (em caracteres) que o Discord aceita em alguns textos.

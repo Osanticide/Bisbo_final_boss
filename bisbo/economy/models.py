@@ -24,6 +24,9 @@ class EntryKind(StrEnum):
     SALE = "sale"  # o Bisbo recebendo o valor de uma compra
     JOB_PAY = "job_pay"  # salário de um trabalho
     REWARD = "reward"  # diária, semanal ou mensal
+    CASINO = "casino"  # resultado de uma jogada (aposta − prêmio, com sinal)
+    CASINO_HOUSE = "casino_house"  # o Bisbo recebendo a parte dele da perda
+    JACKPOT = "jackpot"  # prêmio do sorteio do Jackpot do Bisbo
 
 
 @dataclass(frozen=True, slots=True)

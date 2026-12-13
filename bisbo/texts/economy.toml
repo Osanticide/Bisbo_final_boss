@@ -66,6 +66,9 @@ purchase = "Compra · {item}"
 sale = "Venda para {outro} · {item}"
 job_pay = "Salário · {item}"
 reward = "Recompensa · {item}"
+casino = "Cassino · {item}"
+casino_house = "Cassino · {item} de {outro}"
+jackpot = "Jackpot do Bisbo"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -79,6 +82,9 @@ purchase = "🛒"
 sale = "🏪"
 job_pay = "💼"
 reward = "🎁"
+casino = "🎰"
+casino_house = "🏛️"
+jackpot = "💰"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

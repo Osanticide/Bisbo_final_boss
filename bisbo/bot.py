@@ -7,6 +7,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from bisbo.casino.repository import CasinoRepository
+from bisbo.casino.service import CasinoService
 from bisbo.catalog import ColorCatalog, JobCatalog, TitleCatalog
 from bisbo.colors.repository import ColorRepository
 from bisbo.colors.service import ColorService
@@ -37,6 +39,7 @@ EXTENSIONS = (
     "bisbo.cogs.economy",
     "bisbo.cogs.jobs",
     "bisbo.cogs.rewards",
+    "bisbo.cogs.casino",
     "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
 )
 
@@ -119,6 +122,7 @@ class BisboBot(commands.Bot):
         self._colors: ColorService | None = None
         self._jobs: JobService | None = None
         self._rewards: RewardService | None = None
+        self._casino: CasinoService | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -158,6 +162,12 @@ class BisboBot(commands.Bot):
         if self._rewards is None:
             raise RuntimeError("O serviço de rewards ainda não foi iniciado.")
         return self._rewards
+
+    @property
+    def casino(self) -> CasinoService:
+        if self._casino is None:
+            raise RuntimeError("O serviço do cassino ainda não foi iniciado.")
+        return self._casino
 
     async def handle_level_up(
         self,
@@ -234,6 +244,17 @@ class BisboBot(commands.Bot):
         channel = guild.get_channel(self.config.level_up_channel_id)
         return channel if isinstance(channel, discord.TextChannel) else None
 
+    @property
+    def casino_channel(self) -> discord.TextChannel | None:
+        """Canal do cassino (CASINO_CHANNEL_ID)."""
+
+        guild = self.guild
+        if guild is None or self.config.casino_channel_id is None:
+            return None
+
+        channel = guild.get_channel(self.config.casino_channel_id)
+        return channel if isinstance(channel, discord.TextChannel) else None
+
     # --- rotinas de desligamento --------------------------------------------
 
     def add_shutdown_hook(self, hook: ShutdownHook) -> None:
@@ -280,6 +301,11 @@ class BisboBot(commands.Bot):
             economy_repository,
             self._profiles,
         )
+        self._casino = CasinoService(
+            CasinoRepository(self.db.pool),
+            economy_repository,
+            bot_user_id=self.user.id,
+        )
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()
 
@@ -315,6 +341,11 @@ class BisboBot(commands.Bot):
             log.warning(
                 "Nenhum canal AFK encontrado (AFK_CHANNEL_ID ou Canal inativo do servidor). "
                 "O tempo em call conta em todos os canais e ninguém é movido."
+            )
+        if self.casino_channel is None:
+            log.warning(
+                "CASINO_CHANNEL_ID vazio ou inválido: os jogos do cassino ficam bloqueados "
+                "e o sorteio do jackpot não é anunciado."
             )
         if self.level_up_channel is None:
             log.warning(

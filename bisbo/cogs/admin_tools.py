@@ -1,10 +1,11 @@
-"""Ferramentas do dono — TEMPORÁRIO.
+"""Ferramentas de administração.
 
-/admin dar-cp existe só para testar a loja enquanto ninguém ganha CP.
-Sai quando a ferramenta CLI (parte 6) estiver pronta.
+/admin dar-cp    TEMPORÁRIO: existe só para testes; sai quando a ferramenta
+                 CLI estiver pronta. Só funciona para o dono do bot.
+/admin cassino   mostra o que a casa sabe de alguém (calor, isca, ressaca).
+                 Só leitura: não muda nada. Qualquer administrador pode usar.
 
-Só aparece para quem tem Administrador no servidor, e só funciona para o
-dono do bot (dono do app no Developer Portal).
+O grupo só aparece para quem tem Administrador no servidor.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from bisbo.economy.money import EconomyError, format_money
+from bisbo.ui.casino_embed import build_house_embed
 from bisbo.ui.economy_embed import build_economy_error_embed
 from bisbo.ui.embeds import success_embed, warning_embed
 
@@ -26,7 +28,7 @@ if TYPE_CHECKING:
 class AdminToolsCog(commands.Cog):
     admin = app_commands.Group(
         name="admin",
-        description="Ferramentas do dono do bot (temporárias).",
+        description="Ferramentas de administração.",
         default_permissions=discord.Permissions(administrator=True),
         guild_only=True,
     )
@@ -71,6 +73,24 @@ class AdminToolsCog(commands.Cog):
             ),
             ephemeral=True,
         )
+
+
+    @admin.command(name="cassino", description="Mostra o que a casa sabe de um membro (só leitura).")
+    @app_commands.describe(membro="Quem você quer ver.")
+    async def casino_view(self, interaction: discord.Interaction, membro: discord.Member) -> None:
+        texts = self.bot.texts
+        permissions = getattr(interaction.user, "guild_permissions", None)
+        if permissions is None or not permissions.administrator:
+            await interaction.response.send_message(
+                embed=warning_embed(texts, texts.get("casino.admin.not_admin")),
+                ephemeral=True,
+            )
+            return
+
+        view = await self.bot.casino.house_view(membro.id)
+        embed = build_house_embed(texts, membro, view)
+        embed.color = await self.bot.person_color(membro.id)
+        await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
 async def setup(bot: BisboBot) -> None:
