@@ -33,27 +33,49 @@ def format_coefficient(value) -> str:
     return f"{value:.2f}".replace(".", ",")
 
 
-def build_list_embed(texts: Texts, listings: list[JobListing]) -> discord.Embed:
-    lines = []
-    for listing in listings:
-        key = "jobs.list.line_current" if listing.is_current else "jobs.list.line"
-        lines.append(
-            texts.get(
-                key,
-                emoji=listing.job.emoji,
-                nome=listing.job.name,
-                descricao=listing.job.description,
-                coeficiente=format_coefficient(listing.job.coefficient),
-                nivel=listing.level,
-                salario=format_money(listing.pay),
-            )
-        )
+JOBS_PER_PAGE = 6
+
+
+def list_page_count(total: int) -> int:
+    return max(1, -(-total // JOBS_PER_PAGE))
+
+
+def build_list_embed(
+    texts: Texts, listings: list[JobListing], *, page: int = 0
+) -> discord.Embed:
+    """Uma página da lista: um bloco (campo) por emprego."""
+
+    total_pages = list_page_count(len(listings))
+    start = page * JOBS_PER_PAGE
 
     embed = discord.Embed(
         title=texts.get("jobs.list.title"),
-        description="\n".join([texts.get("jobs.list.description"), *lines]),
+        description=texts.get("jobs.list.description"),
     )
-    embed.set_footer(text=footer_text(texts, texts.get("jobs.list.footer")))
+
+    for listing in listings[start : start + JOBS_PER_PAGE]:
+        fields = {
+            "emoji": listing.job.emoji,
+            "nome": listing.job.name,
+            "descricao": listing.job.description,
+            "coeficiente": format_coefficient(listing.job.coefficient),
+            "nivel": listing.level,
+            "salario": format_money(listing.pay),
+        }
+        name_key = "jobs.list.field_name_current" if listing.is_current else "jobs.list.field_name"
+        value = [texts.get("jobs.list.field_value", **fields)]
+        if listing.job.description:
+            value.insert(0, texts.get("jobs.list.field_description", **fields))
+        embed.add_field(
+            name=texts.get(name_key, **fields).strip(), value="\n".join(value), inline=False
+        )
+
+    footer = (
+        texts.get("jobs.list.footer_pages", pagina=page + 1, paginas=total_pages)
+        if total_pages > 1
+        else texts.get("jobs.list.footer")
+    )
+    embed.set_footer(text=footer_text(texts, footer))
     return embed
 
 

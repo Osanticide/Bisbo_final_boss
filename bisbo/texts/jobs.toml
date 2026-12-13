@@ -2,20 +2,20 @@
 # As regras de edição estão no começo do common.toml.
 # A lista de empregos fica em bisbo/catalog/jobs.toml.
 
-# /trabalho lista
-# Campos nas linhas: {emoji}, {nome}, {descricao}, {coeficiente}, {nivel}, {salario}
+# /trabalho lista: um bloco por emprego, 6 por página.
+# Campos nos blocos (field_*): {emoji}, {nome}, {descricao}, {coeficiente},
+# {nivel}, {salario}
+# Campos em footer_pages: {pagina}, {paginas}
 [list]
 title = "💼 Empregos"
 description = "Escolha um com `/trabalho entrar`. Cada emprego guarda o seu próprio nível."
-line = """
-{emoji} **{nome}** · coeficiente {coeficiente}
-*{descricao}*
-Seu nível: **{nivel}** · paga **{salario}** por trabalho"""
-line_current = """
-{emoji} **{nome}** · coeficiente {coeficiente} · ⭐ seu emprego
-*{descricao}*
-Seu nível: **{nivel}** · paga **{salario}** por trabalho"""
+field_name = "{emoji} {nome}"
+field_name_current = "{emoji} {nome}  ⭐ seu emprego"
+# Linha da descrição (some quando o emprego não tem descrição).
+field_description = "*{descricao}*"
+field_value = "Nível **{nivel}** · **{salario}** por trabalho · coef. {coeficiente}"
 footer = "Trabalho"
+footer_pages = "Trabalho • Página {pagina} de {paginas}"
 
 # /trabalho info
 [info]

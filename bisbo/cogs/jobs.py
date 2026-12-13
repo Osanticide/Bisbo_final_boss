@@ -27,6 +27,7 @@ from bisbo.ui.job_embed import (
     build_list_embed,
     build_quit_embed,
     build_work_embed,
+    list_page_count,
 )
 from bisbo.ui.paginator import Paginator
 
@@ -68,8 +69,18 @@ class JobsCog(
 
     @app_commands.command(name="lista", description="Mostra os empregos e quanto cada um paga para você.")
     async def list_jobs(self, interaction: discord.Interaction) -> None:
-        listings = await self.jobs.listing(interaction.user.id)
-        await self._send(interaction, build_list_embed(self.texts, listings), ephemeral=True)
+        user = interaction.user
+        listings = await self.jobs.listing(user.id)
+        color = await self.bot.person_color(user.id)
+
+        async def render(page: int) -> discord.Embed:
+            embed = build_list_embed(self.texts, listings, page=page)
+            embed.color = color
+            return embed
+
+        await Paginator(
+            owner_id=user.id, total_pages=list_page_count(len(listings)), render=render
+        ).start(interaction, ephemeral=True)
 
     @app_commands.command(name="info", description="Explica como o trabalho funciona.")
     async def info(self, interaction: discord.Interaction) -> None:
