@@ -74,12 +74,38 @@ _CASINO_ADMIN = frozenset(
      "lucro_total", "apostado", "jogadas"}
 )
 
+_CRASH = frozenset(
+    {"membro", "nome", "aposta", "multiplicador", "explosao", "premio", "carteira",
+     "parte_jackpot"}
+)
+_PARTY = frozenset(
+    {"membro", "nome", "quando", "lista", "multiplicador", "explosao", "aposta", "premio",
+     "participantes"}
+)
+_MINES = frozenset(
+    {"membro", "nome", "minas", "encontrados", "aposta", "premio", "multiplicador", "proximo",
+     "carteira", "parte_jackpot"}
+)
+_SCRATCH = frozenset({"membro", "nome", "bilhete", "aposta"})
+_TABLE = frozenset(
+    {"membro", "nome", "quando", "lista", "numero", "cor", "aposta_tipo", "aposta", "premio",
+     "participantes", "pista", "caracol", "pote"}
+)
+_POOL = frozenset(
+    {"id", "pergunta", "criador", "membro", "opcoes", "total", "opcao", "aposta", "premio",
+     "apostadores", "lista", "vencedora", "quando"}
+)
+_BLACKJACK = frozenset(
+    {"membro", "nome", "aposta", "premio", "carteira", "parte_jackpot", "cartas", "valor"}
+)
+
 _COLOR_ERRORS = (
     "invalid_number", "invalid_hex", "invalid_name", "already_owned", "not_for_sale", "insufficient",
 )
 _ECO_KINDS = (
     "deposit", "withdraw", "transfer_out", "transfer_in", "fee", "admin_grant", "purchase",
     "sale", "job_pay", "reward", "casino", "casino_house", "jackpot",
+    "casino_refund",
 )
 _ECO_ERRORS = (
     "invalid_amount", "below_minimum", "empty_account", "insufficient",
@@ -285,6 +311,74 @@ SPEC: dict[str, frozenset[str]] = {
     "casino.games.dice": _NONE,
     "casino.coin.heads": _NONE,
     "casino.coin.tails": _NONE,
+    "casino.games.crash": _NONE,
+    "casino.games.crashparty": _NONE,
+    "casino.games.mines": _NONE,
+    "casino.games.scratch": _NONE,
+    "casino.games.blackjack": _NONE,
+    "casino.games.roulette": _NONE,
+    "casino.games.roulettemaster": _NONE,
+    "casino.games.race": _NONE,
+    "casino.games.pool": _NONE,
+    **{
+        f"casino.amount.{key}": frozenset({"aposta_tipo"})
+        for key in ("choose", "choose_number", "number_low", "number_high", "all_in")
+    },
+    **{
+        f"casino.roulette.{key}": _TABLE
+        for key in (
+            "title_roulette", "title_roulettemaster", "lobby_roulette", "lobby_roulettemaster",
+            "empty", "bet_line", "spinning", "result", "win_line", "lose_line", "cancelled",
+            "placed", "bet_red", "bet_black", "bet_green", "bet_even", "bet_odd", "bet_number",
+            "number_label", "footer",
+        )
+    },
+    **{
+        f"casino.race.{key}": _TABLE
+        for key in (
+            "title", "lobby", "empty", "bet_line", "running", "finished", "nobody_won", "win_line",
+            "lose_line", "cancelled", "placed", "snail", "footer",
+        )
+    },
+    **{
+        f"casino.pool.{key}": _POOL
+        for key in (
+            "modal_title", "question_label", "question_placeholder", "options_label",
+            "options_placeholder", "title", "open", "closed", "resolved", "resolved_nobody",
+            "cancelled", "option_line", "win_line", "button_close", "button_result",
+            "button_cancel", "result_placeholder", "placed", "created", "footer",
+        )
+    },
+    **{
+        f"casino.blackjack.{key}": _BLACKJACK
+        for key in (
+            "title", "dealer_line", "player_line", "playing", "playing_no_double", "blackjack",
+            "win", "dealer_bust", "bust", "lose", "push", "dealer_blackjack", "abandoned",
+            "button_hit", "button_stand", "button_double", "footer", "footer_loss",
+        )
+    },
+    "casino.tickets.bronze": _NONE,
+    "casino.tickets.silver": _NONE,
+    "casino.tickets.gold": _NONE,
+    **{
+        f"casino.crash.{key}": _CRASH
+        for key in ("title", "flying", "cashed", "exploded", "button_cashout", "footer", "footer_loss")
+    },
+    **{
+        f"casino.party.{key}": _PARTY
+        for key in (
+            "title", "lobby", "lobby_empty", "button_all_in", "cancelled", "flying", "exploded",
+            "player_flying", "player_cashed", "player_lost", "button_cashout", "joined", "footer",
+        )
+    },
+    **{
+        f"casino.mines.{key}": _MINES
+        for key in (
+            "title", "playing", "start", "cashed", "cleared", "exploded", "abandoned",
+            "button_cashout", "footer", "footer_loss",
+        )
+    },
+    **{f"casino.scratch.{key}": _SCRATCH for key in ("title", "scratching", "button_all")},
     "casino.dice_bets.high": _NONE,
     "casino.dice_bets.low": _NONE,
     "casino.dice_bets.seven": _NONE,
@@ -292,7 +386,8 @@ SPEC: dict[str, frozenset[str]] = {
     **{
         f"casino.play.{key}": _CASINO_PLAY
         for key in (
-            "title_coinflip", "title_slots", "title_dice", "coinflip_line", "slots_line",
+            "title_coinflip", "title_slots", "title_dice", "title_scratch", "coinflip_line",
+            "slots_line",
             "dice_line", "win", "loss", "near_miss", "bet_name", "bet_value", "prize_name",
             "prize_value", "wallet_name", "wallet_value", "footer_loss", "footer",
         )
@@ -321,8 +416,16 @@ SPEC: dict[str, frozenset[str]] = {
         for key in (
             "overview_title", "overview", "jackpot_title", "jackpot", "coinflip_title",
             "coinflip", "slots_title", "slots", "slots_note", "dice_title", "dice",
+            "crash_title", "crash", "crashparty_title", "crashparty", "mines_title", "mines",
+            "scratch_title", "scratch", "blackjack_title", "blackjack", "roulette_title",
+            "roulette", "roulettemaster_title", "roulettemaster", "race_title", "race",
+            "pool_title", "pool",
         )
     },
+    "casino.guide.mines_line": frozenset({"minas", "m1", "m2", "m3"}),
+    "casino.guide.roulette_line": frozenset({"aposta_tipo", "multiplicador"}),
+    "casino.guide.scratch_ticket": frozenset({"bilhete", "preco"}),
+    "casino.guide.scratch_line": frozenset({"simbolo", "premio"}),
     "casino.guide.slots_line": frozenset({"simbolos", "multiplicador"}),
     "casino.guide.dice_line": frozenset({"aposta_tipo", "multiplicador"}),
     "casino.guide.footer": _PAGES,
@@ -337,6 +440,21 @@ SPEC: dict[str, frozenset[str]] = {
     "casino.errors.title": _NONE,
     "casino.errors.wrong_channel": frozenset({"canal"}),
     "casino.errors.no_channel": _NONE,
+    "casino.errors.already_open": _NONE,
+    "casino.errors.party_running": _NONE,
+    "casino.errors.party_closed": _NONE,
+    "casino.errors.party_joined": _NONE,
+    "casino.errors.party_not_in": _NONE,
+    "casino.errors.not_yours": _NONE,
+    **{
+        f"casino.errors.{key}": _NONE
+        for key in (
+            "table_running", "table_closed", "table_one_bet", "table_group_bet", "race_one_bet",
+            "pool_question", "pool_options", "pool_option_size", "pool_options_repeated",
+            "pool_not_open", "pool_creator_bet", "pool_already_bet", "pool_not_owner",
+            "pool_not_admin", "pool_finished",
+        )
+    },
 }
 
 # Tamanho máximo (em caracteres) que o Discord aceita em alguns textos.
@@ -362,4 +480,15 @@ LIMITS: dict[str, int] = {
     "colors.custom_modal.name_label": 45,
     "colors.custom_modal.code_placeholder": 100,
     "colors.custom_modal.name_placeholder": 100,
+    "casino.pool.modal_title": 45,
+    "casino.pool.question_label": 45,
+    "casino.pool.options_label": 45,
+    "casino.pool.question_placeholder": 100,
+    "casino.pool.options_placeholder": 100,
+    "casino.pool.button_close": 80,
+    "casino.pool.button_result": 80,
+    "casino.pool.button_cancel": 80,
+    "casino.pool.result_placeholder": 150,
+    "casino.amount.number_low": 150,
+    "casino.amount.number_high": 150,
 }

@@ -27,6 +27,7 @@ class EntryKind(StrEnum):
     CASINO = "casino"  # resultado de uma jogada (aposta − prêmio, com sinal)
     CASINO_HOUSE = "casino_house"  # o Bisbo recebendo a parte dele da perda
     JACKPOT = "jackpot"  # prêmio do sorteio do Jackpot do Bisbo
+    CASINO_REFUND = "casino_refund"  # aposta devolvida (bot reiniciou com o jogo aberto)
 
 
 @dataclass(frozen=True, slots=True)

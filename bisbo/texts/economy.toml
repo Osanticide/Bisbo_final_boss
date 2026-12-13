@@ -69,6 +69,7 @@ reward = "Recompensa · {item}"
 casino = "Cassino · {item}"
 casino_house = "Cassino · {item} de {outro}"
 jackpot = "Jackpot do Bisbo"
+casino_refund = "Devolução · {item}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -85,6 +86,7 @@ reward = "🎁"
 casino = "🎰"
 casino_house = "🏛️"
 jackpot = "💰"
+casino_refund = "↩️"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

@@ -10,6 +10,20 @@
 coinflip = "Coinflip"
 slots = "Slots"
 dice = "Dice"
+crash = "Crash"
+crashparty = "Crash Party"
+mines = "Mines"
+scratch = "Scratch"
+blackjack = "Blackjack"
+roulette = "Roulette"
+roulettemaster = "Roulette Master"
+race = "Race"
+pool = "Pool"
+
+[tickets]
+bronze = "Bronze"
+silver = "Prata"
+gold = "Ouro"
 
 [coin]
 heads = "Cara"
@@ -29,6 +43,7 @@ double = "Dupla (dados iguais)"
 title_coinflip = "🪙 Coinflip"
 title_slots = "🎰 Slots"
 title_dice = "🎲 Dice"
+title_scratch = "🎫 Scratch · {aposta_tipo}"
 coinflip_line = "A moeda caiu em **{lado}**. Você escolheu **{escolha}**."
 slots_line = "# {rolos}"
 dice_line = "## 🎲 {dado1} + {dado2} = {soma}\nSua aposta: **{aposta_tipo}**"
@@ -69,6 +84,237 @@ description = """
 # {premio}
 **{nome}** apostou **{aposta}** no **{jogo}** e saiu com **{multiplicador}** a aposta!
 O Bisbo está chorando no cofre. 😭"""
+
+# Crash solo (/cassino crash).
+# Campos aceitos: {membro}, {nome}, {aposta}, {multiplicador}, {explosao},
+# {premio}, {carteira}, {parte_jackpot}
+[crash]
+title = "🚀 Crash"
+flying = """
+# 🚀 {multiplicador}
+Se sacar agora: **{premio}**
+Saque antes de explodir!"""
+cashed = [
+    "# 💰 {multiplicador}\nSacou na hora certa: **{premio}**! O foguete explodiu em {explosao}.",
+    "# 💰 {multiplicador}\nNa conta: **{premio}**! (explodiu em {explosao})",
+]
+exploded = [
+    "# 💥 {explosao}\nO foguete explodiu! Perdeu **{aposta}**.",
+    "# 💥 {explosao}\nBOOM. Lá se foram **{aposta}**.",
+]
+button_cashout = "Sacar"
+footer = "Cassino do Bisbo"
+footer_loss = "Cassino do Bisbo • {parte_jackpot} foram para o Jackpot do Bisbo"
+
+# Crash em grupo (/cassino crashparty).
+# Campos aceitos: {membro}, {nome}, {quando}, {lista}, {multiplicador},
+# {explosao}, {aposta}, {premio}, {participantes}
+[party]
+title = "🚀 Crash Party"
+lobby = """
+{membro} abriu uma rodada de Crash em grupo!
+Clique num valor para entrar (sai da sua carteira). O foguete decola {quando}.
+
+**Participantes ({participantes}):**
+{lista}"""
+lobby_empty = "Ninguém ainda. Seja o primeiro!"
+button_all_in = "ALL IN"
+cancelled = "Ninguém entrou a tempo. Rodada cancelada."
+flying = """
+# 🚀 {multiplicador}
+Saque antes de explodir!
+
+{lista}"""
+exploded = """
+# 💥 {explosao}
+O foguete explodiu!
+
+{lista}"""
+player_flying = "🚀 {membro} · {aposta}"
+player_cashed = "💰 {membro} · sacou em {multiplicador} → **{premio}**"
+player_lost = "💥 {membro} · perdeu {aposta}"
+button_cashout = "Sacar"
+joined = "Você entrou na rodada com **{aposta}**. Boa sorte!"
+footer = "Cassino do Bisbo"
+
+# Mines (/cassino mines).
+# Campos aceitos: {membro}, {nome}, {minas}, {encontrados}, {aposta},
+# {premio}, {multiplicador}, {proximo}, {carteira}, {parte_jackpot}
+[mines]
+title = "💣 Mines"
+playing = """
+**{minas}** mina(s) · **{encontrados}** 💎 achado(s)
+Se sacar agora: **{premio}** ({multiplicador})
+Próximo 💎 vale: **{proximo}**"""
+start = """
+**{minas}** mina(s) escondida(s). Aposta: **{aposta}**.
+Clique nas casas para achar 💎. Saque quando quiser!
+Primeiro 💎 vale: **{proximo}**"""
+cashed = "💰 Sacou **{premio}** ({multiplicador}) com {encontrados} 💎!"
+cleared = "🏆 Achou todos os 💎! Levou **{premio}** ({multiplicador})!"
+exploded = [
+    "💥 **BOOM!** Perdeu **{aposta}**.",
+    "💣 Pisou na mina. Lá se foram **{aposta}**.",
+]
+abandoned = "⏱️ Você largou o jogo e perdeu **{aposta}**."
+button_cashout = "Sacar"
+footer = "Cassino do Bisbo"
+footer_loss = "Cassino do Bisbo • {parte_jackpot} foram para o Jackpot do Bisbo"
+
+# Scratch (/cassino scratch). O resultado final usa os textos de [play].
+# Campos aceitos: {membro}, {nome}, {bilhete}, {aposta}
+[scratch]
+title = "🎫 Scratch · {bilhete}"
+scratching = "Bilhete **{bilhete}** ({aposta}). Raspe as casas: três símbolos iguais ganham!"
+button_all = "Raspar tudo"
+
+# Blackjack (/cassino blackjack).
+# Campos aceitos: {membro}, {nome}, {aposta}, {premio}, {carteira},
+# {parte_jackpot}, {cartas}, {valor}
+[blackjack]
+title = "🃏 Blackjack"
+dealer_line = "**Dealer:** {cartas}  ·  **{valor}**"
+player_line = "**Você:** {cartas}  ·  **{valor}**"
+playing = "Pedir, parar ou dobrar?"
+playing_no_double = "Pedir ou parar?"
+blackjack = "🃏 **BLACKJACK!** Levou **{premio}**!"
+win = ["🎉 **Ganhou {premio}!**", "🤑 **Bateu o dealer: {premio}!**"]
+dealer_bust = "💥 O dealer estourou! **Ganhou {premio}!**"
+bust = ["💥 **Estourou!** Perdeu **{aposta}**.", "📉 Passou de 21. Lá se foram **{aposta}**."]
+lose = "📉 O dealer ganhou. Perdeu **{aposta}**."
+push = "🤝 Empate... e no empate a casa ganha. Perdeu **{aposta}**."
+dealer_blackjack = "🃏 O dealer tinha 21 de cara. Perdeu **{aposta}**."
+abandoned = "⏱️ Você largou a mesa e perdeu **{aposta}**."
+button_hit = "Pedir"
+button_stand = "Parar"
+button_double = "Dobrar"
+footer = "Cassino do Bisbo"
+footer_loss = "Cassino do Bisbo • {parte_jackpot} foram para o Jackpot do Bisbo"
+
+# Valores das mesas (Roulette, Race, Pool): mensagem só de quem clicou.
+# Campos aceitos: {aposta_tipo}
+[amount]
+choose = "Quanto apostar em **{aposta_tipo}**? (sai da sua carteira)"
+choose_number = "Escolha o número (0 a 36):"
+number_low = "Números de 0 a 18"
+number_high = "Números de 19 a 36"
+all_in = "ALL IN"
+
+# Roulette e Roulette Master (/cassino roulette, /cassino roulettemaster).
+# Campos aceitos em todos: {membro}, {nome}, {quando}, {lista}, {numero},
+# {cor}, {aposta_tipo}, {aposta}, {premio}, {participantes}
+[roulette]
+title_roulette = "🎡 Roulette"
+title_roulettemaster = "🎡 Roulette Master"
+lobby_roulette = """
+{membro} abriu a roleta! Clique numa aposta (sai da sua carteira).
+**Uma aposta por pessoa.** A bola gira {quando}.
+
+**Apostas ({participantes}):**
+{lista}"""
+lobby_roulettemaster = """
+{membro} abriu a Roulette Master! Clique numa aposta (sai da sua carteira).
+**Uma aposta de cada tipo** (cor, par/ímpar e número). A bola gira {quando}.
+
+**Apostas ({participantes}):**
+{lista}"""
+empty = "Ninguém apostou ainda."
+bet_line = "{membro} · **{aposta_tipo}** · {aposta}"
+spinning = "# 🎡 {cor} {numero}\nGirando..."
+result = """
+# {cor} {numero}
+
+{lista}"""
+win_line = "💰 {membro} · {aposta_tipo} · ganhou **{premio}**"
+lose_line = "💀 {membro} · {aposta_tipo} · perdeu {aposta}"
+cancelled = "Ninguém apostou a tempo. Mesa fechada."
+placed = "Aposta feita: **{aposta_tipo}** com **{aposta}**. Boa sorte!"
+bet_red = "Vermelho"
+bet_black = "Preto"
+bet_green = "Verde"
+bet_even = "Par"
+bet_odd = "Ímpar"
+bet_number = "Número"
+number_label = "Número {numero}"
+footer = "Cassino do Bisbo"
+
+# Race (/cassino race).
+# Campos aceitos em todos: {membro}, {nome}, {quando}, {lista}, {pista},
+# {caracol}, {aposta}, {premio}, {participantes}, {pote}
+[race]
+title = "🐌 Race"
+lobby = """
+{membro} abriu uma corrida de caracóis! Clique no seu caracol (a aposta sai da sua carteira).
+Quem acertar divide o pote (menos 10% da casa). Largada {quando}.
+
+**Pote:** {pote}
+**Apostas ({participantes}):**
+{lista}"""
+empty = "Ninguém apostou ainda."
+bet_line = "{membro} · {caracol} · {aposta}"
+running = """
+{pista}
+
+**Pote:** {pote}"""
+finished = """
+{pista}
+
+# 🏁 Venceu o {caracol}!
+{lista}"""
+nobody_won = "Ninguém apostou no vencedor: o pote de **{pote}** foi para o Jackpot do Bisbo! 💰"
+win_line = "💰 {membro} · levou **{premio}**"
+lose_line = "💀 {membro} · {caracol} · perdeu {aposta}"
+cancelled = "Ninguém apostou a tempo. Corrida cancelada."
+placed = "Aposta feita no caracol {caracol} com **{aposta}**. Boa sorte!"
+snail = "Caracol {caracol}"
+footer = "Cassino do Bisbo"
+
+# Pool / bolão (/cassino pool).
+# Campos aceitos em todos: {id}, {pergunta}, {criador}, {membro}, {opcoes},
+# {total}, {opcao}, {aposta}, {premio}, {apostadores}, {lista}, {vencedora}, {quando}
+[pool]
+modal_title = "Novo bolão"
+question_label = "Pergunta"
+question_placeholder = "Ex.: Quem ganha o jogo de domingo?"
+options_label = "Opções (uma por linha, de 2 a 5)"
+options_placeholder = "Time A\nTime B\nEmpate"
+title = "📊 Pool #{id}"
+open = """
+# {pergunta}
+Criado por {criador}. Clique numa opção para apostar (sai da sua carteira).
+Quem acertar divide o pote (menos 10% da casa). Uma aposta por pessoa; quem criou não aposta.
+
+{opcoes}
+
+**Pote:** {total} · {apostadores} aposta(s)
+Sem resultado até {quando}, o bolão é cancelado e as apostas voltam."""
+closed = """
+# {pergunta}
+🔒 **Apostas fechadas.** Esperando {criador} definir o resultado.
+
+{opcoes}
+
+**Pote:** {total} · {apostadores} aposta(s)"""
+resolved = """
+# {pergunta}
+✅ Resultado: **{vencedora}**
+
+{opcoes}
+
+{lista}"""
+resolved_nobody = "Ninguém acertou: o pote de **{total}** foi para o Jackpot do Bisbo! 💰"
+cancelled = """
+# {pergunta}
+❌ **Bolão cancelado.** Todas as apostas foram devolvidas."""
+option_line = "**{opcao}** · {total} ({apostadores} aposta(s))"
+win_line = "💰 {membro} · levou **{premio}**"
+button_close = "Fechar apostas"
+button_result = "Definir resultado"
+button_cancel = "Cancelar"
+result_placeholder = "Qual opção ganhou?"
+placed = "Aposta feita em **{opcao}** com **{aposta}**. Boa sorte!"
+created = "Bolão criado!"
+footer = "Cassino do Bisbo"
 
 # /jackpot valor e /jackpot concorrentes e o sorteio de segunda.
 # Campos em value_*: {valor}, {proximo}, {quando}, {concorrentes}
@@ -161,6 +407,97 @@ dice = """
 
 Dois dados são jogados. Escolha no que apostar:"""
 dice_line = "**{aposta_tipo}** → **{multiplicador}**"
+crash_title = "🚀 Crash"
+crash = """
+`/cassino crash valor`
+
+O foguete decola e o multiplicador começa a subir (1,00× → 2× → 10×…).
+Aperte **Sacar** quando quiser: recebe a aposta × o multiplicador daquele momento.
+Se o foguete explodir antes, perde a aposta. Ele pode explodir a qualquer momento,
+até na decolagem, e nunca passa de 1.000×."""
+crashparty_title = "🚀 Crash Party"
+crashparty = """
+`/cassino crashparty`
+
+Crash em grupo: alguém abre a rodada e todo mundo tem **60 segundos** para entrar,
+clicando num valor: **100**, **500**, **1.000**, **10.000** ou **ALL IN** (a carteira inteira).
+Depois, o **mesmo foguete** decola para todos, e cada um aperta o seu **Sacar**.
+Quem não sacar antes da explosão perde.
+Se ninguém entrar, a rodada é cancelada."""
+mines_title = "💣 Mines"
+mines = """
+`/cassino mines minas valor`
+
+Um campo de **20 casas** com minas escondidas. Escolha quantas minas (1, 3, 5, 10 ou 15).
+Cada 💎 achado aumenta o prêmio; aperte **Sacar** quando quiser.
+Achou uma 💣, perde tudo. Ficou 2 minutos sem jogar, perde a aposta.
+**Quanto vale sacar** (× a aposta):"""
+mines_line = "**{minas}** mina(s): 1º 💎 {m1} · 2º 💎 {m2} · 3º 💎 {m3}"
+scratch_title = "🎫 Scratch"
+scratch = """
+`/cassino scratch bilhete`
+
+Compre um bilhete e raspe as **9 casas**. Três símbolos iguais ganham o prêmio dele.
+Se largar o bilhete, o bot raspa sozinho em 2 minutos (e paga, se tiver prêmio).
+**Prêmios** (o bilhete inteiro):"""
+roulette_title = "🎡 Roulette"
+roulette = """
+`/cassino roulette`
+
+Alguém abre a mesa e todo mundo tem **60 segundos** para apostar pelos botões.
+A roleta tem **37 casas**: 18 🔴 vermelhas, 18 ⚫ pretas e o 🟢 0 (verde).
+**Uma aposta por pessoa por rodada.** Valores: 100, 500, 1.000, 10.000 ou ALL IN.
+Se der o 🟢 0, quem apostou em cor ou em par/ímpar perde.
+
+**Quanto paga** (× a aposta):"""
+roulettemaster_title = "🎡 Roulette Master"
+roulettemaster = """
+`/cassino roulettemaster`
+
+A mesma roleta de 37 casas, mas cada pessoa pode fazer **uma aposta de cada tipo**
+na mesma rodada: uma cor (🔴, ⚫ ou 🟢), um par/ímpar e um número.
+Em troca, os prêmios são menores.
+
+**Quanto paga** (× a aposta):"""
+roulette_line = "**{aposta_tipo}** → **{multiplicador}**"
+race_title = "🐌 Race"
+race = """
+`/cassino race`
+
+Corrida de **5 caracóis** 🔴 🟠 🟡 🟢 🔵. A mesa fica **60 segundos** aberta:
+clique no seu caracol e escolha o valor (100, 500, 1.000, 10.000 ou ALL IN).
+Uma aposta por pessoa por corrida.
+
+**Pote dividido:** todas as apostas vão para um pote. Quem apostou no vencedor
+divide o pote, proporcional ao que apostou, menos **10% da casa**.
+Se ninguém apostou no vencedor, o pote inteiro vai para o **Jackpot do Bisbo**."""
+pool_title = "📊 Pool (bolão)"
+pool = """
+`/cassino pool`
+
+Bolão sobre algo real ("quem ganha o jogo de domingo?"). Qualquer um cria:
+escreve a pergunta e de 2 a 5 opções.
+• Cada pessoa faz **uma aposta** clicando numa opção. **Quem criou não aposta.**
+• Quem criou pode **fechar as apostas** e **definir o resultado**.
+  Administradores também podem definir o resultado ou **cancelar** (devolve tudo).
+• **Pote dividido:** quem acertou divide o pote, proporcional à aposta, menos **10% da casa**.
+  Se ninguém acertou, o pote vai para o **Jackpot do Bisbo**.
+• Sem resultado em **7 dias**, o bolão é cancelado e todas as apostas voltam."""
+blackjack_title = "🃏 Blackjack"
+blackjack = """
+`/cassino blackjack valor`
+
+Você contra o dealer do Bisbo. Chegue mais perto de 21 do que ele, sem passar.
+• Cartas de 2 a 10 valem o número; J, Q e K valem 10; o Ás vale 1 ou 11.
+• **Pedir:** mais uma carta. **Parar:** o dealer joga.
+• **Dobrar** (só nas duas primeiras cartas): dobra a aposta, recebe uma carta e para.
+• O dealer pede carta até 17, inclusive no 17 com Ás valendo 11.
+
+**Prêmios:** ganhou → **{multiplicador}** a aposta (o 21 de cara também).
+**Empate: a casa ganha.** Passou de 21, perde na hora.
+Ficou 2 minutos sem jogar, perde a aposta."""
+scratch_ticket = "**{bilhete}** · {preco}"
+scratch_line = "{simbolo} {simbolo} {simbolo} → **{premio}**"
 footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
 
 # /admin cassino membro (só administradores; só mostra, não muda nada).
@@ -185,3 +522,24 @@ not_admin = "Só administradores podem usar este comando."
 title = "⚠️ Não deu"
 wrong_channel = "Os jogos do cassino só funcionam em {canal}."
 no_channel = "O canal do cassino não está configurado (CASINO_CHANNEL_ID no .env)."
+already_open = "Você já tem um jogo aberto (Crash, Crash Party, Mines ou Blackjack). Termine ele primeiro."
+party_running = "Já tem uma rodada de Crash Party aberta. Entre nela!"
+party_closed = "Essa rodada já decolou."
+party_joined = "Você já está nessa rodada."
+party_not_in = "Você não está nessa rodada."
+not_yours = "Esse jogo não é seu."
+table_running = "Já tem uma mesa desse jogo aberta. Aposte nela!"
+table_closed = "Essa mesa já fechou as apostas."
+table_one_bet = "Você já fez a sua aposta nesta rodada."
+table_group_bet = "Você já apostou nesse tipo (cor, par/ímpar ou número) nesta rodada."
+race_one_bet = "Você já apostou nesta corrida."
+pool_question = "A pergunta precisa ter de 1 a 200 caracteres."
+pool_options = "O bolão precisa de 2 a 5 opções (uma por linha)."
+pool_option_size = "Cada opção pode ter no máximo 60 caracteres."
+pool_options_repeated = "Há opções repetidas."
+pool_not_open = "Esse bolão não está aceitando apostas."
+pool_creator_bet = "Quem criou o bolão não pode apostar nele."
+pool_already_bet = "Você já apostou nesse bolão."
+pool_not_owner = "Só quem criou o bolão (ou um administrador) pode fazer isso."
+pool_not_admin = "Só administradores podem cancelar um bolão."
+pool_finished = "Esse bolão já terminou."

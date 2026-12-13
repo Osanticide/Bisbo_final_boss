@@ -51,7 +51,19 @@ HANGOVER: dict[str, HangoverRule] = {
     "slots": HangoverRule(Decimal("10"), plays=5, duration=timedelta(hours=1), factor=0.5),
     # Acertou o 7 ou a dupla nos dados (5×): 3 jogadas em 1 hora com metade da chance.
     "dice": HangoverRule(Decimal("5"), plays=3, duration=timedelta(hours=1), factor=0.5),
+    # Sacou em 10× ou mais no Crash solo: 3 foguetes em 1 hora com metade da chance.
+    "crash": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.5),
+    # Sacou em 10× ou mais no Mines: 3 jogos em 1 hora com metade da chance por casa.
+    "mines": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.5),
+    # Bilhete de 20× ou mais: 3 bilhetes em 1 hora com metade da chance.
+    "scratch": HangoverRule(Decimal("20"), plays=3, duration=timedelta(hours=1), factor=0.5),
+    # Ganhou no Blackjack: as próximas 2 mãos, dentro de 1 hora, com fator 0,7.
+    "blackjack": HangoverRule(Decimal("2"), plays=2, duration=timedelta(hours=1), factor=0.7),
+    # O Crash em grupo não tem regras pessoais (o foguete é o mesmo para todos).
 }
+
+# Jogos sem regras pessoais (sem calor, isca nem ressaca).
+NO_HOUSE_RULES = frozenset({"crashparty"})
 
 # --- Anúncio escandaloso --------------------------------------------------------------------
 ANNOUNCE_MULTIPLIER = Decimal("10")  # prêmio de 10× a aposta ou mais
@@ -92,13 +104,18 @@ def heat_factor(profit_24h: Decimal) -> float:
 
 
 def luck_for(game: str, state: HouseState, now: datetime) -> Luck:
+    if game in NO_HOUSE_RULES:
+        return Luck(factor=1.0, heat=1.0, bait=False, hangover=False)
+
     heat = heat_factor(state.profit_24h)
     factor = heat
     bait = not state.played_today
     if bait:
         factor *= BAIT_FACTOR
 
-    in_hangover = state.hangover is not None and state.hangover.active(now)
+    in_hangover = (
+        game in HANGOVER and state.hangover is not None and state.hangover.active(now)
+    )
     if in_hangover:
         factor *= HANGOVER[game].factor
 

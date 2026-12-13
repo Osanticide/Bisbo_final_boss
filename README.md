@@ -120,6 +120,38 @@ sobre um núcleo comum.
   casa sabe da pessoa.
 - **Regras escondidas:** veja `REGRAS_DA_CASA.txt` (segredo!).
 
+### Entrega 7D — jogos em grupo (o cassino fica completo)
+- `/cassino roulette`: roleta de 37 casas, mesa de 60 s, **uma aposta por
+  pessoa** (cor, par/ímpar ou número), pelos botões e valores fixos.
+- `/cassino roulettemaster`: a mesma roleta, **uma aposta de cada tipo**,
+  prêmios menores.
+- `/cassino race`: corrida de 5 caracóis, mesa de 60 s, pote dividido entre
+  quem acertou (menos 10% da casa); ninguém acertou → jackpot.
+- `/cassino pool`: bolão sobre algo real (pergunta e 2 a 5 opções); quem cria
+  não aposta e define o resultado; admins também podem definir ou cancelar.
+  Sem resultado em 7 dias, é cancelado e devolve tudo. Sobrevive a reinícios.
+- Se o bot reiniciar no meio de uma Roulette ou Race, as apostas voltam.
+
+### Entrega 7C — Blackjack
+- `/cassino blackjack valor`: 21 contra o dealer do Bisbo, com os botões Pedir,
+  Parar e Dobrar (só nas duas primeiras cartas). Vitória paga 2× (o 21 de cara
+  também); empate, a casa ganha. Largou a mão por 2 min, perde a aposta.
+
+### Entrega 7B — Crash, Crash Party, Mines e Scratch
+- `/cassino crash valor`: foguete solo; o botão Sacar paga aposta × multiplicador.
+- `/cassino crashparty`: rodada em grupo; 60 s para entrar pelos botões
+  100, 500, 1.000, 10.000 ou ALL IN (a carteira inteira); um foguete para todos.
+- `/cassino mines minas valor`: campo de 20 casas (1, 3, 5, 10 ou 15 minas).
+- `/cassino scratch bilhete`: raspadinha Bronze (100), Prata (1.000) ou Ouro (10.000).
+- Cada pessoa tem um jogo com botões aberto por vez. Mines largado por 2 min
+  perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
+  ("Devolução" no extrato).
+
+### Criando mecânicas novas
+Antes de criar qualquer sistema novo, siga o `REGRAS_DE_MECANICAS.md`: a lista
+do que precisa ser decidido (de onde sai e para onde vai o CP, XP, tempo,
+comandos, quem vê o quê, textos, banco de dados).
+
 ## Textos do bot
 
 Todos os textos ficam em `bisbo/texts/`, um arquivo por módulo
@@ -189,7 +221,8 @@ bisbo/
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
   rewards/                  daily, weekly, monthly: sorteio, reset, bônus
-  casino/                   cassino: regras da casa, jogos, jackpot
+  casino/                   cassino: regras da casa, jogos (games 7A, live 7B,
+                            blackjack 7C, tables 7D), jackpot
   economy/                  regras e dados da economia (sem Discord)
     money.py                valores, taxa de 5%, formato "1.234,56 CP"
     repository.py           SQL de saldos e extrato

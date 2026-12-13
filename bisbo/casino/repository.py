@@ -33,6 +33,46 @@ class Competitor:
 
 
 @dataclass(frozen=True, slots=True)
+class OpenGameRow:
+    id: int
+    user_id: int
+    game: str
+    bet: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class TableBetRow:
+    id: int
+    round_key: str
+    user_id: int
+    game: str
+    choice: str
+    bet: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class PoolRow:
+    id: int
+    creator_id: int
+    question: str
+    options: list[str]
+    status: str
+    winner_index: int | None
+    channel_id: int | None
+    message_id: int | None
+    created_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class PoolBetRow:
+    id: int
+    pool_id: int
+    user_id: int
+    option_index: int
+    bet: Decimal
+
+
+@dataclass(frozen=True, slots=True)
 class PlayerTotals:
     profit: Decimal
     bet: Decimal
@@ -229,6 +269,237 @@ class CasinoRepository:
             competitors,
         )
 
+    # --- jogos abertos (7B) ------------------------------------------------------------------
+
+    async def open_game_of(self, connection, user_id: int) -> OpenGameRow | None:
+        row = await self._db(connection).fetchrow(
+            "SELECT id, user_id, game, bet FROM casino_open_games WHERE user_id = $1;", user_id
+        )
+        return OpenGameRow(row["id"], row["user_id"], row["game"], row["bet"]) if row else None
+
+    async def insert_open_game(
+        self, connection: asyncpg.Connection, user_id: int, game: str, bet: Decimal, now: datetime
+    ) -> int:
+        return await connection.fetchval(
+            """
+            INSERT INTO casino_open_games (user_id, game, bet, created_at)
+            VALUES ($1, $2, $3, $4) RETURNING id;
+            """,
+            user_id,
+            game,
+            bet,
+            now,
+        )
+
+    async def take_open_game(
+        self, connection: asyncpg.Connection, game_id: int
+    ) -> OpenGameRow | None:
+        """Apaga e devolve o jogo aberto (None = já foi fechado)."""
+
+        row = await connection.fetchrow(
+            "DELETE FROM casino_open_games WHERE id = $1 RETURNING id, user_id, game, bet;",
+            game_id,
+        )
+        return OpenGameRow(row["id"], row["user_id"], row["game"], row["bet"]) if row else None
+
+    async def raise_open_game_bet(
+        self, connection: asyncpg.Connection, game_id: int, extra: Decimal
+    ) -> Decimal | None:
+        """Aumenta a aposta de um jogo aberto (Dobrar). None = jogo já fechado."""
+
+        return await connection.fetchval(
+            "UPDATE casino_open_games SET bet = bet + $2 WHERE id = $1 RETURNING bet;",
+            game_id,
+            extra,
+        )
+
+    async def all_open_games(self) -> list[OpenGameRow]:
+        rows = await self._pool.fetch(
+            "SELECT id, user_id, game, bet FROM casino_open_games ORDER BY id;"
+        )
+        return [OpenGameRow(r["id"], r["user_id"], r["game"], r["bet"]) for r in rows]
+
+    # --- mesas em grupo (7D) -----------------------------------------------------------------
+
+    async def insert_table_bet(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        round_key: str,
+        user_id: int,
+        game: str,
+        choice: str,
+        bet: Decimal,
+        now: datetime,
+    ) -> int:
+        return await connection.fetchval(
+            """
+            INSERT INTO casino_table_bets (round_key, user_id, game, choice, bet, created_at)
+            VALUES ($1, $2, $3, $4, $5, $6) RETURNING id;
+            """,
+            round_key,
+            user_id,
+            game,
+            choice,
+            bet,
+            now,
+        )
+
+    async def table_bets(self, round_key: str, connection=None) -> list[TableBetRow]:
+        rows = await self._db(connection).fetch(
+            """
+            SELECT id, round_key, user_id, game, choice, bet FROM casino_table_bets
+            WHERE round_key = $1 ORDER BY id;
+            """,
+            round_key,
+        )
+        return [_table_bet(r) for r in rows]
+
+    async def take_table_bets(
+        self, connection: asyncpg.Connection, round_key: str
+    ) -> list[TableBetRow]:
+        rows = await connection.fetch(
+            """
+            DELETE FROM casino_table_bets WHERE round_key = $1
+            RETURNING id, round_key, user_id, game, choice, bet;
+            """,
+            round_key,
+        )
+        return sorted((_table_bet(r) for r in rows), key=lambda b: b.id)
+
+    async def all_table_bets(self) -> list[TableBetRow]:
+        rows = await self._pool.fetch(
+            "SELECT id, round_key, user_id, game, choice, bet FROM casino_table_bets ORDER BY id;"
+        )
+        return [_table_bet(r) for r in rows]
+
+    async def take_table_bet(
+        self, connection: asyncpg.Connection, bet_id: int
+    ) -> TableBetRow | None:
+        row = await connection.fetchrow(
+            """
+            DELETE FROM casino_table_bets WHERE id = $1
+            RETURNING id, round_key, user_id, game, choice, bet;
+            """,
+            bet_id,
+        )
+        return _table_bet(row) if row else None
+
+    # --- bolões (7D) ---------------------------------------------------------------------------
+
+    async def insert_pool(
+        self, connection, *, creator_id: int, question: str, options: list[str], now: datetime
+    ) -> int:
+        return await self._db(connection).fetchval(
+            """
+            INSERT INTO casino_pools (creator_id, question, options, created_at)
+            VALUES ($1, $2, $3, $4) RETURNING id;
+            """,
+            creator_id,
+            question,
+            options,
+            now,
+        )
+
+    async def set_pool_message(self, pool_id: int, channel_id: int, message_id: int) -> None:
+        await self._pool.execute(
+            "UPDATE casino_pools SET channel_id = $2, message_id = $3 WHERE id = $1;",
+            pool_id,
+            channel_id,
+            message_id,
+        )
+
+    async def pool(self, pool_id: int, connection=None, *, for_update: bool = False) -> PoolRow | None:
+        lock = " FOR UPDATE" if for_update else ""
+        row = await self._db(connection).fetchrow(
+            f"SELECT * FROM casino_pools WHERE id = $1{lock};", pool_id
+        )
+        return _pool(row) if row else None
+
+    async def set_pool_status(
+        self,
+        connection: asyncpg.Connection,
+        pool_id: int,
+        status: str,
+        *,
+        winner_index: int | None = None,
+        finished_at: datetime | None = None,
+    ) -> None:
+        await connection.execute(
+            """
+            UPDATE casino_pools SET status = $2, winner_index = $3, finished_at = $4
+            WHERE id = $1;
+            """,
+            pool_id,
+            status,
+            winner_index,
+            finished_at,
+        )
+
+    async def expired_pools(self, before: datetime) -> list[PoolRow]:
+        rows = await self._pool.fetch(
+            """
+            SELECT * FROM casino_pools
+            WHERE status IN ('open', 'closed') AND created_at < $1 ORDER BY id;
+            """,
+            before,
+        )
+        return [_pool(r) for r in rows]
+
+    async def pool_bets(self, pool_id: int, connection=None) -> list[PoolBetRow]:
+        rows = await self._db(connection).fetch(
+            """
+            SELECT id, pool_id, user_id, option_index, bet FROM casino_pool_bets
+            WHERE pool_id = $1 ORDER BY id;
+            """,
+            pool_id,
+        )
+        return [_pool_bet(r) for r in rows]
+
+    async def pool_bet_of(self, connection, pool_id: int, user_id: int) -> PoolBetRow | None:
+        row = await self._db(connection).fetchrow(
+            """
+            SELECT id, pool_id, user_id, option_index, bet FROM casino_pool_bets
+            WHERE pool_id = $1 AND user_id = $2;
+            """,
+            pool_id,
+            user_id,
+        )
+        return _pool_bet(row) if row else None
+
+    async def insert_pool_bet(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        pool_id: int,
+        user_id: int,
+        option_index: int,
+        bet: Decimal,
+        now: datetime,
+    ) -> None:
+        await connection.execute(
+            """
+            INSERT INTO casino_pool_bets (pool_id, user_id, option_index, bet, created_at)
+            VALUES ($1, $2, $3, $4, $5);
+            """,
+            pool_id,
+            user_id,
+            option_index,
+            bet,
+            now,
+        )
+
+    async def lock_profiles(self, connection: asyncpg.Connection, user_ids: list[int]) -> None:
+        """Trava perfis na ordem dos ids (mesma ordem do EconomyRepository.lock)."""
+
+        await connection.execute(
+            """
+            SELECT 1 FROM profiles WHERE user_id = ANY($1::BIGINT[])
+            ORDER BY user_id FOR UPDATE;
+            """,
+            sorted(set(user_ids)),
+        )
+
     async def lock_profile(self, connection: asyncpg.Connection, user_id: int) -> None:
         await connection.execute(
             "SELECT 1 FROM profiles WHERE user_id = $1 FOR UPDATE;", user_id
@@ -236,3 +507,27 @@ class CasinoRepository:
 
     def acquire(self):
         return self._pool.acquire()
+
+
+def _table_bet(row) -> TableBetRow:
+    return TableBetRow(
+        row["id"], row["round_key"], row["user_id"], row["game"], row["choice"], row["bet"]
+    )
+
+
+def _pool(row) -> PoolRow:
+    return PoolRow(
+        id=row["id"],
+        creator_id=row["creator_id"],
+        question=row["question"],
+        options=list(row["options"]),
+        status=row["status"],
+        winner_index=row["winner_index"],
+        channel_id=row["channel_id"],
+        message_id=row["message_id"],
+        created_at=row["created_at"],
+    )
+
+
+def _pool_bet(row) -> PoolBetRow:
+    return PoolBetRow(row["id"], row["pool_id"], row["user_id"], row["option_index"], row["bet"])

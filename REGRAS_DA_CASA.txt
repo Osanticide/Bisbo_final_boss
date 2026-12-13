@@ -7,7 +7,10 @@ jogar e quanto cada coisa paga.
 
 Os números ficam no código:
   - regras escondidas ............ bisbo/casino/house.py
-  - chances e prêmios dos jogos .. bisbo/casino/games.py
+  - chances e prêmios (7A) ....... bisbo/casino/games.py
+  - chances e prêmios (7B) ....... bisbo/casino/live.py
+  - Blackjack (7C) ............... bisbo/casino/blackjack.py
+  - mesas em grupo (7D) .......... bisbo/casino/tables.py
 Mudou um número lá? Atualize este arquivo também.
 
 
@@ -16,6 +19,9 @@ Mudou um número lá? Atualize este arquivo também.
 Toda jogada tem um "fator de sorte" que multiplica a chance de vitória:
   1,00 = chance normal · 0,50 = metade da chance · 0 = derrota garantida.
 O fator é: calor × isca × ressaca. Nenhuma jogada passa de 95% de chance.
+EXCEÇÃO: os jogos em grupo (Crash Party, Roulette, Roulette Master, Race e
+Pool) não têm calor, isca nem ressaca: o foguete, a bola, a corrida e o
+evento são os mesmos para todo mundo. Lá só vale a vantagem da casa.
 
 
 2. CALOR (quem está lucrando, perde chance)
@@ -46,6 +52,14 @@ Brasília) tem fator × 1,15. É o "hoje eu tô com sorte".
             dentro de 1 hora, têm metade da chance (fator 0,5).
   Dice:     acertou o "Exatamente 7" ou a "Dupla" (5×) → as próximas
             3 jogadas de dice, dentro de 1 hora, têm metade da chance.
+  Crash:    sacou em 10× ou mais → os próximos 3 foguetes, dentro de 1
+            hora, explodem bem mais cedo (fator 0,5).
+  Mines:    sacou em 10× ou mais → os próximos 3 jogos, dentro de 1 hora,
+            têm metade da chance de achar 💎 em cada casa.
+  Scratch:  bilhete de 20× ou mais → os próximos 3 bilhetes, dentro de
+            1 hora, têm metade da chance de prêmio.
+  Blackjack: ganhou uma mão → as próximas 2 mãos, dentro de 1 hora,
+            jogam com fator 0,7.
 
 A ressaca fica guardada no banco: reiniciar o bot não zera.
 Depois de 1 hora ela acaba, mesmo que sobrem jogadas.
@@ -89,6 +103,87 @@ Dice (dois dados honestos, ajustados pelo fator):
   O 7 é da casa nas apostas acima/abaixo.
 
 
+7B. CHANCES DE VERDADE DOS JOGOS COM BOTÕES
+--------------------------------------------
+Crash (solo e em grupo): vantagem da casa de 10%. Chance de o foguete
+  passar de X = 0,90 × fator ÷ X. Ou seja, sacando em qualquer ponto, a
+  pessoa recebe de volta ~90% na média. ~10% dos foguetes explodem na
+  decolagem (1,00×). Teto: 1.000×. O multiplicador dobra a cada 6 s.
+  No Crash solo, o fator da pessoa entra na conta (calor/isca/ressaca):
+  com fator 0,6 o foguete explode, em média, bem mais cedo.
+
+Mines: 20 casas. O prêmio de sacar já tem 10% da casa embutido
+  (ex.: 3 minas, 1º 💎 = 1,05×; com 1 mina, o 1º 💎 = 0,94×, ou seja,
+  "ganha" menos do que apostou — outra vitória disfarçada).
+  A chance de cada casa ser 💎 é a natural × fator (calor/isca/ressaca),
+  então quem está "quente" pisa na mina mais cedo. Teto: 1.000×.
+  As minas são decididas na hora do clique; no fim, o tabuleiro mostrado
+  sempre tem o número certo de minas.
+
+Scratch (prêmio × preço do bilhete; chance base):
+  Bronze 100 CP ..... 💎 100× 0,1% · 💰 20× 0,6% · 🔔 5× 3% · ⭐ 2× 10% · 🍀 1× 18%
+                      → ganha algo em ~31,7%, devolve ~75%
+  Prata 1.000 CP .... 💎 250× 0,04% · 💰 25× 0,6% · 🔔 5× 3% · ⭐ 2× 8% · 🍀 1× 15%
+                      → ganha algo em ~26,6%, devolve ~71%
+  Ouro 10.000 CP .... 💎 1000× 0,01% · 💰 50× 0,3% · 🔔 10× 1,5% · ⭐ 3× 6% · 🍀 1× 12%
+                      → ganha algo em ~19,8%, devolve ~70%
+  A 🍀 (1×) aparece como vitória mas só devolve o preço (vitória
+  disfarçada). Metade dos bilhetes perdedores mostram 💎 💎 (quase-vitória).
+  O resultado é decidido na compra; raspar é só para mostrar.
+
+Abandono: no Mines, 2 minutos sem clicar = perde a aposta. No Crash,
+  quem não saca perde quando o foguete explode. No Scratch, o bot raspa
+  sozinho depois de 2 minutos (o prêmio já estava pago).
+Reinício do bot: Crash, Crash Party e Mines abertos têm a aposta
+  devolvida quando o bot liga ("Devolução" no extrato).
+
+
+7C. BLACKJACK
+-------------
+Mesa: 6 baralhos embaralhados a cada mão; o dealer pede até 17 e também
+  no 17 "mole" (com Ás valendo 11); o dealer confere o 21 de cara.
+O que o guia CONTA (são regras visíveis, mas pesam muito a favor da casa):
+  - empate = a casa ganha;
+  - o 21 de cara paga só 2× (o normal seria 2,5×);
+  - estourou, perde na hora (mesmo que o dealer fosse estourar depois).
+Com isso a mesa devolve ~88% jogando o "básico" (~90% jogando perfeito).
+
+Escondido (fator de sorte):
+  - fator abaixo de 1 (calor ou ressaca): quando o dealer ia estourar,
+    com chance (1 − fator) a carta dele é trocada por outra. Ex.: com
+    fator 0,7, 30% das vezes o dealer "escapa" de estourar.
+  - fator acima de 1 (isca, 1,15): quando a pessoa pede carta e ia
+    estourar, com chance de 15% a carta é trocada por outra.
+  Devolução aproximada: fator 1,15 → ~89% · 1,0 → ~88% · 0,9 → ~87% ·
+  0,6 → ~82%.
+Abandono: 2 minutos sem clicar = perde a aposta (inclusive a dobrada).
+Dobrar: só nas duas primeiras cartas e só com saldo na carteira para
+  outra aposta igual.
+
+
+7D. JOGOS EM GRUPO
+------------------
+Nada escondido aqui: tudo o que importa está no guia. Mas vale saber:
+
+Roulette (37 casas: 18 🔴, 18 ⚫, 🟢 0; uma aposta por pessoa):
+  🔴/⚫ 1,5× · Par/Ímpar 1,5× · 🟢 2,5× · Número 2,5×
+  → cor e par/ímpar devolvem ~73%; verde e número só ~7% (de propósito).
+Roulette Master (uma aposta de cada tipo: cor, par/ímpar, número):
+  🔴/⚫ 1,3× · Par/Ímpar 1,3× · 🟢 2× · Número 2×
+  → cor e par/ímpar devolvem ~63%; verde e número ~5%.
+  O 🟢 0 faz perder quem apostou em cor ou par/ímpar.
+
+Race (5 caracóis, honesta: cada um vence ~20% das vezes):
+  pote dividido entre quem acertou, menos 10% da casa. Ninguém acertou →
+  pote inteiro para o jackpot. A casa sempre leva 10% (quando há ganhador).
+
+Pool (bolão sobre evento real): igual à Race. Quem cria não aposta.
+  Sem resultado em 7 dias → cancelado e tudo devolvido.
+
+Reinício do bot no meio de uma Roulette ou Race: as apostas voltam.
+O Pool sobrevive ao reinício (os botões continuam funcionando).
+
+
 8. PARA ONDE VAI O DINHEIRO
 ---------------------------
 Perda de uma jogada (aposta − prêmio, quando o prêmio é menor):
@@ -114,4 +209,4 @@ o sorteio acontece assim que ele ligar.
 11. ACOMPANHAR
 --------------
 /admin cassino membro (só administradores, só leitura) mostra o calor,
-a isca disponível hoje, a ressaca ativa e os totais de uma pessoa.
+a isca disponível hoje (por jogo), a ressaca ativa e os totais de uma pessoa.

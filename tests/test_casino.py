@@ -178,6 +178,10 @@ class FakeCasino:
         self.jackpot_amount = D("0")
         self.period_start = period_start
         self.draws = []
+        self.open = {}
+        self.table = {}
+        self.pools = {}
+        self.pool_bet_rows = []
 
     async def profit_since(self, connection, user_id, since):
         return sum(
@@ -225,6 +229,83 @@ class FakeCasino:
             sum((p["bet"] for p in mine), D("0")),
             len(mine),
         )
+
+    # jogos abertos (7B)
+    async def open_game_of(self, connection, user_id):
+        return next((g for g in self.open.values() if g.user_id == user_id), None)
+
+    async def insert_open_game(self, connection, user_id, game, bet, now):
+        from bisbo.casino.repository import OpenGameRow
+
+        self.next_id = getattr(self, "next_id", 0) + 1
+        self.open[self.next_id] = OpenGameRow(self.next_id, user_id, game, bet)
+        return self.next_id
+
+    async def take_open_game(self, connection, game_id):
+        return self.open.pop(game_id, None)
+
+    async def raise_open_game_bet(self, connection, game_id, extra):
+        from dataclasses import replace
+
+        if game_id not in self.open:
+            return None
+        self.open[game_id] = replace(self.open[game_id], bet=self.open[game_id].bet + extra)
+        return self.open[game_id].bet
+
+    # mesas e bolões (7D)
+    async def insert_table_bet(self, connection, *, round_key, user_id, game, choice, bet, now):
+        from bisbo.casino.repository import TableBetRow
+
+        self.next_id = getattr(self, "next_id", 0) + 1
+        self.table[self.next_id] = TableBetRow(self.next_id, round_key, user_id, game, choice, bet)
+        return self.next_id
+
+    async def table_bets(self, round_key, connection=None):
+        return [b for b in self.table.values() if b.round_key == round_key]
+
+    async def take_table_bets(self, connection, round_key):
+        rows = [b for b in self.table.values() if b.round_key == round_key]
+        for b in rows:
+            del self.table[b.id]
+        return rows
+
+    async def all_table_bets(self):
+        return list(self.table.values())
+
+    async def take_table_bet(self, connection, bet_id):
+        return self.table.pop(bet_id, None)
+
+    async def insert_pool(self, connection, *, creator_id, question, options, now):
+        from bisbo.casino.repository import PoolRow
+
+        pool_id = len(self.pools) + 1
+        self.pools[pool_id] = PoolRow(pool_id, creator_id, question, options, "open", None, None, None, now)
+        return pool_id
+
+    async def pool(self, pool_id, connection=None, *, for_update=False):
+        return self.pools.get(pool_id)
+
+    async def set_pool_status(self, connection, pool_id, status, *, winner_index=None, finished_at=None):
+        from dataclasses import replace
+
+        self.pools[pool_id] = replace(self.pools[pool_id], status=str(status), winner_index=winner_index)
+
+    async def pool_bets(self, pool_id, connection=None):
+        return [b for b in self.pool_bet_rows if b.pool_id == pool_id]
+
+    async def pool_bet_of(self, connection, pool_id, user_id):
+        return next((b for b in self.pool_bet_rows if b.pool_id == pool_id and b.user_id == user_id), None)
+
+    async def insert_pool_bet(self, connection, *, pool_id, user_id, option_index, bet, now):
+        from bisbo.casino.repository import PoolBetRow
+
+        self.pool_bet_rows.append(PoolBetRow(len(self.pool_bet_rows) + 1, pool_id, user_id, option_index, bet))
+
+    async def expired_pools(self, before):
+        return [p for p in self.pools.values() if p.status in ("open", "closed") and p.created_at < before]
+
+    async def all_open_games(self):
+        return list(self.open.values())
 
     async def lock_profile(self, connection, user_id):
         pass
@@ -360,4 +441,440 @@ def test_isca_so_na_primeira_jogada_do_dia_de_cada_jogo():
     service, economy, repo, _ = make_service({ALICE: "1000"})
     run(service.dice(ALICE, DiceBet.HIGH, "10", note="Dice"))
     view = run(service.house_view(ALICE))
-    assert view.bait == {"coinflip": True, "slots": True, "dice": False}
+    assert view.bait["dice"] is False
+    assert view.bait["coinflip"] is True and view.bait["mines"] is True
+    assert "crashparty" not in view.bait  # o Crash em grupo não tem isca
+
+
+# --- 7B: regras dos jogos com botões -----------------------------------------------------------------
+
+from bisbo.casino.live import (  # noqa: E402
+    MINES_CELLS,
+    TICKETS,
+    CellState,
+    MinesBoard,
+    Ticket,
+    crash_multiplier_at,
+    crash_point,
+    crash_seconds_to,
+    mines_multiplier,
+    play_scratch,
+    scratch_return,
+)
+from bisbo.casino.service import CasinoError  # noqa: E402
+
+
+def test_crash_devolve_uns_90_por_cento_em_qualquer_saque():
+    rng = random.Random(11)
+    points = [crash_point(1.0, rng) for _ in range(100_000)]
+    for target in (D("1.5"), D("2"), D("5")):
+        ret = sum(float(target) for p in points if p > target) / len(points)
+        assert ret == pytest.approx(0.90, abs=0.02)
+    assert min(points) == D("1.00") and max(points) <= D("1000")
+
+
+def test_crash_com_calor_explode_mais_cedo():
+    a, b = random.Random(3), random.Random(3)
+    normal = [crash_point(1.0, a) for _ in range(2000)]
+    hot = [crash_point(0.6, b) for _ in range(2000)]
+    assert all(h <= n for h, n in zip(hot, normal))
+
+
+def test_multiplicador_do_crash_no_tempo():
+    assert crash_multiplier_at(0) == D("1.00")
+    assert crash_multiplier_at(6) == D("2.00")
+    assert crash_seconds_to(D("2")) == pytest.approx(6.0)
+
+
+def test_mines_paga_com_vantagem_e_teto():
+    assert mines_multiplier(3, 0) == D("1.00")
+    assert mines_multiplier(3, 1) == D("1.05")  # 20/17 × 0,9
+    assert mines_multiplier(15, 5) == D("1000")
+
+
+def test_campo_minado_fica_coerente():
+    rng = random.Random(2)
+    for _ in range(300):
+        board = MinesBoard(mines=5, factor=1.0)
+        order = list(range(MINES_CELLS))
+        rng.shuffle(order)
+        for index in order:
+            if not board.reveal(index, rng) or board.finished:
+                break
+        board.show_mines(rng)
+        mines = board.cells.count(CellState.MINE) + board.cells.count(CellState.MINE_SHOWN)
+        assert mines == 5
+        assert board.found <= MINES_CELLS - 5
+
+
+def test_mines_com_fator_zero_explode_na_primeira():
+    board = MinesBoard(mines=1, factor=0.0)
+    assert board.reveal(0, random.Random(1)) is False
+    assert board.exploded and board.cells[0] is CellState.MINE
+
+
+@pytest.mark.parametrize("ticket", list(Ticket))
+def test_raspadinha_coerente_com_o_premio(ticket):
+    assert 0.65 <= scratch_return(ticket) <= 0.80
+    rng = random.Random(4)
+    for _ in range(3000):
+        card = play_scratch(ticket, 1.0, rng)
+        counts = {s: card.cells.count(s) for s in set(card.cells)}
+        triples = [s for s, n in counts.items() if n >= 3]
+        if card.prize is None:
+            assert triples == []
+        else:
+            assert triples == [card.prize.symbol]
+        assert len(card.cells) == 9
+
+
+# --- 7B: serviço -------------------------------------------------------------------------------------
+
+
+def test_jogo_aberto_tira_a_aposta_e_fecha_pagando():
+    service, economy, repo, _ = make_service({ALICE: "1000"})
+    game = run(service.open_game(ALICE, "crash", "400", note="Crash"))
+    assert economy.wallets[ALICE] == D("600")
+    assert game.factor == pytest.approx(1.15)  # isca
+
+    # Só um jogo aberto por vez.
+    with pytest.raises(CasinoError) as error:
+        run(service.open_game(ALICE, "mines", "10", note="Mines"))
+    assert error.value.key == "already_open"
+
+    result = run(service.close_game(game, D("2.5"), note="Crash"))
+    assert result.payout == D("1000.00")
+    assert economy.wallets[ALICE] == D("1600.00")
+    assert result.jackpot_share == 0
+    # Fechar de novo não paga duas vezes.
+    assert run(service.close_game(game, D("2.5"), note="Crash")) is None
+    assert economy.wallets[ALICE] == D("1600.00")
+
+
+def test_jogo_aberto_perdido_divide_10_90():
+    service, economy, repo, _ = make_service({ALICE: "1000"})
+    game = run(service.open_game(ALICE, "mines", "tudo", note="Mines"))
+    result = run(service.close_game(game, D("0"), note="Mines"))
+    assert result.payout == 0
+    assert economy.wallets[ALICE] == 0
+    assert repo.jackpot_amount == D("100.00")
+    assert economy.wallets[BOT] == D("900.00")
+    assert repo.plays[-1]["game"] == "mines"
+
+
+def test_saque_alto_no_crash_ativa_ressaca():
+    service, economy, repo, _ = make_service({ALICE: "100"})
+    game = run(service.open_game(ALICE, "crash", "10", note="Crash"))
+    run(service.close_game(game, D("12"), note="Crash"))
+    assert repo.hang[(ALICE, "crash")].remaining == 3
+
+
+def test_crash_party_sem_regras_pessoais():
+    service, economy, repo, _ = make_service({ALICE: "100000"})
+    repo.plays.append({"user_id": ALICE, "game": "slots", "bet": D("1"), "payout": D("90000"), "now": NOW})
+    game = run(service.open_game(ALICE, "crashparty", "500", note="Crash Party"))
+    assert game.factor == 1.0  # nem calor, nem isca
+
+
+def test_reinicio_devolve_as_apostas_abertas():
+    service, economy, repo, _ = make_service({ALICE: "300", BRUNO: "50"})
+    run(service.open_game(ALICE, "crash", "300", note="Crash"))
+    run(service.open_game(BRUNO, "crashparty", "tudo", note="Crash Party"))
+    assert economy.wallets[ALICE] == 0 and economy.wallets[BRUNO] == 0
+
+    assert run(service.refund_open_games(lambda game: game.title())) == 2
+    assert economy.wallets[ALICE] == D("300") and economy.wallets[BRUNO] == D("50")
+    assert economy.ledger[-1].kind is EntryKind.CASINO_REFUND
+    assert repo.open == {}
+
+
+def test_raspadinha_cobra_o_preco_do_bilhete():
+    service, economy, repo, _ = make_service({ALICE: "100000"})
+    result = run(service.scratch(ALICE, Ticket.SILVER, note="Scratch"))
+    assert result.bet == TICKETS[Ticket.SILVER].price
+    assert economy.wallets[ALICE] == D("100000") - D("1000") + result.payout
+    assert len(result.outcome.display) == 9
+
+
+# --- 7C: Blackjack -----------------------------------------------------------------------------------
+
+from bisbo.casino.blackjack import (  # noqa: E402
+    BlackjackHand,
+    Card,
+    Result,
+    hand_value,
+    simulate_return,
+)
+
+
+def C(rank):
+    return Card(rank, "♠")
+
+
+def test_valor_da_mao_com_as():
+    assert hand_value([C("A"), C("K")]) == (21, True)
+    assert hand_value([C("A"), C("A"), C("9")]) == (21, True)
+    assert hand_value([C("A"), C("9"), C("5")]) == (15, False)
+    assert hand_value([C("K"), C("Q"), C("5")]) == (25, False)
+
+
+def _hand(player, dealer, shoe, factor=1.0):
+    # O baralho sai do fim da lista.
+    hand = BlackjackHand(factor=factor, rng=random.Random(0), shoe=[C(r) for r in reversed(shoe)])
+    hand.player = [C(r) for r in player]
+    hand.dealer = [C(r) for r in dealer]
+    return hand
+
+
+def test_empate_a_casa_ganha():
+    hand = _hand(["K", "8"], ["9", "9"], [])
+    hand.stand()
+    assert hand.result is Result.PUSH and hand.multiplier == 0
+
+
+def test_dealer_pede_no_17_mole():
+    hand = _hand(["K", "8"], ["A", "6"], ["2"])  # 17 mole → pede → 19 (você tem 18)
+    hand.stand()
+    assert hand_value(hand.dealer)[0] == 19
+    assert hand.result is Result.LOSE
+
+
+def test_dealer_estoura_e_voce_ganha_2x():
+    hand = _hand(["K", "7"], ["K", "6"], ["9"])
+    hand.stand()
+    assert hand.result is Result.DEALER_BUST and hand.multiplier == 2
+
+
+def test_estourar_perde_na_hora():
+    hand = _hand(["K", "6"], ["K", "7"], ["9"])
+    hand.hit()
+    assert hand.result is Result.BUST
+
+
+def test_calor_faz_o_dealer_escapar_de_estourar():
+    # Fator 0: o dealer SEMPRE troca a carta que o faria estourar.
+    hand = _hand(["K", "8"], ["K", "6"], ["9", "4"], factor=0.0)
+    hand.stand()
+    assert hand_value(hand.dealer)[0] == 20  # trocou o 9 pelo 4
+    assert hand.result is Result.LOSE
+
+
+def test_dobrar_da_uma_carta_e_para():
+    hand = _hand(["6", "5"], ["K", "7"], ["K"])
+    hand.double()
+    assert hand.doubled and len(hand.player) == 3
+    assert hand.result is Result.WIN
+
+
+def test_vinte_e_um_de_cara():
+    rng = random.Random(9)
+    for _ in range(2000):
+        hand = BlackjackHand(factor=1.0, rng=rng)
+        hand.deal()
+        if hand.result is Result.BLACKJACK:
+            assert hand_value(hand.player)[0] == 21 and hand_value(hand.dealer)[0] != 21
+            break
+    else:
+        pytest.fail("nenhum 21 de cara em 2000 mãos")
+
+
+def test_mesa_devolve_uns_88_por_cento():
+    assert simulate_return(1.0, 20_000, seed=5) == pytest.approx(0.88, abs=0.03)
+
+
+def test_dobrar_tira_mais_uma_aposta_da_carteira():
+    service, economy, repo, _ = make_service({ALICE: "1000"})
+    game = run(service.open_game(ALICE, "blackjack", "300", note="Blackjack"))
+    doubled = run(service.raise_bet(game, note="Blackjack"))
+    assert doubled.bet == D("600") and economy.wallets[ALICE] == D("400")
+
+    # Sem saldo para dobrar de novo.
+    with pytest.raises(EconomyError):
+        run(service.raise_bet(doubled, note="Blackjack"))
+
+    result = run(service.close_game(doubled, D("2"), note="Blackjack"))
+    assert result.payout == D("1200.00")
+    assert economy.wallets[ALICE] == D("1600.00")
+    assert repo.hang[(ALICE, "blackjack")].remaining == 2
+
+
+# --- 7D: Roulette, Race e Pool -------------------------------------------------------------------------
+
+from bisbo.casino.tables import (  # noqa: E402
+    POCKETS,
+    RED_NUMBERS,
+    ROULETTE,
+    ROULETTE_MASTER,
+    RouletteBet,
+    encode_choice,
+    parse_pool_options,
+    pocket_color,
+    race_steps,
+    race_winner,
+    roulette_return,
+    roulette_wins,
+    split_pot,
+)
+
+
+def test_roleta_tem_37_casas_18_vermelhas_18_pretas_e_o_verde():
+    assert len(POCKETS) == 37 and len(RED_NUMBERS) == 18
+    assert sum(pocket_color(n) == "black" for n in POCKETS) == 18
+    assert pocket_color(0) == "green"
+
+
+def test_zero_perde_cor_e_par_impar():
+    for bet in (RouletteBet.RED, RouletteBet.BLACK, RouletteBet.EVEN, RouletteBet.ODD):
+        assert not roulette_wins(bet, None, 0)
+    assert roulette_wins(RouletteBet.GREEN, None, 0)
+    assert roulette_wins(RouletteBet.NUMBER, 0, 0)
+    assert roulette_wins(RouletteBet.EVEN, None, 2) and roulette_wins(RouletteBet.ODD, None, 3)
+
+
+def test_pagamentos_das_roletas():
+    assert ROULETTE.payouts[RouletteBet.RED] == D("1.5")
+    assert ROULETTE.payouts[RouletteBet.NUMBER] == D("2.5")
+    assert ROULETTE_MASTER.payouts[RouletteBet.EVEN] == D("1.3")
+    assert ROULETTE_MASTER.payouts[RouletteBet.GREEN] == D("2")
+    assert roulette_return(ROULETTE, RouletteBet.RED) == pytest.approx(18 / 37 * 1.5)
+
+
+def test_corrida_justa():
+    rng = random.Random(3)
+    wins = [0] * 5
+    for _ in range(5000):
+        wins[race_winner(race_steps(rng), rng)] += 1
+    assert all(800 < w < 1200 for w in wins)
+
+
+def test_pote_dividido_com_10_da_casa():
+    split = split_pot({1: D("100"), 2: D("300"), 3: D("50")}, {1, 3})
+    assert split.payouts == {1: D("270.00"), 3: D("135.00")}
+    assert split.house == D("45.00") and split.to_jackpot == 0
+    nobody = split_pot({1: D("100"), 2: D("300")}, set())
+    assert nobody.payouts == {} and nobody.to_jackpot == D("400")
+
+
+def test_opcoes_do_bolao_uma_por_linha():
+    assert parse_pool_options("Time A\n\n  Time B \nEmpate\n") == ["Time A", "Time B", "Empate"]
+
+
+def test_rodada_de_roleta_paga_quem_acertou():
+    service, economy, repo, _ = make_service({ALICE: "1000", BRUNO: "1000"})
+    key = "roulette:teste"
+    run(service.place_table_bet(round_key=key, game="roulette", user_id=ALICE,
+                                choice=encode_choice(RouletteBet.RED), raw_bet="100", note="Roulette"))
+    run(service.place_table_bet(round_key=key, game="roulette", user_id=BRUNO,
+                                choice=encode_choice(RouletteBet.NUMBER, 17), raw_bet="100", note="Roulette"))
+    assert economy.wallets[ALICE] == D("900")
+
+    settlement = run(service.settle_roulette(key, ROULETTE, 1, note="Roulette"))  # 1 é vermelho
+    by_user = {o.user_id: o for o in settlement.outcomes}
+    assert by_user[ALICE].payout == D("150.00")
+    assert by_user[BRUNO].payout == 0
+    assert economy.wallets[ALICE] == D("1050.00")
+    # Perda do Bruno (100): 10 jackpot, 90 Bisbo.
+    assert repo.jackpot_amount == D("10.00") and economy.wallets[BOT] == D("90.00")
+    assert repo.table == {}
+
+
+def test_corrida_sem_acertos_vai_tudo_para_o_jackpot():
+    service, economy, repo, _ = make_service({ALICE: "500", BRUNO: "500"})
+    key = "race:teste"
+    run(service.place_table_bet(round_key=key, game="race", user_id=ALICE, choice="0", raw_bet="200", note="Race"))
+    run(service.place_table_bet(round_key=key, game="race", user_id=BRUNO, choice="1", raw_bet="100", note="Race"))
+    settlement = run(service.settle_race(key, 4, note="Race"))
+    assert all(o.payout == 0 for o in settlement.outcomes)
+    assert repo.jackpot_amount == D("300")
+    assert BOT not in economy.wallets or economy.wallets[BOT] == 0
+
+
+def test_corrida_divide_o_pote():
+    service, economy, repo, _ = make_service({ALICE: "500", BRUNO: "500"})
+    key = "race:teste"
+    run(service.place_table_bet(round_key=key, game="race", user_id=ALICE, choice="2", raw_bet="200", note="Race"))
+    run(service.place_table_bet(round_key=key, game="race", user_id=BRUNO, choice="1", raw_bet="100", note="Race"))
+    run(service.settle_race(key, 2, note="Race"))
+    # Pote 300, casa 30 (3 jackpot / 27 Bisbo), Alice leva 270.
+    assert economy.wallets[ALICE] == D("570.00")
+    assert repo.jackpot_amount == D("3.00") and economy.wallets[BOT] == D("27.00")
+
+
+def test_reinicio_devolve_apostas_das_mesas():
+    service, economy, repo, _ = make_service({ALICE: "100"})
+    run(service.place_table_bet(round_key="r", game="roulette", user_id=ALICE, choice="red", raw_bet="tudo", note="Roulette"))
+    assert economy.wallets[ALICE] == 0
+    assert run(service.refund_table_bets(lambda g: g)) == 1
+    assert economy.wallets[ALICE] == D("100")
+
+
+def test_bolao_completo():
+    from bisbo.casino.service import CasinoError
+
+    service, economy, repo, _ = make_service({ALICE: "1000", BRUNO: "1000", 3: "1000"})
+    pool_id = run(service.create_pool(ALICE, "Quem ganha?", ["Time A", "Time B"]))
+
+    with pytest.raises(CasinoError) as error:
+        run(service.pool_bet(pool_id, ALICE, 0, "100", note="Pool"))
+    assert error.value.key == "pool_creator_bet"
+
+    run(service.pool_bet(pool_id, BRUNO, 0, "300", note="Pool"))
+    run(service.pool_bet(pool_id, 3, 1, "100", note="Pool"))
+    with pytest.raises(CasinoError) as error:
+        run(service.pool_bet(pool_id, BRUNO, 1, "100", note="Pool"))
+    assert error.value.key == "pool_already_bet"
+
+    # Só quem criou (ou admin) define o resultado.
+    with pytest.raises(CasinoError) as error:
+        run(service.resolve_pool(pool_id, BRUNO, 0, is_admin=False, note="Pool"))
+    assert error.value.key == "pool_not_owner"
+
+    run(service.close_pool(pool_id, ALICE, is_admin=False))
+    with pytest.raises(CasinoError):
+        run(service.pool_bet(pool_id, 4, 0, "10", note="Pool"))
+
+    run(service.resolve_pool(pool_id, ALICE, 0, is_admin=False, note="Pool"))
+    # Pote 400, casa 40, Bruno leva 360.
+    assert economy.wallets[BRUNO] == D("1060.00")
+    assert repo.pools[pool_id].status == "resolved"
+
+
+def test_bolao_cancelado_devolve_e_so_admin_cancela():
+    from bisbo.casino.service import CasinoError
+
+    service, economy, repo, _ = make_service({ALICE: "1000", BRUNO: "1000"})
+    pool_id = run(service.create_pool(ALICE, "Chove amanhã?", ["Sim", "Não"]))
+    run(service.pool_bet(pool_id, BRUNO, 1, "250", note="Pool"))
+    with pytest.raises(CasinoError) as error:
+        run(service.cancel_pool(pool_id, ALICE, is_admin=False, note="Pool"))
+    assert error.value.key == "pool_not_admin"
+    run(service.cancel_pool(pool_id, 77, is_admin=True, note="Pool"))
+    assert economy.wallets[BRUNO] == D("1000")
+    assert economy.ledger[-1].kind is EntryKind.CASINO_REFUND
+
+
+def test_bolao_expira_em_7_dias():
+    service, economy, repo, clock = make_service({ALICE: "10", BRUNO: "500"})
+    pool_id = run(service.create_pool(ALICE, "Pergunta?", ["A", "B"]))
+    run(service.pool_bet(pool_id, BRUNO, 0, "500", note="Pool"))
+    clock.now = NOW + timedelta(days=6)
+    assert run(service.expire_pools(note="Pool")) == []
+    clock.now = NOW + timedelta(days=7, minutes=1)
+    assert run(service.expire_pools(note="Pool")) == [pool_id]
+    assert economy.wallets[BRUNO] == D("500")
+
+
+def test_bolao_valida_pergunta_e_opcoes():
+    from bisbo.casino.service import CasinoError
+
+    service, *_ = make_service({ALICE: "0"})
+    for question, options, key in (
+        ("", ["A", "B"], "pool_question"),
+        ("Q?", ["A"], "pool_options"),
+        ("Q?", ["A", "B", "C", "D", "E", "F"], "pool_options"),
+        ("Q?", ["A", "a"], "pool_options_repeated"),
+        ("Q?", ["A", "x" * 61], "pool_option_size"),
+    ):
+        with pytest.raises(CasinoError) as error:
+            run(service.create_pool(ALICE, question, options))
+        assert error.value.key == key
