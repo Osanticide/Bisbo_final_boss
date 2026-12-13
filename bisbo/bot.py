@@ -7,7 +7,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from bisbo.catalog import ColorCatalog, TitleCatalog
+from bisbo.catalog import ColorCatalog, JobCatalog, TitleCatalog
 from bisbo.colors.repository import ColorRepository
 from bisbo.colors.service import ColorService
 from bisbo.config import Config
@@ -15,12 +15,18 @@ from bisbo.database.migrations import apply_migrations
 from bisbo.database.pool import Database
 from bisbo.economy.repository import EconomyRepository
 from bisbo.economy.service import EconomyService
+from bisbo.jobs.repository import JobRepository
+from bisbo.jobs.service import JobService
+from bisbo.profiles.leveling import LevelProgress
 from bisbo.profiles.repository import ProfileRepository
 from bisbo.profiles.service import ProfileService
+from bisbo.rewards.repository import RewardRepository
+from bisbo.rewards.service import RewardService
 from bisbo.texts import Texts
 from bisbo.titles.repository import TitleRepository
 from bisbo.titles.service import TitleService
 from bisbo.ui.embeds import error_embed, person_color
+from bisbo.ui.profile_embed import build_level_up_embed, level_up_fields
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +35,8 @@ EXTENSIONS = (
     "bisbo.cogs.profile",
     "bisbo.cogs.afk",
     "bisbo.cogs.economy",
+    "bisbo.cogs.jobs",
+    "bisbo.cogs.rewards",
     "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
 )
 
@@ -85,6 +93,7 @@ class BisboBot(commands.Bot):
         texts: Texts,
         title_catalog: TitleCatalog,
         color_catalog: ColorCatalog,
+        job_catalog: JobCatalog,
     ):
         intents = discord.Intents.default()
         intents.members = True  # lista de membros e entradas/saídas
@@ -102,11 +111,14 @@ class BisboBot(commands.Bot):
         self.texts = texts
         self.title_catalog = title_catalog
         self.color_catalog = color_catalog
+        self.job_catalog = job_catalog
         self.db = Database(config.database_url)
         self._profiles: ProfileService | None = None
         self._economy: EconomyService | None = None
         self._titles: TitleService | None = None
         self._colors: ColorService | None = None
+        self._jobs: JobService | None = None
+        self._rewards: RewardService | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -134,6 +146,56 @@ class BisboBot(commands.Bot):
         if self._colors is None:
             raise RuntimeError("O serviço de cores ainda não foi iniciado.")
         return self._colors
+
+    @property
+    def jobs(self) -> JobService:
+        if self._jobs is None:
+            raise RuntimeError("O serviço de trabalho ainda não foi iniciado.")
+        return self._jobs
+
+    @property
+    def rewards(self) -> RewardService:
+        if self._rewards is None:
+            raise RuntimeError("O serviço de rewards ainda não foi iniciado.")
+        return self._rewards
+
+    async def handle_level_up(
+        self,
+        user_id: int,
+        progress: LevelProgress,
+        *,
+        member: discord.abc.User | None = None,
+        channel: discord.abc.Messageable | None = None,
+    ) -> None:
+        """Depois de qualquer ganho de XP social (mensagem, call, trabalho, reward).
+
+        Se a pessoa subiu de nível: entrega os títulos de nível e, quando há
+        membro e canal, envia o aviso (menção fora do embed para notificar).
+        """
+
+        if progress.levels_gained <= 0:
+            return
+
+        # O título entra no inventário mesmo que o aviso não possa ser enviado.
+        new_titles = await self.titles.grant_level_titles(user_id, progress.level)
+
+        if member is None or channel is None:
+            return
+
+        content = self.texts.get("profile.level_up.content", **level_up_fields(member, progress))
+        embed = build_level_up_embed(self.texts, member, progress, new_titles)
+        embed.color = await self.person_color(user_id)
+
+        try:
+            await channel.send(
+                content=content,
+                embed=embed,
+                allowed_mentions=discord.AllowedMentions(
+                    everyone=False, roles=False, users=[member]
+                ),
+            )
+        except discord.HTTPException:
+            log.warning("Não consegui enviar o aviso de nível de %s.", user_id)
 
     async def person_color(self, user_id: int) -> discord.Color:
         """Cor de perfil de alguém, para a regra "embeds da pessoa usam a cor dela"."""
@@ -206,6 +268,17 @@ class BisboBot(commands.Bot):
             ColorRepository(self.db.pool),
             economy_repository,
             bot_user_id=self.user.id,
+        )
+        self._jobs = JobService(
+            self.job_catalog,
+            JobRepository(self.db.pool),
+            economy_repository,
+            self._profiles,
+        )
+        self._rewards = RewardService(
+            RewardRepository(self.db.pool),
+            economy_repository,
+            self._profiles,
         )
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()

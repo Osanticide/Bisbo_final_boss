@@ -1,19 +1,22 @@
-"""Embeds do perfil: /perfil ver e aviso de nível novo.
+"""Embeds do perfil: /perfil ver e aviso de nível novo."""
 
-A seção de Profissão (como no Bisbo) entra quando o trabalho existir.
-"""
+from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import discord
 
 from bisbo.catalog import Title
 from bisbo.economy.money import format_money
+from bisbo.jobs.rules import profession_xp_required
 from bisbo.profiles.leveling import LevelProgress, xp_required
 from bisbo.profiles.models import Profile
 from bisbo.texts import Texts
 from bisbo.ui.embeds import COLOR_DEFAULT, COLOR_LEVEL_UP, footer_text
 from bisbo.ui.formatting import progress_bar
+
+if TYPE_CHECKING:
+    from bisbo.jobs.service import JobStatus
 
 
 # --- /perfil ver -------------------------------------------------------------
@@ -24,8 +27,10 @@ def build_profile_embed(
     member: discord.abc.User,
     profile: Profile,
     title: Title | None = None,
+    job: JobStatus | None = None,
 ) -> discord.Embed:
     required = xp_required(profile.level)
+    job_required = profession_xp_required(job.level) if job else 0
     fields: dict[str, Any] = {
         "membro": member.mention,
         "nome": member.display_name,
@@ -38,6 +43,13 @@ def build_profile_embed(
         "banco": format_money(profile.bank),
         "patrimonio": format_money(profile.wallet + profile.bank),
         "titulo": title.name if title else "",
+        "emprego": job.job.name if job else "",
+        "emprego_emoji": job.job.emoji if job else "",
+        "emprego_nivel": job.level if job else 0,
+        "emprego_xp": job.xp if job else 0,
+        "emprego_necessario": job_required,
+        "emprego_faltam": max(0, job_required - job.xp) if job else 0,
+        "emprego_barra": progress_bar(job.xp, job_required) if job else "",
     }
 
     title_key = "profile.view.title_with_title" if title else "profile.view.title"
@@ -64,6 +76,14 @@ def build_profile_embed(
     embed.add_field(
         name=texts.get("profile.view.economy_name", **fields),
         value=texts.get("profile.view.economy_value", **fields),
+        inline=False,
+    )
+    embed.add_field(
+        name=texts.get("profile.view.profession_name", **fields),
+        value=texts.get(
+            "profile.view.profession_value" if job else "profile.view.profession_none",
+            **fields,
+        ),
         inline=False,
     )
 

@@ -22,6 +22,8 @@ class EntryKind(StrEnum):
     ADMIN_GRANT = "admin_grant"
     PURCHASE = "purchase"
     SALE = "sale"  # o Bisbo recebendo o valor de uma compra
+    JOB_PAY = "job_pay"  # salário de um trabalho
+    REWARD = "reward"  # diária, semanal ou mensal
 
 
 @dataclass(frozen=True, slots=True)

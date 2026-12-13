@@ -1,0 +1,95 @@
+# Textos do trabalho (/trabalho ...).
+# As regras de edição estão no começo do common.toml.
+# A lista de empregos fica em bisbo/catalog/jobs.toml.
+
+# /trabalho lista
+# Campos nas linhas: {emoji}, {nome}, {descricao}, {coeficiente}, {nivel}, {salario}
+[list]
+title = "💼 Empregos"
+description = "Escolha um com `/trabalho entrar`. Cada emprego guarda o seu próprio nível."
+line = """
+{emoji} **{nome}** · coeficiente {coeficiente}
+*{descricao}*
+Seu nível: **{nivel}** · paga **{salario}** por trabalho"""
+line_current = """
+{emoji} **{nome}** · coeficiente {coeficiente} · ⭐ seu emprego
+*{descricao}*
+Seu nível: **{nivel}** · paga **{salario}** por trabalho"""
+footer = "Trabalho"
+
+# /trabalho info
+[info]
+title = "📘 Como funciona o trabalho"
+description = """
+**Salário:** 1.200 CP × coeficiente do emprego, +15% a cada nível e +25% extra a cada 5 níveis.
+**XP de profissão:** 20% do salário. Cada nível pede 1.000 × nível de XP, igual em todo emprego.
+**XP de perfil:** começa em 3% do salário base do emprego e sobe com o nível (15% no nível 10).
+**Intervalo:** um trabalho a cada 4 horas. Trocar de emprego não zera o intervalo.
+**Sair:** só depois de 24 horas no emprego. Seu nível nele fica guardado para quando voltar."""
+footer = "Trabalho"
+
+# /trabalho entrar. Campos: {emoji}, {nome}, {nivel}
+[join]
+title = "✅ Contratado!"
+description = """
+Agora você trabalha como {emoji} **{nome}** (nível {nivel}).
+Use `/trabalho trabalhar` a cada 4 horas.
+Você só pode sair do emprego depois de 24 horas."""
+
+# /trabalho sair. Campos: {emoji}, {nome}, {nivel}
+[quit]
+title = "📤 Você saiu do emprego"
+description = "Você deixou de ser {emoji} **{nome}**. Seu nível nesse emprego ({nivel}) fica guardado."
+
+# /trabalho trabalhar
+# Campos aceitos em todos os textos desta seção:
+# {emoji}, {nome}, {salario}, {xp_profissao}, {xp_perfil}, {nivel}, {xp},
+# {necessario}, {barra}, {proximo}
+[work]
+title = "💼 Trabalho concluído"
+description = "Você trabalhou como {emoji} **{nome}** e ganhou **{salario}**."
+level_up = "🆙 Você subiu para o **nível {nivel}** de {nome}!"
+profession_name = "🧑‍💼 Profissão"
+profession_value = """
++{xp_profissao} XP · nível {nivel}
+{barra}
+**{xp} / {necessario} XP**"""
+social_name = "⭐ XP de perfil"
+social_value = "+{xp_perfil} XP"
+next_name = "⏱️ Próximo trabalho"
+next_value = "{proximo}"
+
+# /trabalho carteira (um emprego por página)
+# Campos: {nome} (no title); {emoji}, {emprego}, {status}, {contratado},
+# {encerrado}, {trabalhos}, {ganho}, {nivel}, {xp}, {necessario}, {barra},
+# {pagina}, {paginas}
+[history]
+title = "📒 Carteira de trabalho de {nome}"
+empty = "Nenhum emprego ainda. Veja as opções em `/trabalho lista`."
+job_name = "Emprego"
+job_value = "{emoji} {emprego}"
+status_name = "Status"
+status_active = "🟢 Atual"
+status_ended = "⚪ Encerrado"
+hired_name = "Contratado em"
+hired_value = "{contratado}"
+ended_name = "Encerrado em"
+ended_value = "{encerrado}"
+works_name = "Neste contrato"
+works_value = "{trabalhos} trabalho(s) · {ganho}"
+level_name = "Nível no emprego"
+level_value = """
+**{nivel}**
+{barra}
+{xp} / {necessario} XP"""
+footer = "Página {pagina} de {paginas}"
+
+# Erros (só quem usou vê). Campos aceitos: {emprego}, {disponivel}
+[errors]
+title = "⚠️ Não deu"
+unemployed = "Você não tem emprego. Veja as opções em `/trabalho lista` e entre com `/trabalho entrar`."
+already_employed = "Você já trabalha como **{emprego}**. Saia primeiro com `/trabalho sair`."
+unknown_job = "Esse emprego não existe. Veja as opções em `/trabalho lista`."
+inactive_job = "Esse emprego não está aceitando gente nova."
+cooldown = "Você ainda está descansando. Próximo trabalho {disponivel}."
+too_soon = "Você só pode sair do emprego {disponivel} (24 horas depois de entrar)."

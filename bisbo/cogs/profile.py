@@ -42,11 +42,9 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
-from bisbo.catalog import Title
 from bisbo.colors.rules import ColorError
 from bisbo.colors.service import ColorService
 from bisbo.profiles import rules
-from bisbo.profiles.leveling import LevelProgress
 from bisbo.profiles.service import ProfileService
 from bisbo.profiles.voice_tracker import VoiceTracker
 from bisbo.texts import Texts
@@ -71,7 +69,7 @@ from bisbo.ui.title_embed import (
     page_count,
 )
 from bisbo.ui.title_shop import TitleShopCategory
-from bisbo.ui.profile_embed import build_level_up_embed, build_profile_embed, level_up_fields
+from bisbo.ui.profile_embed import build_profile_embed
 
 if TYPE_CHECKING:
     from bisbo.bot import BisboBot
@@ -157,8 +155,9 @@ class ProfileCog(
         await interaction.response.defer()
         profile = await self.service.ensure(target.id)
         title = self.titles.catalog.get(profile.equipped_title)
+        job = await self.bot.jobs.status(target.id)
         await interaction.followup.send(
-            embed=build_profile_embed(self.texts, target, profile, title)
+            embed=build_profile_embed(self.texts, target, profile, title, job)
         )
 
     @app_commands.command(
@@ -323,9 +322,9 @@ class ProfileCog(
             return
 
         progress = await self.service.add_message(message.author.id)
-        if progress.levels_gained > 0:
-            new_titles = await self.titles.grant_level_titles(message.author.id, progress.level)
-            await self._announce_level_up(message.channel, message.author, progress, new_titles)
+        await self.bot.handle_level_up(
+            message.author.id, progress, member=message.author, channel=message.channel
+        )
 
     @commands.Cog.listener()
     async def on_voice_state_update(
@@ -361,31 +360,6 @@ class ProfileCog(
         if self._is_our_guild(member.guild):
             await self.service.mark_left(member.id)
 
-    # --- aviso de nível novo -------------------------------------------------
-
-    async def _announce_level_up(
-        self,
-        channel: discord.abc.Messageable,
-        member: discord.abc.User,
-        progress: LevelProgress,
-        new_titles: list[Title] | None = None,
-    ) -> None:
-        # A menção vai no texto (fora do embed) para notificar a pessoa.
-        content = self.texts.get("profile.level_up.content", **level_up_fields(member, progress))
-        embed = build_level_up_embed(self.texts, member, progress, new_titles)
-        embed.color = await self.bot.person_color(member.id)
-
-        try:
-            await channel.send(
-                content=content,
-                embed=embed,
-                allowed_mentions=discord.AllowedMentions(
-                    everyone=False, roles=False, users=[member]
-                ),
-            )
-        except discord.HTTPException:
-            log.warning("Não consegui enviar o aviso de nível de %s.", member.id)
-
     # --- gravação do tempo em call ------------------------------------------
 
     @tasks.loop(seconds=VOICE_FLUSH_SECONDS)
@@ -411,23 +385,12 @@ class ProfileCog(
                 continue
 
             if progress.levels_gained > 0:
-                # O título entra no inventário mesmo que o aviso não possa ser enviado.
-                new_titles = await self.titles.grant_level_titles(user_id, progress.level)
-                await self._announce_voice_level_up(user_id, progress, new_titles)
-
-    async def _announce_voice_level_up(
-        self, user_id: int, progress: LevelProgress, new_titles: list[Title]
-    ) -> None:
-        channel = self.bot.level_up_channel
-        guild = self.bot.guild
-        if channel is None or guild is None:
-            return
-
-        member = guild.get_member(user_id)
-        if member is None:
-            return
-
-        await self._announce_level_up(channel, member, progress, new_titles)
+                guild = self.bot.guild
+                member = guild.get_member(user_id) if guild else None
+                # Avisos de nível ganhos em call saem no LEVEL_UP_CHANNEL_ID.
+                await self.bot.handle_level_up(
+                    user_id, progress, member=member, channel=self.bot.level_up_channel
+                )
 
 
 async def setup(bot: BisboBot) -> None:

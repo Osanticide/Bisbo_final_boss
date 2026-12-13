@@ -284,3 +284,114 @@ def load_colors(path: Path = CATALOG_DIR / "colors.toml") -> ColorCatalog:
         raise CatalogError("Problemas no catálogo de cores:\n- " + "\n- ".join(errors))
 
     return ColorCatalog(prices["preco_paleta"], prices["preco_livre"], colors)
+
+
+# --- empregos ---------------------------------------------------------------------------
+
+JOB_NAME_MAX = 32
+
+
+@dataclass(frozen=True, slots=True)
+class Job:
+    key: str
+    name: str
+    emoji: str
+    description: str
+    coefficient: Decimal
+    active: bool
+
+
+class JobCatalog:
+    def __init__(self, jobs: list[Job]):
+        self._jobs = {job.key: job for job in jobs}
+
+    def get(self, key: str | None) -> Job | None:
+        return self._jobs.get(key) if key else None
+
+    def all(self) -> list[Job]:
+        """Na ordem do arquivo."""
+
+        return list(self._jobs.values())
+
+    def active(self) -> list[Job]:
+        return [job for job in self._jobs.values() if job.active]
+
+
+def load_jobs(path: Path = CATALOG_DIR / "jobs.toml") -> JobCatalog:
+    try:
+        with path.open("rb") as file:
+            data = tomllib.load(file)
+    except tomllib.TOMLDecodeError as error:
+        raise CatalogError(f"{path.name}: arquivo inválido ({error}).") from None
+
+    entries = data.get("empregos", {})
+    errors: list[str] = []
+    if not isinstance(entries, dict) or not entries:
+        raise CatalogError(f"{path.name}: crie pelo menos um bloco [empregos.identificador].")
+
+    unknown_top = set(data) - {"empregos"}
+    if unknown_top:
+        errors.append(f"{path.name}: campo desconhecido: {', '.join(sorted(unknown_top))}.")
+
+    jobs: list[Job] = []
+    for key, entry in entries.items():
+        where = f"{path.name} [empregos.{key}]"
+        before = len(errors)
+
+        if not KEY_PATTERN.match(key):
+            errors.append(f"{where}: identificador inválido (use a-z, 0-9 e _).")
+        if not isinstance(entry, dict):
+            errors.append(f"{where}: precisa ser um bloco com nome e coeficiente.")
+            continue
+
+        unknown = set(entry) - {"nome", "emoji", "descricao", "coeficiente", "ativo"}
+        if unknown:
+            errors.append(f"{where}: campo desconhecido: {', '.join(sorted(unknown))}.")
+
+        name = entry.get("nome")
+        if not isinstance(name, str) or not name.strip():
+            errors.append(f"{where}: falta o nome.")
+        elif len(name.strip()) > JOB_NAME_MAX:
+            errors.append(f"{where}: nome com mais de {JOB_NAME_MAX} caracteres.")
+
+        emoji = entry.get("emoji", "")
+        if not isinstance(emoji, str):
+            errors.append(f"{where}: emoji precisa ser um texto.")
+
+        description = entry.get("descricao", "")
+        if not isinstance(description, str):
+            errors.append(f"{where}: descricao precisa ser um texto.")
+        elif len(description) > DESCRIPTION_MAX:
+            errors.append(f"{where}: descricao com mais de {DESCRIPTION_MAX} caracteres.")
+
+        coefficient = None
+        raw = entry.get("coeficiente")
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            errors.append(f"{where}: coeficiente precisa ser um número (ex.: 1.05).")
+        else:
+            coefficient = Decimal(str(raw))
+            if coefficient <= 0:
+                errors.append(f"{where}: coeficiente precisa ser maior que zero.")
+
+        active = entry.get("ativo", True)
+        if not isinstance(active, bool):
+            errors.append(f"{where}: ativo precisa ser true ou false.")
+
+        if len(errors) > before:
+            continue
+
+        jobs.append(
+            Job(
+                key=key,
+                name=name.strip(),
+                emoji=emoji.strip(),
+                description=description.strip(),
+                coefficient=coefficient,
+                active=active,
+            )
+        )
+
+    if errors:
+        raise CatalogError("Problemas no catálogo de empregos:\n- " + "\n- ".join(errors))
+
+    return JobCatalog(jobs)

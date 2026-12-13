@@ -1,0 +1,46 @@
+# Textos dos rewards (/reward daily, weekly, monthly, info).
+# As regras de edição estão no começo do common.toml.
+
+# Nome de cada recompensa (também aparece no extrato).
+[names]
+daily = "Diária"
+weekly = "Semanal"
+monthly = "Mensal"
+
+# Depois de resgatar.
+# Campos aceitos em todos os textos desta seção:
+# {nome}, {sorteado}, {bonus}, {bonus_pct}, {total}, {xp}, {carteira}, {proxima}
+[claim]
+title = "🎁 Recompensa {nome} resgatada!"
+description = "Você ganhou **{total}**."
+rolled_name = "💰 Sorteado"
+rolled_value = "{sorteado}"
+bonus_name = "📈 Bônus de nível ({bonus_pct}%)"
+bonus_value = "+{bonus}"
+xp_name = "✨ XP de perfil"
+xp_value = "+{xp} XP"
+wallet_name = "👛 Carteira"
+wallet_value = "{carteira}"
+next_name = "⏱️ Próxima"
+next_value = "{proxima}"
+
+# /reward info
+# Campo no description: {bonus_pct}
+# Campos nas linhas: {nome}, {minimo}, {maximo}, {xp}, {estado}
+# Campo em waiting: {proxima}
+[info]
+title = "🎁 Recompensas"
+description = """
+Resgate com `/reward daily`, `/reward weekly` e `/reward monthly`.
+Seu bônus de nível: **+{bonus_pct}%** (+1% por nível de perfil, até 50%)."""
+line = """
+**{nome}** · {minimo} a {maximo} · +{xp} XP
+{estado}"""
+ready = "✅ Disponível agora"
+waiting = "⏱️ Disponível {proxima}"
+footer = "Recompensas"
+
+# Erros (só quem usou vê). Campos aceitos: {nome}, {proxima}
+[errors]
+title = "⚠️ Não deu"
+already_claimed = "Você já resgatou a recompensa **{nome}** deste período. A próxima fica disponível {proxima}."

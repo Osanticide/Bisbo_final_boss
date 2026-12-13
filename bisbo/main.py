@@ -7,7 +7,7 @@ from pathlib import Path
 import discord
 
 from bisbo.bot import BisboBot
-from bisbo.catalog import CatalogError, load_colors, load_titles
+from bisbo.catalog import CatalogError, load_colors, load_jobs, load_titles
 from bisbo.config import ConfigError, load_config
 from bisbo.database.pool import DatabaseConnectionError
 from bisbo.logging_setup import setup_logging
@@ -44,12 +44,13 @@ def run() -> None:
     try:
         title_catalog = load_titles()
         color_catalog = load_colors()
+        job_catalog = load_jobs()
     except CatalogError as error:
         log.error("%s", error)
         log.error("Corrija os arquivos em bisbo/catalog/ e ligue o bot de novo.")
         sys.exit(1)
 
-    bot = BisboBot(config, texts, title_catalog, color_catalog)
+    bot = BisboBot(config, texts, title_catalog, color_catalog, job_catalog)
 
     try:
         # log_handler=None: usamos a configuração de logs do próprio projeto.

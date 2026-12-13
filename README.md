@@ -85,6 +85,26 @@ sobre um núcleo comum.
   saldo, extrato, listas, loja, aviso de nível...). Exceções: erros e avisos,
   e a confirmação/anúncio de compra de cor (mostram a cor comprada).
 
+### Entrega 6 — trabalho e rewards
+- Catálogo em `bisbo/catalog/jobs.toml` (nome, emoji, descrição, coeficiente,
+  `ativo`). Emprego com `ativo = false` some da lista e não aceita gente nova.
+- `/trabalho lista`, `info`, `entrar` (com sugestões), `trabalhar`, `sair` e
+  `carteira` (histórico de empregos, um por página).
+- Salário = 1.200 × coeficiente × 1,15^(nível − 1) × 1,25^⌊(nível − 1) / 5⌋,
+  pago na carteira. Um trabalho a cada 4 horas; sair só depois de 24 horas;
+  para trocar, saia primeiro. O nível de cada emprego fica guardado.
+- XP de profissão = 20% do salário; cada nível pede 1.000 × nível.
+- XP de perfil por trabalho: 3% do salário base do emprego no nível 1, 15% no
+  nível 10, e continua subindo. Pode avisar nível novo no canal do comando.
+- `/perfil ver` ganhou a seção Profissão (ou "Desempregado").
+- `/reward daily` (5 a 500 CP), `weekly` (200 a 1.000) e `monthly`
+  (1.000 a 15.000), com sorteio que puxa para o mínimo. Reset à meia-noite de
+  Brasília: todo dia, todo domingo e todo dia 1. `/reward info` mostra o que
+  já pode resgatar.
+- Bônus de nível nos rewards: +1% de CP por nível de perfil, até +50%.
+  XP de perfil: 10 (diária), 40 (semanal), 150 (mensal).
+- Salário e rewards aparecem no `/extrato`.
+
 ## Textos do bot
 
 Todos os textos ficam em `bisbo/texts/`, um arquivo por módulo
@@ -149,9 +169,11 @@ bisbo/
     service.py              ponto de acesso usado pelos módulos
   admin/                    regras do pilar de administração (sem Discord)
     afk_watcher.py          quando mandar alguém para o AFK
-  catalog/                  catálogo de itens (titles.toml, colors.toml) e leitor
+  catalog/                  catálogos (titles.toml, colors.toml, jobs.toml) e leitor
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
+  jobs/                     empregos: salário, níveis, intervalo, contratos
+  rewards/                  daily, weekly, monthly: sorteio, reset, bônus
   economy/                  regras e dados da economia (sem Discord)
     money.py                valores, taxa de 5%, formato "1.234,56 CP"
     repository.py           SQL de saldos e extrato
@@ -160,6 +182,8 @@ bisbo/
     profile.py              comandos e eventos do perfil
     afk.py                  envio automático ao canal AFK
     economy.py              /saldo, /depositar, /sacar, /transferir, /extrato
+    jobs.py                 /trabalho ...
+    rewards.py              /reward ...
     admin_tools.py          /admin dar-cp (temporário)
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual

@@ -4,7 +4,9 @@
 # /perfil ver
 # Campos aceitos em todos os textos desta seção:
 # {membro} (menção), {nome}, {nivel}, {xp}, {necessario}, {faltam}, {barra},
-# {carteira}, {banco}, {patrimonio}
+# {carteira}, {banco}, {patrimonio},
+# {emprego}, {emprego_emoji}, {emprego_nivel}, {emprego_xp},
+# {emprego_necessario}, {emprego_faltam}, {emprego_barra}
 [view]
 title = "Perfil de {nome}"
 # Usado no lugar de title quando a pessoa tem título equipado.
@@ -24,6 +26,14 @@ economy_value = """
 **Carteira:** {carteira}
 **Banco:** {banco}
 **Patrimônio:** {patrimonio}"""
+profession_name = "💼 Profissão"
+profession_value = """
+{emprego_emoji} **{emprego}** · Nível {emprego_nivel}
+{emprego_barra}
+**{emprego_xp} / {emprego_necessario} XP**
+Faltam **{emprego_faltam} XP** para o próximo nível."""
+# Quando a pessoa não tem emprego.
+profession_none = "Desempregado. Veja `/trabalho lista`."
 footer = "Perfil"
 
 # Quando alguém usa /perfil ver em um bot.

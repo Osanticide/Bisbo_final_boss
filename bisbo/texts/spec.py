@@ -11,6 +11,8 @@ _VIEW = frozenset(
     {
         "membro", "nome", "nivel", "xp", "necessario", "faltam", "barra",
         "carteira", "banco", "patrimonio", "titulo",
+        "emprego", "emprego_emoji", "emprego_nivel", "emprego_xp",
+        "emprego_necessario", "emprego_faltam", "emprego_barra",
     }
 )
 _LEVEL_UP = frozenset({"membro", "nome", "nivel", "niveis", "faltam", "proximo"})
@@ -39,12 +41,31 @@ _COLOR_PURCHASED = frozenset({"membro", "nome", "codigo"})
 _COLOR_LIST_LINE = frozenset({"numero", "cor", "codigo"})
 _COLOR_EQUIP = frozenset({"cor", "codigo"})
 _COLOR_ERROR = frozenset({"numero", "codigo", "preco", "carteira", "banco"})
+_JOB_LINE = frozenset({"emoji", "nome", "descricao", "coeficiente", "nivel", "salario"})
+_JOB_JOIN = frozenset({"emoji", "nome", "nivel"})
+_JOB_WORK = frozenset(
+    {"emoji", "nome", "salario", "xp_profissao", "xp_perfil", "nivel", "xp", "necessario",
+     "barra", "proximo"}
+)
+_JOB_HISTORY = frozenset(
+    {"nome", "emoji", "emprego", "status", "contratado", "encerrado", "trabalhos", "ganho",
+     "nivel", "xp", "necessario", "barra", "pagina", "paginas"}
+)
+_JOB_ERROR = frozenset({"emprego", "disponivel"})
+_JOB_ERRORS = ("unemployed", "already_employed", "unknown_job", "inactive_job", "cooldown", "too_soon")
+
+_REWARD_CLAIM = frozenset(
+    {"nome", "sorteado", "bonus", "bonus_pct", "total", "xp", "carteira", "proxima"}
+)
+_REWARD_LINE = frozenset({"nome", "minimo", "maximo", "xp", "estado"})
+_REWARD_ERROR = frozenset({"nome", "proxima"})
+
 _COLOR_ERRORS = (
     "invalid_number", "invalid_hex", "invalid_name", "already_owned", "not_for_sale", "insufficient",
 )
 _ECO_KINDS = (
     "deposit", "withdraw", "transfer_out", "transfer_in", "fee", "admin_grant", "purchase",
-    "sale",
+    "sale", "job_pay", "reward",
 )
 _ECO_ERRORS = (
     "invalid_amount", "below_minimum", "empty_account", "insufficient",
@@ -67,6 +88,9 @@ SPEC: dict[str, frozenset[str]] = {
     "profile.view.xp_value": _VIEW,
     "profile.view.economy_name": _VIEW,
     "profile.view.economy_value": _VIEW,
+    "profile.view.profession_name": _VIEW,
+    "profile.view.profession_value": _VIEW,
+    "profile.view.profession_none": _VIEW,
     "profile.view.footer": _NONE,
     # profile.toml — bots não têm perfil
     "profile.no_profile.title": _NONE,
@@ -189,6 +213,55 @@ SPEC: dict[str, frozenset[str]] = {
     "colors.equip.removed_description": _NONE,
     "colors.errors.title": _NONE,
     **{f"colors.errors.{key}": _COLOR_ERROR for key in _COLOR_ERRORS},
+    # jobs.toml — /trabalho
+    "jobs.list.title": _NONE,
+    "jobs.list.description": _NONE,
+    "jobs.list.line": _JOB_LINE,
+    "jobs.list.line_current": _JOB_LINE,
+    "jobs.list.footer": _NONE,
+    "jobs.info.title": _NONE,
+    "jobs.info.description": _NONE,
+    "jobs.info.footer": _NONE,
+    "jobs.join.title": _JOB_JOIN,
+    "jobs.join.description": _JOB_JOIN,
+    "jobs.quit.title": _JOB_JOIN,
+    "jobs.quit.description": _JOB_JOIN,
+    **{
+        f"jobs.work.{key}": _JOB_WORK
+        for key in (
+            "title", "description", "level_up", "profession_name", "profession_value",
+            "social_name", "social_value", "next_name", "next_value",
+        )
+    },
+    **{
+        f"jobs.history.{key}": _JOB_HISTORY
+        for key in (
+            "title", "empty", "job_name", "job_value", "status_name", "status_active",
+            "status_ended", "hired_name", "hired_value", "ended_name", "ended_value",
+            "works_name", "works_value", "level_name", "level_value", "footer",
+        )
+    },
+    "jobs.errors.title": _NONE,
+    **{f"jobs.errors.{key}": _JOB_ERROR for key in _JOB_ERRORS},
+    # rewards.toml — /reward
+    "rewards.names.daily": _NONE,
+    "rewards.names.weekly": _NONE,
+    "rewards.names.monthly": _NONE,
+    **{
+        f"rewards.claim.{key}": _REWARD_CLAIM
+        for key in (
+            "title", "description", "rolled_name", "rolled_value", "bonus_name", "bonus_value",
+            "xp_name", "xp_value", "wallet_name", "wallet_value", "next_name", "next_value",
+        )
+    },
+    "rewards.info.title": _NONE,
+    "rewards.info.description": frozenset({"bonus_pct"}),
+    "rewards.info.line": _REWARD_LINE,
+    "rewards.info.ready": _NONE,
+    "rewards.info.waiting": frozenset({"proxima"}),
+    "rewards.info.footer": _NONE,
+    "rewards.errors.title": _NONE,
+    "rewards.errors.already_claimed": _REWARD_ERROR,
 }
 
 # Tamanho máximo (em caracteres) que o Discord aceita em alguns textos.

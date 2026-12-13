@@ -1,0 +1,34 @@
+# Catálogo de empregos (como no Bisbo).
+#
+# Cada emprego começa com [empregos.IDENTIFICADOR].
+# O identificador é o que fica salvo no banco: use só letras minúsculas sem
+# acento, números e _ — e NUNCA troque depois que alguém tiver trabalhado nele.
+#
+# Campos:
+#   nome         como aparece nos comandos e no perfil (até 32 caracteres)
+#   emoji        opcional
+#   descricao    opcional, texto curto (até 100 caracteres)
+#   coeficiente  multiplica o salário (1.00 = salário base de 1.200 CP)
+#   ativo        opcional. false = ninguém novo entra; quem está continua
+#                e o progresso fica guardado (padrão: true)
+#
+# Salário por trabalho = 1200 × coeficiente × 1,15^(nível − 1)
+#                        × 1,25^(a cada 5 níveis)
+
+[empregos.lenhador]
+nome = "Lenhador"
+emoji = "🪓"
+descricao = "Derruba árvores e carrega tora o dia inteiro."
+coeficiente = 1.00
+
+[empregos.pescador]
+nome = "Pescador"
+emoji = "🎣"
+descricao = "Paciência, isca e muita conversa com o mar."
+coeficiente = 1.05
+
+[empregos.repositor]
+nome = "Repositor"
+emoji = "📦"
+descricao = "Mantém as prateleiras cheias e organizadas."
+coeficiente = 1.10

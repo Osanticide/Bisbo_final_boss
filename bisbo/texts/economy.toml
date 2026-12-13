@@ -64,6 +64,8 @@ fee = "Taxa recebida de {outro}"
 admin_grant = "CP dado pelo admin"
 purchase = "Compra · {item}"
 sale = "Venda para {outro} · {item}"
+job_pay = "Salário · {item}"
+reward = "Recompensa · {item}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -75,6 +77,8 @@ fee = "🧾"
 admin_grant = "🎁"
 purchase = "🛒"
 sale = "🏪"
+job_pay = "💼"
+reward = "🎁"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")
