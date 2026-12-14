@@ -14,7 +14,7 @@ from decimal import ROUND_DOWN, Decimal
 CENT = Decimal("0.01")
 
 # --- Divisão da perda ------------------------------------------------------------------
-JACKPOT_SHARE = Decimal("0.10")  # 10% da perda vai para o Jackpot do Bisbo (o resto, para o Bisbo)
+JACKPOT_SHARE = Decimal("0.15")  # 15% da perda vai para o Jackpot do Bisbo (o resto, para o Bisbo)
 
 # --- Calor: lucro no cassino nas últimas 24h → fator ---------------------------------------
 HEAT_WINDOW = timedelta(hours=24)

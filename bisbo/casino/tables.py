@@ -149,7 +149,7 @@ POT_HOUSE_CUT = Decimal("0.10")  # a casa tira 10% do pote quando há ganhadores
 @dataclass(frozen=True, slots=True)
 class PotSplit:
     payouts: dict[int, Decimal]  # id da aposta → quanto recebe
-    house: Decimal  # parte da casa (segue a regra: 10% jackpot / 90% Bisbo)
+    house: Decimal  # parte da casa (segue a regra: 15% jackpot / 85% Bisbo)
     to_jackpot: Decimal  # vai direto para o jackpot (ninguém acertou)
 
 

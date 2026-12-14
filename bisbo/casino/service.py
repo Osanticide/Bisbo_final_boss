@@ -532,7 +532,7 @@ class CasinoService:
         *,
         game: str | None = None,
     ) -> Settlement:
-        """Credita prêmios, manda a parte da casa (10% jackpot / 90% Bisbo) e
+        """Credita prêmios, manda a parte da casa (15% jackpot / 85% Bisbo) e
         o que for direto para o jackpot. As apostas já saíram das carteiras."""
 
         now = self._clock()

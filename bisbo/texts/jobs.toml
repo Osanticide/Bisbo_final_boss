@@ -33,7 +33,7 @@ footer = "Trabalho"
 title = "✅ Contratado!"
 description = """
 Agora você trabalha como {emoji} **{nome}** (nível {nivel}).
-Use `/trabalho trabalhar` a cada 4 horas.
+Use `/trabalhar` a cada 4 horas.
 Você só pode sair do emprego depois de 24 horas."""
 
 # /trabalho sair. Campos: {emoji}, {nome}, {nivel}
@@ -41,7 +41,7 @@ Você só pode sair do emprego depois de 24 horas."""
 title = "📤 Você saiu do emprego"
 description = "Você deixou de ser {emoji} **{nome}**. Seu nível nesse emprego ({nivel}) fica guardado."
 
-# /trabalho trabalhar
+# /trabalhar
 # Campos aceitos em todos os textos desta seção:
 # {emoji}, {nome}, {salario}, {xp_profissao}, {xp_perfil}, {nivel}, {xp},
 # {necessario}, {barra}, {proximo}

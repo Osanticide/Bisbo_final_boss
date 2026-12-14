@@ -3,9 +3,9 @@
 /trabalho lista      empregos, seu nível em cada um e quanto pagam
 /trabalho info       como o trabalho funciona
 /trabalho entrar     entra num emprego (precisa estar desempregado)
-/trabalho trabalhar  trabalha (a cada 4 horas)
 /trabalho sair       sai do emprego (depois de 24 horas)
 /trabalho carteira   histórico de empregos (um por página)
+/trabalhar           trabalha (a cada 4 horas) — comando solto, fora do grupo
 """
 
 from __future__ import annotations
@@ -118,25 +118,6 @@ class JobsCog(
             return
         await self._send(interaction, build_quit_embed(self.texts, status))
 
-    # --- trabalhar -------------------------------------------------------------------------
-
-    @app_commands.command(name="trabalhar", description="Trabalha no seu emprego (a cada 4 horas).")
-    async def work(self, interaction: discord.Interaction) -> None:
-        try:
-            result = await self.jobs.work(interaction.user.id)
-        except JobError as error:
-            await self._send_error(interaction, error)
-            return
-
-        await self._send(interaction, build_work_embed(self.texts, result))
-        # Aviso de nível social no canal onde o comando foi usado.
-        await self.bot.handle_level_up(
-            interaction.user.id,
-            result.social,
-            member=interaction.user,
-            channel=interaction.channel,
-        )
-
     # --- carteira de trabalho ----------------------------------------------------------------
 
     @app_commands.command(name="carteira", description="Mostra o seu histórico de empregos.")
@@ -167,5 +148,35 @@ class JobsCog(
         )
 
 
+class WorkCog(commands.Cog):
+    """/trabalhar fica fora do grupo /trabalho, para ser mais rápido de digitar."""
+
+    def __init__(self, bot: BisboBot):
+        self.bot = bot
+
+    @app_commands.command(name="trabalhar", description="Trabalha no seu emprego (a cada 4 horas).")
+    async def work(self, interaction: discord.Interaction) -> None:
+        texts = self.bot.texts
+        try:
+            result = await self.bot.jobs.work(interaction.user.id)
+        except JobError as error:
+            await interaction.response.send_message(
+                embed=build_job_error_embed(texts, error), ephemeral=True
+            )
+            return
+
+        embed = build_work_embed(texts, result)
+        embed.color = await self.bot.person_color(interaction.user.id)
+        await interaction.response.send_message(embed=embed)
+        # Aviso de nível social no canal onde o comando foi usado.
+        await self.bot.handle_level_up(
+            interaction.user.id,
+            result.social,
+            member=interaction.user,
+            channel=interaction.channel,
+        )
+
+
 async def setup(bot: BisboBot) -> None:
     await bot.add_cog(JobsCog(bot))
+    await bot.add_cog(WorkCog(bot))

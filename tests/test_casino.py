@@ -74,8 +74,8 @@ def test_ressaca_da_moeda_dura_3_jogadas_em_1_hora():
     assert house.next_hangover("slots", None, D("20"), NOW).remaining == 5
 
 
-def test_divisao_da_perda_10_e_90():
-    assert house.split_loss(D("100.00")) == (D("10.00"), D("90.00"))
+def test_divisao_da_perda_15_e_85():
+    assert house.split_loss(D("100.00")) == (D("15.00"), D("85.00"))
     assert house.split_loss(D("0.05")) == (D("0.00"), D("0.05"))
     assert house.split_loss(D("-10")) == (D("0.00"), D("0.00"))
 
@@ -353,7 +353,7 @@ def test_aposta_maior_que_a_carteira():
     assert error.value.key == "insufficient"
 
 
-def test_perda_vai_10_para_o_jackpot_e_90_para_o_bisbo():
+def test_perda_vai_15_para_o_jackpot_e_85_para_o_bisbo():
     service, economy, repo, _ = make_service({ALICE: "1000"})
     # Ressaca ativa: a moeda perde com certeza.
     repo.hang[(ALICE, "coinflip")] = Hangover(3, NOW + timedelta(hours=1))
@@ -362,9 +362,9 @@ def test_perda_vai_10_para_o_jackpot_e_90_para_o_bisbo():
 
     assert result.payout == 0 and result.bet == D("1000")
     assert economy.wallets[ALICE] == 0
-    assert economy.wallets[BOT] == D("900.00")
-    assert repo.jackpot_amount == D("100.00")
-    assert result.jackpot_share == D("100.00")
+    assert economy.wallets[BOT] == D("850.00")
+    assert repo.jackpot_amount == D("150.00")
+    assert result.jackpot_share == D("150.00")
     kinds = [(c.user_id, c.kind) for c in economy.ledger]
     assert kinds == [(ALICE, EntryKind.CASINO), (BOT, EntryKind.CASINO_HOUSE)]
     assert economy.ledger[1].counterparty_id == ALICE
@@ -383,8 +383,8 @@ def test_vitoria_disfarcada_tambem_divide_a_perda():
     assert result.outcome.label == "one_cherry"
     assert result.payout == D("50.00")
     assert economy.wallets[ALICE] == D("50.00")
-    assert repo.jackpot_amount == D("5.00")
-    assert economy.wallets[BOT] == D("45.00")
+    assert repo.jackpot_amount == D("7.50")
+    assert economy.wallets[BOT] == D("42.50")
 
 
 def test_vitoria_na_moeda_ativa_a_ressaca():
@@ -551,14 +551,14 @@ def test_jogo_aberto_tira_a_aposta_e_fecha_pagando():
     assert economy.wallets[ALICE] == D("1600.00")
 
 
-def test_jogo_aberto_perdido_divide_10_90():
+def test_jogo_aberto_perdido_divide_15_85():
     service, economy, repo, _ = make_service({ALICE: "1000"})
     game = run(service.open_game(ALICE, "mines", "tudo", note="Mines"))
     result = run(service.close_game(game, D("0"), note="Mines"))
     assert result.payout == 0
     assert economy.wallets[ALICE] == 0
-    assert repo.jackpot_amount == D("100.00")
-    assert economy.wallets[BOT] == D("900.00")
+    assert repo.jackpot_amount == D("150.00")
+    assert economy.wallets[BOT] == D("850.00")
     assert repo.plays[-1]["game"] == "mines"
 
 
@@ -773,8 +773,8 @@ def test_rodada_de_roleta_paga_quem_acertou():
     assert by_user[ALICE].payout == D("150.00")
     assert by_user[BRUNO].payout == 0
     assert economy.wallets[ALICE] == D("1050.00")
-    # Perda do Bruno (100): 10 jackpot, 90 Bisbo.
-    assert repo.jackpot_amount == D("10.00") and economy.wallets[BOT] == D("90.00")
+    # Perda do Bruno (100): 15 jackpot, 85 Bisbo.
+    assert repo.jackpot_amount == D("15.00") and economy.wallets[BOT] == D("85.00")
     assert repo.table == {}
 
 
@@ -795,9 +795,9 @@ def test_corrida_divide_o_pote():
     run(service.place_table_bet(round_key=key, game="race", user_id=ALICE, choice="2", raw_bet="200", note="Race"))
     run(service.place_table_bet(round_key=key, game="race", user_id=BRUNO, choice="1", raw_bet="100", note="Race"))
     run(service.settle_race(key, 2, note="Race"))
-    # Pote 300, casa 30 (3 jackpot / 27 Bisbo), Alice leva 270.
+    # Pote 300, casa 30 (4,50 jackpot / 25,50 Bisbo), Alice leva 270.
     assert economy.wallets[ALICE] == D("570.00")
-    assert repo.jackpot_amount == D("3.00") and economy.wallets[BOT] == D("27.00")
+    assert repo.jackpot_amount == D("4.50") and economy.wallets[BOT] == D("25.50")
 
 
 def test_reinicio_devolve_apostas_das_mesas():

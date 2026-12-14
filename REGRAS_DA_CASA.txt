@@ -174,8 +174,8 @@ Roulette Master (uma aposta de cada tipo: cor, par/ímpar, número):
   O 🟢 0 faz perder quem apostou em cor ou par/ímpar.
 
 Race (5 caracóis, honesta: cada um vence ~20% das vezes):
-  pote dividido entre quem acertou, menos 10% da casa. Ninguém acertou →
-  pote inteiro para o jackpot. A casa sempre leva 10% (quando há ganhador).
+  pote dividido entre quem acertou, menos 10% da casa (que se divide em
+  15% jackpot / 85% Bisbo). Ninguém acertou → pote inteiro para o jackpot.
 
 Pool (bolão sobre evento real): igual à Race. Quem cria não aposta.
   Sem resultado em 7 dias → cancelado e tudo devolvido.
@@ -187,9 +187,9 @@ O Pool sobrevive ao reinício (os botões continuam funcionando).
 8. PARA ONDE VAI O DINHEIRO
 ---------------------------
 Perda de uma jogada (aposta − prêmio, quando o prêmio é menor):
-  10% → Jackpot do Bisbo · 90% → carteira do Bisbo.
+  15% → Jackpot do Bisbo · 85% → carteira do Bisbo.
 Os prêmios são criados na hora: o Bisbo só recebe, nunca paga.
-(Isto o guia conta; só os 10%/90% são públicos.)
+(Isto o guia conta; só os 15%/85% são públicos.)
 
 
 9. ANÚNCIO ESCANDALOSO

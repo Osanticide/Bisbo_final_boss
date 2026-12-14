@@ -368,8 +368,8 @@ Bem-vindo ao Cassino do Bisbo! Os jogos funcionam só em {canal}.
 • Não tem aposta máxima nem limite de jogadas.
 
 **Para onde vai o que você perde**
-• **10%** vai para o **Jackpot do Bisbo**, que é sorteado toda segunda.
-• **90%** vai para o bolso do Bisbo.
+• **15%** vai para o **Jackpot do Bisbo**, que é sorteado toda segunda.
+• **85%** vai para o bolso do Bisbo.
 
 **E mais**
 • Vitórias grandes são anunciadas para todo mundo. 🚨
@@ -378,7 +378,7 @@ Bem-vindo ao Cassino do Bisbo! Os jogos funcionam só em {canal}.
 Use os botões para ver cada jogo."""
 jackpot_title = "💰 Jackpot do Bisbo"
 jackpot = """
-Toda vez que alguém perde no cassino, **10%** da perda entra no Jackpot do Bisbo.
+Toda vez que alguém perde no cassino, **15%** da perda entra no Jackpot do Bisbo.
 
 **Sorteio:** toda **segunda-feira, às 12h** (horário de Brasília).
 **Quem concorre:** todo mundo que jogou no cassino desde o último sorteio. Cada concorrente tem a mesma chance, não importa quanto jogou.
