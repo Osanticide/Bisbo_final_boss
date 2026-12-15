@@ -368,8 +368,8 @@ Bem-vindo ao Cassino do Bisbo! Os jogos funcionam só em {canal}.
 • Não tem aposta máxima nem limite de jogadas.
 
 **Para onde vai o que você perde**
-• **10%** vai para o **Jackpot do Bisbo**, que é sorteado toda segunda.
-• **90%** vai para o bolso do Bisbo.
+• **15%** vai para o **Jackpot do Bisbo**, que é sorteado toda segunda.
+• **85%** vai para o bolso do Bisbo.
 
 **E mais**
 • Vitórias grandes são anunciadas para todo mundo. 🚨
@@ -378,7 +378,7 @@ Bem-vindo ao Cassino do Bisbo! Os jogos funcionam só em {canal}.
 Use os botões para ver cada jogo."""
 jackpot_title = "💰 Jackpot do Bisbo"
 jackpot = """
-Toda vez que alguém perde no cassino, **10%** da perda entra no Jackpot do Bisbo.
+Toda vez que alguém perde no cassino, **15%** da perda entra no Jackpot do Bisbo.
 
 **Sorteio:** toda **segunda-feira, às 12h** (horário de Brasília).
 **Quem concorre:** todo mundo que jogou no cassino desde o último sorteio. Cada concorrente tem a mesma chance, não importa quanto jogou.
@@ -502,14 +502,25 @@ footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
 
 # /admin cassino membro (só administradores; só mostra, não muda nada).
 # Campos aceitos em todos: {membro}, {nome}, {lucro_24h}, {fator}, {jogos},
-# {jogo}, {restantes}, {ate}, {lucro_total}, {apostado}, {jogadas}
+# {jogo}, {restantes}, {ate}, {lucro_total}, {apostado}, {jogadas}, {fase},
+# {jogadas_fase}, {lucro_sessao}, {pico}, {sessoes}
 [admin]
 title = "🕵️ A casa de olho em {nome}"
 heat_name = "🔥 Calor"
 heat_value = "Lucro nas últimas 24h: **{lucro_24h}**\nFator de sorte: **{fator}**"
-bait_name = "🪝 Isca disponível hoje"
-bait_value = "{jogos}"
-bait_none = "Nenhuma (já jogou tudo hoje)"
+tide_name = "🌊 Maré"
+tide_value = """
+Fase: **{fase}** · {jogadas_fase} jogada(s) nela
+Lucro da sessão: **{lucro_sessao}** (o maior foi {pico})
+Sessões hoje: {sessoes} · última jogada {ate}"""
+tide_none = "Sem sessão valendo: a próxima jogada começa uma nova."
+phase_warmup = "🌅 Aquecimento"
+phase_drop = "🌊 Virada"
+phase_rebound = "🌤️ Recuperação"
+phase_abyss = "🕳️ Abismo"
+streak_name = "😮‍💨 Derrotas seguidas"
+streak_line = "**{jogo}:** {restantes}"
+streak_none = "Nenhuma"
 hangover_name = "🥴 Ressaca"
 hangover_line = "**{jogo}:** {restantes} jogada(s), até {ate}"
 hangover_none = "Nenhuma"

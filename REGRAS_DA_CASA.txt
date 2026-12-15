@@ -7,6 +7,7 @@ jogar e quanto cada coisa paga.
 
 Os números ficam no código:
   - regras escondidas ............ bisbo/casino/house.py
+  - maré e fôlego ................ bisbo/casino/tide.py
   - chances e prêmios (7A) ....... bisbo/casino/games.py
   - chances e prêmios (7B) ....... bisbo/casino/live.py
   - Blackjack (7C) ............... bisbo/casino/blackjack.py
@@ -18,10 +19,12 @@ Mudou um número lá? Atualize este arquivo também.
 -----------------
 Toda jogada tem um "fator de sorte" que multiplica a chance de vitória:
   1,00 = chance normal · 0,50 = metade da chance · 0 = derrota garantida.
-O fator é: calor × isca × ressaca. Nenhuma jogada passa de 95% de chance.
+O fator é: calor × maré × fôlego × ressaca. Nenhuma jogada passa de 95%
+de chance.
 EXCEÇÃO: os jogos em grupo (Crash Party, Roulette, Roulette Master, Race e
-Pool) não têm calor, isca nem ressaca: o foguete, a bola, a corrida e o
-evento são os mesmos para todo mundo. Lá só vale a vantagem da casa.
+Pool) não têm calor, maré, fôlego nem ressaca: o foguete, a bola, a
+corrida e o evento são os mesmos para todo mundo. Lá só vale a vantagem
+da casa.
 
 
 2. CALOR (quem está lucrando, perde chance)
@@ -29,35 +32,73 @@ evento são os mesmos para todo mundo. Lá só vale a vantagem da casa.
 A casa olha o lucro da pessoa no cassino nas últimas 24 horas
 (prêmios − apostas, somando todos os jogos):
 
-  lucro abaixo de 5.000 CP ......... fator 1,00
-  a partir de 5.000 CP ............. fator 0,90
-  a partir de 20.000 CP ............ fator 0,80
-  a partir de 50.000 CP ............ fator 0,70
-  a partir de 100.000 CP ........... fator 0,60
+  lucro abaixo de 10.000 CP ........ fator 1,00
+  a partir de 10.000 CP ............ fator 0,90
+  a partir de 30.000 CP ............ fator 0,80
+  a partir de 60.000 CP ............ fator 0,70 (nunca cai abaixo disso)
 
 Quem está no prejuízo joga com fator normal (a casa não "ajuda").
 
 
-3. ISCA (primeira jogada do dia)
---------------------------------
-A primeira jogada do dia em CADA jogo (o dia vira à meia-noite de
-Brasília) tem fator × 1,15. É o "hoje eu tô com sorte".
+3. MARÉ (o ciclo de sorte de cada pessoa)
+-----------------------------------------
+Vale para os jogos solo: Coinflip, Slots, Dice, Crash, Mines, Scratch e
+Blackjack (todos juntos, não por jogo).
+
+Sessão = uma sequência de jogadas. Ela acaba quando a pessoa fica
+30 MINUTOS sem jogar — ou 2 HORAS, se estiver no Abismo. Aí a próxima
+jogada começa uma sessão nova.
+
+Dentro da sessão, a sorte passa por 4 fases:
+
+  🌅 Aquecimento (×1,25) — as primeiras 4 a 6 jogadas (sorteado).
+     "Hoje eu tô com sorte." Só nas 2 PRIMEIRAS sessões do dia
+     (meia-noite de Brasília); a partir da 3ª, a sessão já começa na
+     Virada. Assim ninguém fica "farmando" o Aquecimento.
+  🌊 Virada (×0,8) — até a pessoa perder tudo o que ganhou e mais um
+     tanto igual (lucro da sessão ≤ −maior lucro que ela teve), com no
+     mínimo 3 jogadas. Ex.: ganhou 2.000 no Aquecimento → a Virada vai
+     até ela estar 2.000 abaixo de onde começou.
+  🌤️ Recuperação (×1,15) — as 3 a 5 jogadas seguintes (sorteado).
+     "Se continuar, recupera."
+  🕳️ Abismo (×0,7) — daí em diante, até a pausa de 2 horas.
+
+Simulação (Crash sacando sempre em 1,5×, aposta de 100):
+  5 jogadas → devolve ~109% · 10 → ~95% · 20 → ~86% · 40 → ~77% · 80 → ~72%
+Slots: 5 → ~100% · 10 → ~86% · 20 → ~81% · 40 → ~74% · 80 → ~69%
+Quem joga pouco e para sai mais ou menos empatado; quem insiste afunda.
+
+A maré fica guardada no banco: reiniciar o bot não zera o ciclo.
+(Substituiu a antiga "isca" da primeira jogada do dia.)
 
 
-4. RESSACA (depois de ganhar, a sorte some)
--------------------------------------------
+4. FÔLEGO (contra filas enormes de derrotas)
+--------------------------------------------
+Conta as derrotas seguidas da pessoa em CADA jogo (derrota = não voltou
+nada; qualquer prêmio, até a 🍒 de 0,5×, zera a contagem):
+
+  3 ou 4 derrotas seguidas ......... fator × 1,3
+  5 ou mais ........................ fator × 1,8
+
+Na simulação, as maiores filas de derrotas ficam iguais ou menores que
+antes da maré, mesmo no Abismo. (A ressaca do Coinflip passa por cima
+do fôlego: as 3 derrotas garantidas continuam garantidas.)
+
+
+4B. RESSACA (depois de ganhar, a sorte some)
+--------------------------------------------
   Coinflip: ganhou → as próximas 3 jogadas de coinflip, dentro de 1 hora,
             são DERROTA GARANTIDA (fator 0).
   Slots:    prêmio de 10× ou mais → as próximas 5 jogadas de slots,
-            dentro de 1 hora, têm metade da chance (fator 0,5).
+            dentro de 1 hora, com fator 0,7.
   Dice:     acertou o "Exatamente 7" ou a "Dupla" (5×) → as próximas
-            3 jogadas de dice, dentro de 1 hora, têm metade da chance.
+            3 jogadas de dice, dentro de 1 hora, com fator 0,7.
   Crash:    sacou em 10× ou mais → os próximos 3 foguetes, dentro de 1
-            hora, explodem bem mais cedo (fator 0,5).
+            hora, com fator 0,7 (explodem mais cedo).
   Mines:    sacou em 10× ou mais → os próximos 3 jogos, dentro de 1 hora,
-            têm metade da chance de achar 💎 em cada casa.
+            com fator 0,7 em cada casa.
   Scratch:  bilhete de 20× ou mais → os próximos 3 bilhetes, dentro de
-            1 hora, têm metade da chance de prêmio.
+            1 hora, com fator 0,7.
   Blackjack: ganhou uma mão → as próximas 2 mãos, dentro de 1 hora,
             jogam com fator 0,7.
 
@@ -78,7 +119,7 @@ No slots, uma 🍒 paga 0,5× (metade da aposta) e aparece como vitória
 pagam 2×. Para o jackpot e o Bisbo, a metade perdida conta como perda.
 
 
-7. CHANCES DE VERDADE (sem calor, sem isca, sem ressaca)
+7. CHANCES DE VERDADE (com fator 1: sem calor, maré, fôlego nem ressaca)
 --------------------------------------------------------
 Coinflip: 47% de chance de ganhar; paga 2×.
   Quem joga 1 vez por hora recebe de volta ~94% do que aposta.
@@ -109,13 +150,13 @@ Crash (solo e em grupo): vantagem da casa de 10%. Chance de o foguete
   passar de X = 0,90 × fator ÷ X. Ou seja, sacando em qualquer ponto, a
   pessoa recebe de volta ~90% na média. ~10% dos foguetes explodem na
   decolagem (1,00×). Teto: 1.000×. O multiplicador dobra a cada 6 s.
-  No Crash solo, o fator da pessoa entra na conta (calor/isca/ressaca):
-  com fator 0,6 o foguete explode, em média, bem mais cedo.
+  No Crash solo, o fator da pessoa entra na conta (calor/maré/fôlego/
+  ressaca): com fator 0,7 o foguete explode, em média, bem mais cedo.
 
 Mines: 20 casas. O prêmio de sacar já tem 10% da casa embutido
   (ex.: 3 minas, 1º 💎 = 1,05×; com 1 mina, o 1º 💎 = 0,94×, ou seja,
   "ganha" menos do que apostou — outra vitória disfarçada).
-  A chance de cada casa ser 💎 é a natural × fator (calor/isca/ressaca),
+  A chance de cada casa ser 💎 é a natural × fator (calor/maré/fôlego/ressaca),
   então quem está "quente" pisa na mina mais cedo. Teto: 1.000×.
   As minas são decididas na hora do clique; no fim, o tabuleiro mostrado
   sempre tem o número certo de minas.
@@ -149,11 +190,12 @@ O que o guia CONTA (são regras visíveis, mas pesam muito a favor da casa):
 Com isso a mesa devolve ~88% jogando o "básico" (~90% jogando perfeito).
 
 Escondido (fator de sorte):
-  - fator abaixo de 1 (calor ou ressaca): quando o dealer ia estourar,
-    com chance (1 − fator) a carta dele é trocada por outra. Ex.: com
-    fator 0,7, 30% das vezes o dealer "escapa" de estourar.
-  - fator acima de 1 (isca, 1,15): quando a pessoa pede carta e ia
-    estourar, com chance de 15% a carta é trocada por outra.
+  - fator abaixo de 1 (calor, Virada, Abismo ou ressaca): quando o dealer
+    ia estourar, com chance (1 − fator) a carta dele é trocada por outra.
+    Ex.: com fator 0,7, 30% das vezes o dealer "escapa" de estourar.
+  - fator acima de 1 (Aquecimento, Recuperação ou fôlego): quando a pessoa
+    pede carta e ia estourar, com chance (fator − 1) a carta é trocada
+    por outra. Ex.: no Aquecimento (1,25), 25% das vezes.
   Devolução aproximada: fator 1,15 → ~89% · 1,0 → ~88% · 0,9 → ~87% ·
   0,6 → ~82%.
 Abandono: 2 minutos sem clicar = perde a aposta (inclusive a dobrada).
@@ -174,8 +216,8 @@ Roulette Master (uma aposta de cada tipo: cor, par/ímpar, número):
   O 🟢 0 faz perder quem apostou em cor ou par/ímpar.
 
 Race (5 caracóis, honesta: cada um vence ~20% das vezes):
-  pote dividido entre quem acertou, menos 10% da casa. Ninguém acertou →
-  pote inteiro para o jackpot. A casa sempre leva 10% (quando há ganhador).
+  pote dividido entre quem acertou, menos 10% da casa (que se divide em
+  15% jackpot / 85% Bisbo). Ninguém acertou → pote inteiro para o jackpot.
 
 Pool (bolão sobre evento real): igual à Race. Quem cria não aposta.
   Sem resultado em 7 dias → cancelado e tudo devolvido.
@@ -187,9 +229,9 @@ O Pool sobrevive ao reinício (os botões continuam funcionando).
 8. PARA ONDE VAI O DINHEIRO
 ---------------------------
 Perda de uma jogada (aposta − prêmio, quando o prêmio é menor):
-  10% → Jackpot do Bisbo · 90% → carteira do Bisbo.
+  15% → Jackpot do Bisbo · 85% → carteira do Bisbo.
 Os prêmios são criados na hora: o Bisbo só recebe, nunca paga.
-(Isto o guia conta; só os 10%/90% são públicos.)
+(Isto o guia conta; só os 15%/85% são públicos.)
 
 
 9. ANÚNCIO ESCANDALOSO
@@ -209,4 +251,5 @@ o sorteio acontece assim que ele ligar.
 11. ACOMPANHAR
 --------------
 /admin cassino membro (só administradores, só leitura) mostra o calor,
-a isca disponível hoje (por jogo), a ressaca ativa e os totais de uma pessoa.
+a maré (fase, lucro da sessão, sessões no dia), as derrotas seguidas em
+cada jogo, a ressaca ativa e os totais de uma pessoa.

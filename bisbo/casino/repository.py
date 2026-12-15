@@ -8,6 +8,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from bisbo.casino.house import Hangover
+from bisbo.casino.tide import Phase, Tide
 
 if TYPE_CHECKING:
     import asyncpg
@@ -268,6 +269,70 @@ class CasinoRepository:
             amount,
             competitors,
         )
+
+    # --- maré e fôlego (escondidos) --------------------------------------------------------------
+
+    async def tide(self, connection, user_id: int) -> Tide | None:
+        row = await self._db(connection).fetchrow(
+            "SELECT * FROM casino_tide WHERE user_id = $1;", user_id
+        )
+        if row is None:
+            return None
+        return Tide(
+            phase=Phase(row["phase"]),
+            phase_plays=row["phase_plays"],
+            phase_target=row["phase_target"],
+            session_profit=row["session_profit"],
+            peak_profit=row["peak_profit"],
+            last_play_at=row["last_play_at"],
+            day=row["day"],
+            sessions_today=row["sessions_today"],
+        )
+
+    async def save_tide(self, connection: asyncpg.Connection, user_id: int, tide: Tide) -> None:
+        await connection.execute(
+            """
+            INSERT INTO casino_tide (
+                user_id, phase, phase_plays, phase_target, session_profit, peak_profit,
+                last_play_at, day, sessions_today
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            ON CONFLICT (user_id) DO UPDATE SET
+                phase = EXCLUDED.phase,
+                phase_plays = EXCLUDED.phase_plays,
+                phase_target = EXCLUDED.phase_target,
+                session_profit = EXCLUDED.session_profit,
+                peak_profit = EXCLUDED.peak_profit,
+                last_play_at = EXCLUDED.last_play_at,
+                day = EXCLUDED.day,
+                sessions_today = EXCLUDED.sessions_today;
+            """,
+            user_id,
+            tide.phase.value,
+            tide.phase_plays,
+            tide.phase_target,
+            tide.session_profit,
+            tide.peak_profit,
+            tide.last_play_at,
+            tide.day,
+            tide.sessions_today,
+        )
+
+    async def recent_payouts(
+        self, connection, user_id: int, game: str, limit: int = 20
+    ) -> list[Decimal]:
+        """Prêmios das últimas jogadas deste jogo, da mais nova para a mais velha."""
+
+        rows = await self._db(connection).fetch(
+            """
+            SELECT payout FROM casino_plays
+            WHERE user_id = $1 AND game = $2
+            ORDER BY id DESC LIMIT $3;
+            """,
+            user_id,
+            game,
+            limit,
+        )
+        return [row["payout"] for row in rows]
 
     # --- jogos abertos (7B) ------------------------------------------------------------------
 

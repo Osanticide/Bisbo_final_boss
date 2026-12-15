@@ -14,8 +14,8 @@
 /cassino pool                 bolão sobre algo real, pote dividido (7D)
 /cassino guide        guia com uma página por tema (só quem usou vê)
 /cassino ranking      lucro de cada um no cassino (só quem usou vê)
-/jackpot valor        quanto está acumulado e quando é o sorteio
-/jackpot concorrentes quem jogou desde o último sorteio
+/jackpot valor        quanto está acumulado e quando é o sorteio (público)
+/jackpot concorrentes quem jogou desde o último sorteio (público)
 
 Os jogos só funcionam no canal do cassino (CASINO_CHANNEL_ID no .env).
 O sorteio do Jackpot do Bisbo roda sozinho: toda segunda às 12h (Brasília).
@@ -525,12 +525,14 @@ class JackpotCog(
         self.bot = bot
         super().__init__()
 
+    # As duas respostas são públicas: todo mundo no canal vê.
+
     @app_commands.command(name="valor", description="Quanto tem no Jackpot do Bisbo e quando é o sorteio.")
     async def value(self, interaction: discord.Interaction) -> None:
         info = await self.bot.casino.jackpot_info()
         embed = build_jackpot_value_embed(self.bot.texts, info)
         embed.color = await self.bot.person_color(interaction.user.id)
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="concorrentes", description="Quem está concorrendo ao jackpot desta semana.")
     async def competitors(self, interaction: discord.Interaction) -> None:
@@ -545,7 +547,7 @@ class JackpotCog(
 
         await Paginator(
             owner_id=user.id, total_pages=competitor_pages(info.competitors), render=render
-        ).start(interaction, ephemeral=True)
+        ).start(interaction, ephemeral=False)
 
 
 async def setup(bot: BisboBot) -> None:

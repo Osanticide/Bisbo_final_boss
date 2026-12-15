@@ -71,7 +71,8 @@ _PAGES = frozenset({"pagina", "paginas"})
 _GUIDE = frozenset({"canal", "multiplicador"})
 _CASINO_ADMIN = frozenset(
     {"membro", "nome", "lucro_24h", "fator", "jogos", "jogo", "restantes", "ate",
-     "lucro_total", "apostado", "jogadas"}
+     "lucro_total", "apostado", "jogadas", "fase", "jogadas_fase", "lucro_sessao", "pico",
+     "sessoes"}
 )
 
 _CRASH = frozenset(
@@ -432,9 +433,10 @@ SPEC: dict[str, frozenset[str]] = {
     **{
         f"casino.admin.{key}": _CASINO_ADMIN
         for key in (
-            "title", "heat_name", "heat_value", "bait_name", "bait_value", "bait_none",
-            "hangover_name", "hangover_line", "hangover_none", "totals_name", "totals_value",
-            "not_admin",
+            "title", "heat_name", "heat_value", "tide_name", "tide_value", "tide_none",
+            "phase_warmup", "phase_drop", "phase_rebound", "phase_abyss", "streak_name",
+            "streak_line", "streak_none", "hangover_name", "hangover_line", "hangover_none",
+            "totals_name", "totals_value", "not_admin",
         )
     },
     "casino.errors.title": _NONE,

@@ -51,9 +51,9 @@ Lembretes técnicos:
 | Loja (títulos, cores) | plano da loja | carteira do Bisbo |
 | Trabalho (salário) | criado na hora | carteira |
 | Rewards (daily, weekly, monthly) | criado na hora | carteira |
-| Cassino: aposta | **só da carteira** | perda: 10% para o jackpot e 90% para o Bisbo |
+| Cassino: aposta | **só da carteira** | perda: 15% para o jackpot e 85% para o Bisbo |
 | Cassino: prêmio (jogos contra a casa) | criado na hora | carteira |
-| Cassino: pote dividido (Race, Pool) | apostas de quem perdeu | quem acertou (−10% da casa: 10% jackpot / 90% Bisbo); ninguém acertou → tudo para o jackpot |
+| Cassino: pote dividido (Race, Pool) | apostas de quem perdeu | quem acertou (−10% da casa: 15% jackpot / 85% Bisbo); ninguém acertou → tudo para o jackpot |
 | Cassino: devolução (bot reiniciou, bolão cancelado) | — | carteira de quem apostou |
 | Jackpot do Bisbo | jackpot | carteira de quem foi sorteado |
 | `/admin dar-cp` (temporário) | criado na hora | carteira |
