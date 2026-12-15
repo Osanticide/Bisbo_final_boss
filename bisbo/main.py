@@ -10,6 +10,7 @@ from bisbo.bot import BisboBot
 from bisbo.catalog import CatalogError, load_colors, load_jobs, load_titles
 from bisbo.config import ConfigError, load_config
 from bisbo.database.pool import DatabaseConnectionError
+from bisbo.hunting.catalog import load_hunting_catalog
 from bisbo.logging_setup import setup_logging
 from bisbo.texts import TextError, load_texts
 
@@ -45,12 +46,16 @@ def run() -> None:
         title_catalog = load_titles()
         color_catalog = load_colors()
         job_catalog = load_jobs()
+        hunting_catalog = load_hunting_catalog()
     except CatalogError as error:
         log.error("%s", error)
-        log.error("Corrija os arquivos em bisbo/catalog/ e ligue o bot de novo.")
+        log.error(
+            "Corrija os arquivos em bisbo/catalog/ (os do Monster Hunting são gerados pelo "
+            "'python -m mhdados catalogo') e ligue o bot de novo."
+        )
         sys.exit(1)
 
-    bot = BisboBot(config, texts, title_catalog, color_catalog, job_catalog)
+    bot = BisboBot(config, texts, title_catalog, color_catalog, job_catalog, hunting_catalog)
 
     try:
         # log_handler=None: usamos a configuração de logs do próprio projeto.

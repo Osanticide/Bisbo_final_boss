@@ -1,0 +1,372 @@
+"""Monster Hunting — entrega MH1 (catálogo, regras, textos e serviço)."""
+
+import asyncio
+import shutil
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from decimal import Decimal as D
+
+import pytest
+
+from bisbo.catalog import CatalogError
+from bisbo.hunting import rules
+from bisbo.hunting.catalog import HUNTING_DIR, load_hunting_catalog
+from bisbo.hunting.models import Equipment, Hunter
+from bisbo.hunting.service import HuntingError, HuntingService
+from bisbo.texts import load_texts
+from bisbo.ui import hunting_text as ht
+
+CATALOG = load_hunting_catalog()
+TEXTS = load_texts()
+
+
+# --- catálogo ----------------------------------------------------------------------------------
+
+
+def test_catalogo_do_projeto_e_valido():
+    assert len(CATALOG.weapon_types) == 14
+    assert list(CATALOG.weapon_types)[0] == "great_sword"
+    for key in CATALOG.weapon_types:
+        starter = CATALOG.starter_weapon(key)
+        assert starter.is_starter and starter.max_rank == 1
+    assert CATALOG.starter_armor().name == "Hope"
+    assert len(CATALOG.monsters) == 32
+    assert set(CATALOG.items) == {"potion", "mega_potion", "antidote", "deodorant", "wild_jerky"}
+
+
+def test_cada_monstro_tem_3_materiais_por_rank():
+    for monster in CATALOG.monsters.values():
+        for game_rank, tier in (("baixo", monster.tier_low), ("alto", monster.tier_high)):
+            levels = sorted(
+                m.level for m in CATALOG.materials.values()
+                if m.monster == monster.key and m.game_rank == game_rank
+            )
+            assert levels == ([1, 2, 3] if tier else []), (monster.key, game_rank)
+
+
+def test_equipamento_segue_o_jogo():
+    # Jin Dahaad no Rank Baixo não tem equipamento; Zoh Shia não tem armadura.
+    assert not [w for w in CATALOG.weapons.values() if w.monster == "jin_dahaad" and w.game_rank == "baixo"]
+    assert "jin_dahaad_baixo" not in CATALOG.armors
+    assert not [a for a in CATALOG.armors.values() if a.monster == "zoh_shia"]
+    # Toda arma de monstro tem 3 nomes e o tier do monstro naquele rank.
+    for weapon in CATALOG.weapons.values():
+        if weapon.is_starter:
+            continue
+        monster = CATALOG.monsters[weapon.monster]
+        expected = monster.tier_low if weapon.game_rank == "baixo" else monster.tier_high
+        assert weapon.tier == expected and len(weapon.names) == 3
+
+
+def _copy_catalog(tmp_path):
+    target = tmp_path / "mh"
+    shutil.copytree(HUNTING_DIR, target)
+    return target
+
+
+def test_arquivo_faltando_vira_erro(tmp_path):
+    folder = _copy_catalog(tmp_path)
+    (folder / "itens.toml").unlink()
+    with pytest.raises(CatalogError, match="itens.toml"):
+        load_hunting_catalog(folder)
+
+
+def test_monstro_inexistente_vira_erro(tmp_path):
+    folder = _copy_catalog(tmp_path)
+    path = folder / "materiais.toml"
+    path.write_text(
+        path.read_text(encoding="utf-8") + '\n[materiais.x]\nnome = "X"\nmonstro = "nao_existe"\n'
+        'rank_jogo = "baixo"\nnivel = 1\ntier = 1\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(CatalogError, match="nao_existe"):
+        load_hunting_catalog(folder)
+
+
+# --- regras ------------------------------------------------------------------------------------
+
+
+def test_curva_de_xp_do_cacador():
+    assert rules.xp_required(1) == 108
+    assert rules.xp_required(100) == rules.xp_required(150)
+    progress = rules.apply_xp(1, 100, 120)  # 220 XP: sobe 1 (108) e sobra 112 no nível 2
+    assert (progress.level, progress.xp, progress.levels_gained) == (2, 112, 1)
+    with pytest.raises(ValueError):
+        rules.apply_xp(1, 0, -1)
+
+
+def test_dano_base_das_armas_segue_o_guia():
+    assert rules.weapon_damage(1, 1) == 300
+    assert rules.weapon_damage(2, 2) == 403
+    assert rules.weapon_damage(5, 3) == 639
+    assert rules.weapon_damage(rules.TEMPERED_TIER, 3) == 1015
+    assert rules.weapon_damage(1, 1, starter=True) == 210  # 70% do tier 1 rank 1
+
+
+def test_armadura_e_vida_seguem_o_guia():
+    assert rules.armor_stats(1, 1) == rules.ArmorStats(500, 25)
+    assert rules.armor_stats(10, 3).defense == 66
+    starter = rules.armor_stats(1, 1, starter=True)
+    assert (starter.hp, starter.defense) == (350, 18)
+    assert rules.hunter_max_hp(starter.hp, 0) == 850  # 850 de vida total, como no Guia
+    assert rules.hunter_max_hp(500, 15) == 1150  # Espada Grande: +15%
+    assert round(rules.defense_reduction(25) * 100) == 20
+
+
+def test_precos_seguem_o_guia():
+    assert [rules.crafting_cost(1, r) for r in (1, 2, 3)] == [D(850), D(1530), D(2550)]
+    assert [rules.crafting_cost(5, r) for r in (1, 2, 3)] == [D(1260), D(2260), D(3770)]
+    assert [rules.crafting_cost(10, r) for r in (1, 2, 3)] == [D(1850), D(3340), D(5560)]
+    assert [rules.crafting_cost(rules.TEMPERED_TIER, r) for r in (1, 2, 3)] == [D(2000), D(3600), D(5990)]
+    assert [rules.material_price(1, n) for n in (1, 2, 3)] == [D(17), D(31), D(51)]
+
+
+def test_regras_da_bolsa():
+    assert rules.bag_add(3, 5, 4) == 4
+    assert rules.bag_remove(3, 1) == 2
+    assert rules.bag_remove(3, None) == 0
+    assert rules.bag_loadout({"potion": 4, "antidote": 2}, {"potion": 1}) == {"potion": 1, "antidote": 0}
+
+
+# --- textos ------------------------------------------------------------------------------------
+
+
+def test_textos_auxiliares():
+    assert ht.tier_text(TEXTS, rules.TEMPERED_TIER) == "Temperados"
+    assert ht.tier_text(TEXTS, 3) == "tier 3"
+    assert ht.join_list(TEXTS, ["fogo", "água", "gelo"]) == "fogo, água e gelo"
+    assert ht.percent(15) == "+15%" and ht.percent(-10) == "-10%"
+    assert ht.page_count(0) == 1 and ht.page_count(21) == 3
+
+
+def test_descricoes_do_menu_cabem_no_discord():
+    for weapon_type in CATALOG.weapon_types.values():
+        assert len(ht.weapon_option_description(TEXTS, weapon_type)) <= 100
+    assert "Hope Blade I" in ht.chosen_weapon(TEXTS, CATALOG, "great_sword")
+
+
+# --- serviço com um banco de mentira ------------------------------------------------------------
+
+
+class FakeRepository:
+    def __init__(self):
+        self.hunters: dict[int, dict] = {}
+        self.equipment: dict[int, Equipment] = {}
+        self.stocks: dict[int, dict[str, int]] = {}
+        self.bags: dict[int, dict[str, int]] = {}
+        self.regions: dict[int, dict[str, int]] = {}
+        self._next_id = 1
+
+    def _hunter(self, user_id):
+        data = self.hunters.get(user_id)
+        return Hunter(**data) if data else None
+
+    @asynccontextmanager
+    async def transaction(self):
+        yield None
+
+    async def get_hunter(self, user_id):
+        return self._hunter(user_id)
+
+    async def lock_hunter(self, connection, user_id):
+        return self._hunter(user_id)
+
+    async def create_hunter(self, connection, user_id, *, weapon_key, armor_key, region):
+        if user_id in self.hunters:
+            return False
+        self.hunters[user_id] = {
+            "user_id": user_id, "level": 1, "xp": 0, "weapon_id": None, "armor_id": None,
+            "created_at": datetime.now(timezone.utc),
+        }
+        self.hunters[user_id]["weapon_id"] = await self.add_equipment(None, user_id, "weapon", weapon_key, 1)
+        self.hunters[user_id]["armor_id"] = await self.add_equipment(None, user_id, "armor", armor_key, 1)
+        self.regions[user_id] = {region: 1}
+        return True
+
+    async def delete_hunter(self, user_id):
+        if user_id not in self.hunters:
+            return False
+        del self.hunters[user_id]
+        self.equipment = {k: v for k, v in self.equipment.items() if v.user_id != user_id}
+        return True
+
+    async def set_progress(self, connection, user_id, *, level, xp):
+        self.hunters[user_id].update(level=level, xp=xp)
+
+    async def region_tiers(self, user_id):
+        return dict(self.regions.get(user_id, {}))
+
+    async def add_equipment(self, connection, user_id, kind, item_key, rank):
+        equipment_id = self._next_id
+        self._next_id += 1
+        self.equipment[equipment_id] = Equipment(
+            equipment_id, user_id, kind, item_key, rank, datetime.now(timezone.utc)
+        )
+        return equipment_id
+
+    async def get_equipment(self, user_id, equipment_id):
+        equipment = self.equipment.get(equipment_id)
+        return equipment if equipment and equipment.user_id == user_id else None
+
+    async def list_equipment(self, user_id):
+        return [e for e in self.equipment.values() if e.user_id == user_id]
+
+    async def equip(self, connection, user_id, equipment):
+        column = "weapon_id" if equipment.kind == "weapon" else "armor_id"
+        self.hunters[user_id][column] = equipment.id
+
+    async def stock(self, user_id):
+        return dict(self.stocks.get(user_id, {}))
+
+    async def add_stock(self, connection, user_id, item_key, quantity):
+        stock = self.stocks.setdefault(user_id, {})
+        stock[item_key] = stock.get(item_key, 0) + quantity
+        return stock[item_key]
+
+    async def bag(self, user_id):
+        return dict(self.bags.get(user_id, {}))
+
+    async def bag_quantity(self, connection, user_id, item_key):
+        return self.bags.get(user_id, {}).get(item_key, 0)
+
+    async def set_bag(self, connection, user_id, item_key, quantity):
+        bag = self.bags.setdefault(user_id, {})
+        if quantity <= 0:
+            bag.pop(item_key, None)
+        else:
+            bag[item_key] = quantity
+
+
+def run(coro):
+    return asyncio.run(coro)
+
+
+@pytest.fixture
+def service():
+    return HuntingService(CATALOG, FakeRepository())
+
+
+def test_criar_ficha_da_o_equipamento_inicial(service):
+    sheet = run(service.create(1, "great_sword"))
+    assert sheet.weapon.name == "Hope Blade I" and sheet.weapon.damage == 210
+    assert sheet.armor.name == "Hope" and (sheet.armor.hp, sheet.armor.defense) == (350, 18)
+    assert sheet.max_hp == 978  # 850 × 1,15 (vida da Espada Grande)
+    assert sheet.region_tiers == {"wilds": 1}
+    with pytest.raises(HuntingError) as error:
+        run(service.create(1, "bow"))
+    assert error.value.key == "already_hunter"
+
+
+def test_sem_ficha_nada_funciona(service):
+    for call in (service.sheet(9), service.bag_lines(9), service.equipment_lines(9)):
+        with pytest.raises(HuntingError) as error:
+            run(call)
+        assert error.value.key == "no_hunter"
+
+
+def test_tipo_de_arma_invalido(service):
+    with pytest.raises(HuntingError) as error:
+        run(service.create(1, "lightsaber"))
+    assert error.value.key == "unknown_weapon_type"
+
+
+def test_equipar(service):
+    run(service.create(1, "bow"))
+    name = run(service.give_equipment(1, "weapon:chatacabra_baixo_sword_and_shield", 2))
+    assert name == CATALOG.weapons["chatacabra_baixo_sword_and_shield"].names[1]
+
+    choices = run(service.equip_choices(1))
+    assert [c.name for c in choices] == [name]
+    line = run(service.equip(1, choices[0].equipment.id))
+    assert line.equipped and line.rank == 2
+
+    sheet = run(service.sheet(1))
+    assert sheet.weapon.name == name and sheet.weapon.damage == rules.weapon_damage(1, 2)
+
+    with pytest.raises(HuntingError) as error:
+        run(service.equip(1, choices[0].equipment.id))
+    assert error.value.key == "already_equipped"
+    with pytest.raises(HuntingError) as error:
+        run(service.equip(1, 999))
+    assert error.value.key == "unknown_equipment"
+
+
+def test_armadura_de_monstro_mostra_resistencias(service):
+    run(service.create(1, "lance"))
+    run(service.give_equipment(1, "armor:chatacabra_baixo", 3))
+    armor_id = [c for c in run(service.equip_choices(1))][0].equipment.id
+    run(service.equip(1, armor_id))
+    sheet = run(service.sheet(1))
+    assert (sheet.armor.hp, sheet.armor.defense) == (605, 30)
+    blocks = ht.sheet_blocks(TEXTS, sheet, "Ana")
+    assert "Resiste a água" in blocks[1] and "Fraco a trovão" in blocks[1]
+
+
+def test_bolsa_respeita_o_limite(service):
+    run(service.create(1, "hammer"))
+    line = run(service.bag_add(1, "potion", 3))
+    assert (line.wanted, line.limit, line.in_stock) == (3, 4, 0)
+    assert run(service.bag_add(1, "potion", 5)).wanted == 4
+    with pytest.raises(HuntingError) as error:
+        run(service.bag_add(1, "potion", 1))
+    assert error.value.key == "bag_full"
+
+    run(service.give_stock(1, "potion", 2))
+    lines = {l.key: l for l in run(service.bag_lines(1))}
+    assert lines["potion"].in_stock == 2
+    assert "não cobre" in ht.bag_line(TEXTS, lines["potion"])
+
+    assert run(service.bag_remove(1, "potion", 1)).wanted == 3
+    assert run(service.bag_remove(1, "potion", None)).wanted == 0
+    with pytest.raises(HuntingError) as error:
+        run(service.bag_remove(1, "potion", None))
+    assert error.value.key == "not_in_bag"
+
+
+def test_material_nao_vai_para_a_bolsa(service):
+    run(service.create(1, "hammer"))
+    with pytest.raises(HuntingError) as error:
+        run(service.bag_add(1, "chatacabra_baixo_1", 1))
+    assert error.value.key == "unknown_item"
+
+
+def test_comandos_de_teste(service):
+    run(service.create(1, "gunlance"))
+    name, total = run(service.give_stock(1, "chatacabra_baixo_1", 5))
+    assert name == CATALOG.materials["chatacabra_baixo_1"].name and total == 5
+    assert run(service.sheet(1)).material_count == 5
+
+    materials = run(service.stock_lines(1, materials=True))
+    assert [m.quantity for m in materials] == [5]
+    text = ht.stock_lines(TEXTS, materials, materials=True)[0]
+    assert "Rank Baixo" in text and "material 1" in text
+
+    run(service.set_level(1, 30))
+    assert run(service.sheet(1)).hunter.level == 30
+
+    with pytest.raises(HuntingError) as error:
+        run(service.give_stock(2, "potion", 1))
+    assert error.value.key == "member_no_hunter"
+
+    run(service.reset(1))
+    assert run(service.get_hunter(1)) is None
+
+
+def test_rotulos_de_sugestao_cabem_no_discord(service):
+    for choice in service.stock_choices():
+        assert len(ht.stock_choice_label(TEXTS, choice)) <= 100
+    for _value, name, type_short, tier in service.equipment_catalog():
+        assert len(ht.equipment_choice_label(TEXTS, name, type_short, tier)) <= 100
+
+
+def test_canal_de_cacada_no_env(monkeypatch, tmp_path):
+    from bisbo.config import load_config
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DISCORD_TOKEN", "t")
+    monkeypatch.setenv("DISCORD_GUILD_ID", "1")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@h/db")
+    monkeypatch.setenv("HUNT_CHANNEL_ID", "1582530501216968764")
+    assert load_config().hunt_channel_id == 1582530501216968764
+    monkeypatch.setenv("HUNT_CHANNEL_ID", "")
+    assert load_config().hunt_channel_id is None

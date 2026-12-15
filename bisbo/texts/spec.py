@@ -457,6 +457,98 @@ SPEC: dict[str, frozenset[str]] = {
     },
 }
 
+# --- hunting.toml: Monster Hunting --------------------------------------------------------
+_HUNT_TIER = frozenset({"tier"})
+_HUNT_DETAIL = frozenset({"tipo", "tier", "rank"})
+_HUNT_CHOSEN = frozenset({"arma", "tipo", "nome_pt", "estilo", "vida", "dano"})
+_HUNT_LINE_EQUIP = frozenset({"id", "nome", "detalhe"})
+_HUNT_LINE_MATERIAL = frozenset({"nome", "quantidade", "monstro", "rank", "nivel"})
+_HUNT_BAG = frozenset({"nome", "quantidade", "limite", "estoque"})
+_HUNT_CHOICE = frozenset({"nome", "monstro", "rank", "nivel", "tipo", "tier"})
+_HUNT_STYLES = ("Bloqueio", "Esquiva", "Equilibrado")
+_HUNT_ERRORS_FIELDS = frozenset({"nome", "limite"})
+_HUNT_ERRORS = (
+    "no_hunter", "member_no_hunter", "already_hunter", "unknown_weapon_type",
+    "unknown_equipment", "already_equipped", "unknown_item", "inactive_item", "bag_full",
+    "not_in_bag", "invalid_quantity", "invalid_level", "not_yours",
+)
+
+SPEC.update(
+    {
+        "hunting.common.footer": _NONE,
+        "hunting.common.rank_baixo": _NONE,
+        "hunting.common.rank_alto": _NONE,
+        "hunting.common.tier": _HUNT_TIER,
+        "hunting.common.tier_tempered": _NONE,
+        "hunting.common.region_wilds": _NONE,
+        "hunting.common.list_and": _NONE,
+        "hunting.channel.wrong": frozenset({"canal"}),
+        "hunting.channel.unset": _NONE,
+        "hunting.detail.weapon": _HUNT_DETAIL,
+        "hunting.detail.weapon_starter": _HUNT_DETAIL,
+        "hunting.detail.armor": _HUNT_DETAIL,
+        "hunting.detail.armor_starter": _HUNT_DETAIL,
+        "hunting.create.title": _NONE,
+        "hunting.create.description": frozenset({"armadura"}),
+        "hunting.create.select_placeholder": _NONE,
+        "hunting.create.option_description": frozenset({"nome_pt", "estilo", "vida"}),
+        "hunting.create.chosen": _HUNT_CHOSEN,
+        "hunting.create.choose_first": _NONE,
+        "hunting.create.confirm": _NONE,
+        "hunting.create.cancel": _NONE,
+        "hunting.create.cancelled": _NONE,
+        "hunting.create.expired": _NONE,
+        "hunting.create.created": frozenset({"membro", "nome", "arma"}),
+        **{f"hunting.create.style_{style}": _NONE for style in _HUNT_STYLES},
+        "hunting.sheet.title": frozenset({"nome"}),
+        "hunting.sheet.level": frozenset({"nivel", "xp", "necessario", "barra"}),
+        "hunting.sheet.region": frozenset({"regiao", "tier"}),
+        "hunting.sheet.weapon": frozenset({"arma", "detalhe", "dano", "atributo"}),
+        "hunting.sheet.attribute": frozenset({"atributo"}),
+        "hunting.sheet.weapon_none": _NONE,
+        "hunting.sheet.armor": frozenset({"armadura", "detalhe", "vida", "defesa", "resistencias"}),
+        "hunting.sheet.armor_none": _NONE,
+        "hunting.sheet.resists": frozenset({"lista"}),
+        "hunting.sheet.weak": frozenset({"lista"}),
+        "hunting.sheet.no_resists": _NONE,
+        "hunting.sheet.stats": frozenset({"vida", "reducao"}),
+        "hunting.sheet.counts": frozenset({"equipamentos", "materiais"}),
+        "hunting.inventory.title": _NONE,
+        "hunting.inventory.tab_equipment": _NONE,
+        "hunting.inventory.tab_materials": _NONE,
+        "hunting.inventory.tab_items": _NONE,
+        "hunting.inventory.line_equipment": _HUNT_LINE_EQUIP,
+        "hunting.inventory.line_equipped": _HUNT_LINE_EQUIP,
+        "hunting.inventory.line_material": _HUNT_LINE_MATERIAL,
+        "hunting.inventory.line_item": frozenset({"nome", "quantidade"}),
+        "hunting.inventory.empty_equipment": _NONE,
+        "hunting.inventory.empty_materials": _NONE,
+        "hunting.inventory.empty_items": _NONE,
+        "hunting.inventory.page": _PAGES,
+        "hunting.inventory.hint": _NONE,
+        "hunting.equip.done": frozenset({"nome", "detalhe"}),
+        "hunting.bag.title": _NONE,
+        "hunting.bag.description": _NONE,
+        "hunting.bag.line": _HUNT_BAG,
+        "hunting.bag.line_short": _HUNT_BAG,
+        "hunting.bag.added": _HUNT_BAG,
+        "hunting.bag.removed": _HUNT_BAG,
+        "hunting.bag.choice": frozenset({"nome", "limite"}),
+        "hunting.test.not_owner": _NONE,
+        "hunting.test.cp": frozenset({"membro", "nome", "valor"}),
+        "hunting.test.item": frozenset({"membro", "nome", "quantidade", "item", "total"}),
+        "hunting.test.equipment": frozenset({"membro", "nome", "equipamento"}),
+        "hunting.test.level": frozenset({"membro", "nome", "nivel"}),
+        "hunting.test.reset": frozenset({"membro", "nome"}),
+        "hunting.test.choice_item": _HUNT_CHOICE,
+        "hunting.test.choice_material": _HUNT_CHOICE,
+        "hunting.test.choice_weapon": _HUNT_CHOICE,
+        "hunting.test.choice_armor": _HUNT_CHOICE,
+        "hunting.errors.title": _NONE,
+        **{f"hunting.errors.{key}": _HUNT_ERRORS_FIELDS for key in _HUNT_ERRORS},
+    }
+)
+
 # Tamanho máximo (em caracteres) que o Discord aceita em alguns textos.
 LIMITS: dict[str, int] = {
     "profile.bio.modal_title": 45,
@@ -491,4 +583,12 @@ LIMITS: dict[str, int] = {
     "casino.pool.result_placeholder": 150,
     "casino.amount.number_low": 150,
     "casino.amount.number_high": 150,
+    # Monster Hunting: botões até 80, menus até 150, descrição de opção até 100.
+    "hunting.create.select_placeholder": 150,
+    "hunting.create.option_description": 100,
+    "hunting.create.confirm": 80,
+    "hunting.create.cancel": 80,
+    "hunting.inventory.tab_equipment": 80,
+    "hunting.inventory.tab_materials": 80,
+    "hunting.inventory.tab_items": 80,
 }

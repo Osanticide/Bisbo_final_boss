@@ -1,0 +1,418 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[monstros.chatacabra]
+nome = "Chatacabra"
+regiao = "wilds"
+tier_baixo = 1
+tier_alto = 6
+classe = "Comum"
+elemento = ""
+especie = "Anfíbio"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.quematrice]
+nome = "Quematrice"
+regiao = "wilds"
+tier_baixo = 1
+tier_alto = 6
+classe = "Comum"
+elemento = "fogo"
+especie = "Wyvern bruto"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.lala_barina]
+nome = "Lala Barina"
+regiao = "wilds"
+tier_baixo = 1
+tier_alto = 6
+classe = "Comum"
+elemento = ""
+especie = "Temnocerano"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.congalala]
+nome = "Congalala"
+regiao = "wilds"
+tier_baixo = 1
+tier_alto = 6
+classe = "Comum"
+elemento = ""
+especie = "Fera com presas"
+tendencia = "Bloqueio"
+chefe_do_tier = 1
+nomes_revisados = false
+ativo = true
+
+[monstros.balahara]
+nome = "Balahara"
+regiao = "wilds"
+tier_baixo = 2
+tier_alto = 6
+classe = "Comum"
+elemento = "água"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.doshaguma]
+nome = "Doshaguma"
+regiao = "wilds"
+tier_baixo = 2
+tier_alto = 7
+classe = "Comum"
+elemento = ""
+especie = "Fera com presas"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.rompopolo]
+nome = "Rompopolo"
+regiao = "wilds"
+tier_baixo = 2
+tier_alto = 7
+classe = "Comum"
+elemento = ""
+especie = "Wyvern bruto"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.uth_duna]
+nome = "Uth Duna"
+regiao = "wilds"
+tier_baixo = 2
+tier_alto = 7
+classe = "Forte"
+elemento = "água"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 2
+nomes_revisados = false
+ativo = true
+
+[monstros.nerscylla]
+nome = "Nerscylla"
+regiao = "wilds"
+tier_baixo = 3
+tier_alto = 7
+classe = "Comum"
+elemento = ""
+especie = "Temnocerano"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.hirabami]
+nome = "Hirabami"
+regiao = "wilds"
+tier_baixo = 3
+tier_alto = 7
+classe = "Comum"
+elemento = "gelo"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.ajarakan]
+nome = "Ajarakan"
+regiao = "wilds"
+tier_baixo = 3
+tier_alto = 8
+classe = "Forte"
+elemento = "fogo"
+especie = "Fera com presas"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.rey_dau]
+nome = "Rey Dau"
+regiao = "wilds"
+tier_baixo = 3
+tier_alto = 8
+classe = "Comum"
+elemento = "trovão"
+especie = "Wyvern voador"
+tendencia = "Esquiva"
+chefe_do_tier = 3
+nomes_revisados = false
+ativo = true
+
+[monstros.nu_udra]
+nome = "Nu Udra"
+regiao = "wilds"
+tier_baixo = 4
+tier_alto = 8
+classe = "Forte"
+elemento = "fogo"
+especie = "Cefalópode"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.guardian_doshaguma]
+nome = "Guardian Doshaguma"
+regiao = "wilds"
+tier_baixo = 4
+tier_alto = 8
+classe = "Forte"
+elemento = ""
+especie = "Guardião"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.guardian_rathalos]
+nome = "Guardian Rathalos"
+regiao = "wilds"
+tier_baixo = 4
+tier_alto = 9
+classe = "Comum"
+elemento = "fogo"
+especie = "Guardião"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.guardian_ebony_odogaron]
+nome = "Guardian Ebony Odogaron"
+regiao = "wilds"
+tier_baixo = 4
+tier_alto = 9
+classe = "Comum"
+elemento = "dragão"
+especie = "Guardião"
+tendencia = "Esquiva"
+chefe_do_tier = 4
+nomes_revisados = false
+ativo = true
+
+[monstros.xu_wu]
+nome = "Xu Wu"
+regiao = "wilds"
+tier_baixo = 5
+tier_alto = 9
+classe = "Comum"
+elemento = ""
+especie = "Cefalópode"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.jin_dahaad]
+nome = "Jin Dahaad"
+regiao = "wilds"
+tier_baixo = 5
+tier_alto = 10
+classe = "Forte"
+elemento = "gelo"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.guardian_arkveld]
+nome = "Guardian Arkveld"
+regiao = "wilds"
+tier_baixo = 5
+tier_alto = 9
+classe = "Forte"
+elemento = "dragão"
+especie = "Guardião"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.zoh_shia]
+nome = "Zoh Shia"
+regiao = "wilds"
+tier_baixo = 5
+tier_alto = 10
+classe = "Forte"
+elemento = "fogo"
+especie = "Guardião"
+tendencia = "Bloqueio"
+chefe_do_tier = 5
+nomes_revisados = false
+ativo = true
+
+[monstros.yian_kut_ku]
+nome = "Yian Kut-Ku"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 6
+classe = "Comum"
+elemento = "fogo"
+especie = "Wyvern-pássaro"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.gypceros]
+nome = "Gypceros"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 6
+classe = "Comum"
+elemento = ""
+especie = "Wyvern-pássaro"
+tendencia = "Esquiva"
+chefe_do_tier = 6
+nomes_revisados = false
+ativo = true
+
+[monstros.rathian]
+nome = "Rathian"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 7
+classe = "Comum"
+elemento = "fogo"
+especie = "Wyvern voador"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.guardian_fulgur_anjanath]
+nome = "Guardian Fulgur Anjanath"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 7
+classe = "Comum"
+elemento = "trovão"
+especie = "Guardião"
+tendencia = "Bloqueio"
+chefe_do_tier = 7
+nomes_revisados = false
+ativo = true
+
+[monstros.rathalos]
+nome = "Rathalos"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 8
+classe = "Comum"
+elemento = "fogo"
+especie = "Wyvern voador"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.gravios]
+nome = "Gravios"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 8
+classe = "Forte"
+elemento = "fogo"
+especie = "Wyvern voador"
+tendencia = "Bloqueio"
+chefe_do_tier = 8
+nomes_revisados = false
+ativo = true
+
+[monstros.blangonga]
+nome = "Blangonga"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 8
+classe = "Comum"
+elemento = "gelo"
+especie = "Fera com presas"
+tendencia = "Bloqueio"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.mizutsune]
+nome = "Mizutsune"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 9
+classe = "Forte"
+elemento = "água"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.gore_magala]
+nome = "Gore Magala"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 9
+classe = "Comum"
+elemento = ""
+especie = "Semi-ancião"
+tendencia = "Esquiva"
+chefe_do_tier = 9
+nomes_revisados = false
+ativo = true
+
+[monstros.arkveld]
+nome = "Arkveld"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 10
+classe = "Forte"
+elemento = "dragão"
+especie = "Wyvern voador"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.lagiacrus]
+nome = "Lagiacrus"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 10
+classe = "Forte"
+elemento = "trovão"
+especie = "Leviatã"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true
+
+[monstros.seregios]
+nome = "Seregios"
+regiao = "wilds"
+tier_baixo = 0
+tier_alto = 10
+classe = "Forte"
+elemento = ""
+especie = "Wyvern voador"
+tendencia = "Esquiva"
+chefe_do_tier = 0
+nomes_revisados = false
+ativo = true

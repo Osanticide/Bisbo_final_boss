@@ -1,0 +1,42 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[itens.potion]
+nome = "Potion"
+efeito = "cura"
+valor = 30
+limite_bolsa = 4
+preco = 30
+ativo = true
+
+[itens.mega_potion]
+nome = "Mega Potion"
+efeito = "cura"
+valor = 60
+limite_bolsa = 1
+preco = 90
+ativo = true
+
+[itens.antidote]
+nome = "Antidote"
+efeito = "remove_status"
+status = ["veneno"]
+limite_bolsa = 2
+preco = 25
+ativo = true
+
+[itens.deodorant]
+nome = "Deodorant"
+efeito = "remove_status"
+status = ["paralisia", "explosão"]
+limite_bolsa = 2
+preco = 25
+ativo = true
+
+[itens.wild_jerky]
+nome = "Wild Jerky"
+efeito = "remove_status"
+status = ["sangramento"]
+limite_bolsa = 2
+preco = 25
+ativo = true

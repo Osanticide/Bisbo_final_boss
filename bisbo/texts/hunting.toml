@@ -1,0 +1,170 @@
+# Textos do Monster Hunting (/hunter, e depois /hunt e /camp).
+# As regras de edição estão no começo do common.toml.
+# Nomes de monstros, armas, armaduras, materiais e itens NÃO ficam aqui:
+# eles vêm do catálogo gerado (bisbo/catalog/monster_hunting/), em inglês.
+#
+# A interface usa Components V2: os textos aceitam markdown (## título,
+# **negrito**, `código`). Rótulos de botão: até 80 caracteres; menus: até 150.
+
+[common]
+footer = "-# Monster Hunting"
+rank_baixo = "Rank Baixo"
+rank_alto = "Rank Alto"
+# Campo: {tier}
+tier = "tier {tier}"
+tier_tempered = "Temperados"
+# Nome de cada região (a chave é a do catálogo).
+region_wilds = "Wilds"
+# Junta listas: "fogo, água e gelo".
+list_and = " e "
+
+# Fora do canal de caçada. Campo em wrong_channel: {canal}
+[channel]
+wrong = "O Monster Hunting só funciona em {canal} (e nas threads de caçada dele)."
+unset = "O canal de caçada ainda não foi configurado. Avise a administração (HUNT_CHANNEL_ID no .env)."
+
+# Detalhe de um equipamento nas listas e sugestões.
+# Campos: {tipo} (tipo da arma, em inglês), {tier}, {rank}
+[detail]
+weapon = "{tipo} · {tier} · rank {rank}"
+weapon_starter = "{tipo} · inicial"
+armor = "Armadura · {tier} · rank {rank}"
+armor_starter = "Armadura · inicial"
+
+# /hunter profile create: tela de seleção da arma inicial.
+[create]
+title = "## 🏹 Ficha de caçador"
+# Campo: {armadura}
+description = """
+Escolha a sua **arma inicial** entre os 14 tipos. Você também recebe a armadura **{armadura}**.
+Depois dá para fabricar outras armas e trocar quando quiser, fora da luta."""
+select_placeholder = "Escolha a arma inicial"
+# Descrição de cada opção do menu. Campos: {nome_pt}, {estilo}, {vida}
+option_description = "{nome_pt} · estilo {estilo} · vida {vida}"
+# Arma escolhida. Campos: {arma}, {tipo}, {nome_pt}, {estilo}, {vida}, {dano}
+chosen = """
+**{arma}** ({tipo} · {nome_pt})
+Estilo **{estilo}** · vida **{vida}** · dano base **{dano}**"""
+choose_first = "Escolha uma arma no menu para ver os detalhes."
+confirm = "Criar ficha"
+cancel = "Cancelar"
+cancelled = "Criação cancelada. Use `/hunter profile create` quando quiser."
+expired = "O tempo acabou. Use `/hunter profile create` de novo."
+# Linha que abre a ficha pública depois de criar. Campos: {membro}, {nome}, {arma}
+created = "🎉 {membro} agora é caçador, com **{arma}**!"
+# Estilos de evasão (como aparecem no menu).
+style_Bloqueio = "Bloqueio"
+style_Esquiva = "Esquiva"
+style_Equilibrado = "equilibrado"
+
+# /hunter profile view: a ficha.
+[sheet]
+# Campo: {nome}
+title = "## 🏹 {nome}"
+# Campos: {nivel}, {xp}, {necessario}, {barra}
+level = """
+**Nível de caçador {nivel}** · {xp} / {necessario} XP
+{barra}"""
+# Uma linha por região. Campos: {regiao}, {tier}
+region = "🗺️ **{regiao}:** {tier}"
+# Campos: {arma}, {detalhe}, {dano}, {atributo}
+weapon = """
+⚔️ **{arma}**
+{detalhe} · dano base **{dano}**{atributo}"""
+# Acrescentado ao fim da linha da arma quando ela tem elemento ou status. Campo: {atributo}
+attribute = " · {atributo}"
+weapon_none = "⚔️ Nenhuma arma equipada."
+# Campos: {armadura}, {detalhe}, {vida}, {defesa}, {resistencias}
+armor = """
+🛡️ **{armadura}**
+{detalhe} · vida **{vida}** · defesa **{defesa}**
+{resistencias}"""
+armor_none = "🛡️ Nenhuma armadura equipada."
+# Campo: {lista}
+resists = "Resiste a {lista}."
+weak = "Fraco a {lista}."
+no_resists = "Sem resistências."
+# Campos: {vida}, {reducao}
+stats = "❤️ Vida total **{vida}** · a defesa reduz **{reducao}%** do dano físico"
+# Campos: {equipamentos}, {materiais}
+counts = "-# {equipamentos} equipamento(s) · {materiais} material(is) no estoque"
+
+# /hunter inventory (só quem usou vê). 10 linhas por página.
+[inventory]
+title = "## 🎒 Inventário"
+tab_equipment = "Equipamentos"
+tab_materials = "Materiais"
+tab_items = "Itens"
+# Campos: {id}, {nome}, {detalhe}
+line_equipment = "`#{id}` **{nome}** · {detalhe}"
+line_equipped = "`#{id}` **{nome}** · {detalhe} · ✅ equipado"
+# Campos: {nome}, {quantidade}, {monstro}, {rank}, {nivel}
+line_material = "**{nome}** ×{quantidade} · {monstro}, {rank}, material {nivel}"
+# Campos: {nome}, {quantidade}
+line_item = "**{nome}** ×{quantidade}"
+empty_equipment = "Nenhum equipamento."
+empty_materials = "Nenhum material ainda. Eles caem das caçadas."
+empty_items = "Nenhum item ainda. A loja do `/camp` vende."
+# Campos: {pagina}, {paginas}
+page = "-# Página {pagina} de {paginas}"
+hint = "-# Use `/hunter equip` para trocar o equipamento."
+
+# /hunter equip. Campos: {nome}, {detalhe}
+[equip]
+done = "✅ Equipado: **{nome}** ({detalhe})."
+
+# /hunter bag (só quem usou vê).
+[bag]
+title = "## 👜 Bolsa"
+description = """
+O que você leva em cada caçada, até o limite de cada item.
+Antes de caçar, a bolsa é preenchida com o que houver no estoque: o que faltar não é reposto."""
+# Campos: {nome}, {quantidade}, {limite}, {estoque}
+line = "**{nome}** {quantidade}/{limite} · estoque {estoque}"
+line_short = "**{nome}** {quantidade}/{limite} · estoque {estoque} ⚠️ não cobre a bolsa"
+# Campos: {nome}, {quantidade}, {limite}, {estoque}
+added = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
+removed = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
+# Sugestão do campo item. Campos: {nome}, {limite}
+choice = "{nome} (até {limite})"
+
+# /hunter test: comandos de teste, só o dono do bot.
+[test]
+not_owner = "Só o dono do bot pode usar os comandos de teste."
+# Campos: {membro}, {nome}, {valor}
+cp = "{membro} recebeu {valor} na carteira."
+# Campos: {membro}, {nome}, {quantidade}, {item}, {total}
+item = "{membro} recebeu {quantidade}× **{item}** (agora tem {total})."
+# Campos: {membro}, {nome}, {equipamento}
+equipment = "{membro} recebeu **{equipamento}**."
+# Campos: {membro}, {nome}, {nivel}
+level = "{membro} agora está no nível de caçador {nivel} (XP zerado)."
+# Campos: {membro}, {nome}
+reset = "A ficha de caçador de {membro} foi apagada. Ele pode criar outra com `/hunter profile create`."
+# Sugestões. Campos: {nome}, {monstro}, {rank}, {nivel}, {tipo}, {tier}
+choice_item = "{nome} (item)"
+choice_material = "{nome} ({monstro}, {rank}, mat. {nivel})"
+choice_weapon = "{nome} ({tipo}, {tier})"
+choice_armor = "{nome} (armadura, {tier})"
+
+# Erros (só quem usou vê).
+[errors]
+title = "Monster Hunting"
+no_hunter = "Você ainda não é caçador. Crie a sua ficha com `/hunter profile create`."
+# Campo: {nome}
+member_no_hunter = "**{nome}** ainda não é caçador."
+already_hunter = "Você já tem uma ficha de caçador. Veja com `/hunter profile view`."
+unknown_weapon_type = "Esse tipo de arma não existe."
+unknown_equipment = "Não achei esse equipamento. Escolha uma das sugestões."
+# Campo: {nome}
+already_equipped = "**{nome}** já está equipado."
+unknown_item = "Não achei esse item. Escolha uma das sugestões."
+# Campo: {nome}
+inactive_item = "**{nome}** não está mais disponível."
+# Campos: {nome}, {limite}
+bag_full = "A bolsa já tem o máximo de **{nome}** ({limite})."
+# Campo: {nome}
+not_in_bag = "Não há **{nome}** na bolsa."
+invalid_quantity = "A quantidade precisa ser 1 ou mais."
+invalid_level = "O nível precisa ser 1 ou mais."
+not_yours = "Só quem abriu esta tela pode usar os botões."

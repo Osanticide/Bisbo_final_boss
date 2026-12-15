@@ -147,10 +147,41 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH1 (o caçador)
+- Tudo funciona só no canal de caçada (`HUNT_CHANNEL_ID` no `.env`) e nas threads dele.
+- `/hunter profile create`: tela de seleção da arma inicial (14 tipos); a ficha
+  começa com a arma Hope do tipo escolhido e a armadura Hope (70% do tier 1 rank 1).
+- `/hunter profile view [membro]`: ficha pública com nível de caçador, tier por
+  região, arma, armadura, vida total e defesa.
+- `/hunter inventory`: abas Equipamentos, Materiais e Itens, 10 por página (só quem usou vê).
+- `/hunter equip`: equipa uma arma ou armadura que você tem (sugestões enquanto digita).
+- `/hunter bag add | remove | view`: monta a bolsa da caçada, até o limite de cada
+  item (4 Potion, 1 Mega Potion, 2 Antidote, 2 Deodorant, 2 Wild Jerky).
+- `/hunter test give-cp | give-item | give-equipment | give-level | reset`: só o dono do bot.
+- Interface em Components V2 (discord.py 2.6+), com a cor de perfil da pessoa.
+- Catálogos gerados em `bisbo/catalog/monster_hunting/` pelo app de dados
+  (`python -m mhdados catalogo`, ver abaixo). A caçada (`/hunt`) vem na MH2.
+
 ### Criando mecânicas novas
 Antes de criar qualquer sistema novo, siga o `REGRAS_DE_MECANICAS.md`: a lista
 do que precisa ser decidido (de onde sai e para onde vai o CP, XP, tempo,
-comandos, quem vê o quê, textos, banco de dados).
+comandos, quem vê o quê, textos, banco de dados). Para o Monster Hunting, siga
+também o `REGRAS_DO_MONSTER_HUNTING.md`.
+
+## Catálogos do Monster Hunting
+
+Os arquivos de `bisbo/catalog/monster_hunting/` são **gerados**: nunca edite à mão.
+Para mudar um nome, um monstro ou um item:
+
+```powershell
+# 1. No Estúdio de monstros, revise e clique em "Exportar JSON"
+# 2. Gere os catálogos (precisa da pasta mh_dados com o MHDB importado)
+cd ferramentas
+python -m mhdados catalogo --estudio C:\caminho\estudio_monstros.json --pasta mh_dados
+cd ..
+# 3. Confira
+pytest
+```
 
 ## Textos do bot
 
@@ -217,6 +248,12 @@ bisbo/
   admin/                    regras do pilar de administração (sem Discord)
     afk_watcher.py          quando mandar alguém para o AFK
   catalog/                  catálogos (titles.toml, colors.toml, jobs.toml) e leitor
+    monster_hunting/        catálogos GERADOS do Monster Hunting (não editar)
+  hunting/                  Monster Hunting (sem Discord)
+    catalog.py              leitor e conferência dos catálogos gerados
+    rules.py                tiers, XP do caçador, atributos, preços, bolsa
+    repository.py           SQL da ficha, equipamentos, estoque e bolsa
+    service.py              ponto de acesso usado pelo cog
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
@@ -235,6 +272,7 @@ bisbo/
     rewards.py              /reward ...
     casino.py               /cassino ... e /jackpot ... (e o sorteio de segunda)
     admin_tools.py          /admin dar-cp (temporário) e /admin cassino
+    hunting.py              /hunter ... (Monster Hunting)
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual
 tests/                      testes com pytest

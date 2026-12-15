@@ -1,0 +1,44 @@
+{
+ "_leia": "Valores chutados da etapa 1 (lote 2). Pode editar e rodar 'python -m mhdados adaptar' de novo. Nada aqui esta congelado.",
+ "cacador": {
+  "vida_base": 500
+ },
+ "curva": {
+  "_leia": "vida e defesa da armadura = valor do tier 1 rank 1 x multiplicador do tier x multiplicador do rank",
+  "vida_t1r1": 500,
+  "defesa_t1r1": 25,
+  "multiplicador_tier": {"1": 1.00, "2": 1.12, "3": 1.24, "4": 1.36, "5": 1.48,
+                         "6": 1.70, "7": 1.82, "8": 1.94, "9": 2.06, "10": 2.18, "Temperados": 2.35},
+  "multiplicador_rank": {"1": 1.0, "2": 1.1, "3": 1.21},
+  "arredondar_vida": 10,
+  "arredondar_defesa": 1
+ },
+ "resistencia": {
+  "_leia": "soma das 5 pecas do jogo: >= limiar vira resistente, <= -limiar vira fraco, o resto e neutro",
+  "limiar": 10,
+  "tabela_por_rank": {
+   "1": {"reduz_resistido": 0.15, "extra_fraco": 0.50},
+   "2": {"reduz_resistido": 0.25, "extra_fraco": 0.25},
+   "3": {"reduz_resistido": 0.50, "extra_fraco": 0.15}
+  }
+ },
+ "inicial": {
+  "set_jogo": "Hope",
+  "fracao_do_t1r1": 0.7,
+  "resistencias_neutras": true
+ },
+ "mapa": {
+  "_leia": "tier -> [monstro, nome do set no MHDB]. Rank Baixo usa o set base; Rank Alto usa o alfa (alfa e beta sao iguais sem skills).",
+  "1": [["Chatacabra", "Chatacabra"], ["Quematrice", "Quematrice"], ["Lala Barina", "Lala Barina"], ["Congalala", "Conga"]],
+  "2": [["Balahara", "Balahara"], ["Doshaguma", "Doshaguma"], ["Rompopolo", "Rompopolo"], ["Uth Duna", "Uth Duna"]],
+  "3": [["Nerscylla", "Nerscylla"], ["Hirabami", "Hirabami"], ["Ajarakan", "Ajarakan"], ["Rey Dau", "Rey Dau"]],
+  "4": [["Nu Udra", "Nu Udra"], ["Guardian Doshaguma", "Guardian Doshaguma"], ["Guardian Rathalos", "Guardian Rathalos"], ["Guardian Ebony Odogaron", "Guardian Ebony"]],
+  "5": [["Xu Wu", "Xu Wu"], ["Jin Dahaad", null], ["Guardian Arkveld", "Guardian Arkveld"]],
+  "6": [["Chatacabra", "Chatacabra α"], ["Quematrice", "Quematrice α"], ["Lala Barina", "Lala Barina α"], ["Congalala", "Conga α"], ["Balahara", "Balahara α"], ["Yian Kut-Ku", "Kut-Ku α"], ["Gypceros", "Gypceros α"]],
+  "7": [["Doshaguma", "Doshaguma α"], ["Rompopolo", "Rompopolo α"], ["Uth Duna", "Uth Duna α"], ["Nerscylla", "Nerscylla α"], ["Hirabami", "Hirabami α"], ["Rathian", "Rathian α"], ["Guardian Fulgur Anjanath", "Guardian Fulgur α"]],
+  "8": [["Ajarakan", "Ajarakan α"], ["Rey Dau", "Rey Dau α"], ["Nu Udra", "Nu Udra α"], ["Guardian Doshaguma", "Guardian Doshaguma α"], ["Rathalos", "Rathalos α"], ["Gravios", "Gravios α"], ["Blangonga", "Blango α"]],
+  "9": [["Guardian Rathalos", "Guardian Rathalos α"], ["Guardian Ebony Odogaron", "Guardian Ebony α"], ["Xu Wu", "Xu Wu α"], ["Guardian Arkveld", "Guardian Arkveld α"], ["Mizutsune", "Mizutsune α"], ["Gore Magala", "Gore α"]],
+  "10": [["Jin Dahaad", "Dahaad α"], ["Arkveld", "Arkveld α"], ["Lagiacrus", "Lagiacrus α"], ["Seregios", "Seregios α"], ["Zoh Shia", null]]
+ },
+ "reservados_temperados": ["Rey Dau γ", "Uth Duna γ", "Nu Udra γ", "Dahaad γ", "Arkveld γ"]
+}

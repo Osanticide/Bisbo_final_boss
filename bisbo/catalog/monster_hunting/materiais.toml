@@ -1,0 +1,1250 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[materiais.chatacabra_baixo_1]
+nome = "Chatacabra Shell"
+monstro = "chatacabra"
+rank_jogo = "baixo"
+nivel = 1
+tier = 1
+ativo = true
+
+[materiais.chatacabra_baixo_2]
+nome = "Chatacabra Scale"
+monstro = "chatacabra"
+rank_jogo = "baixo"
+nivel = 2
+tier = 1
+ativo = true
+
+[materiais.chatacabra_baixo_3]
+nome = "Chatacabra Jaw"
+monstro = "chatacabra"
+rank_jogo = "baixo"
+nivel = 3
+tier = 1
+ativo = true
+
+[materiais.chatacabra_alto_1]
+nome = "Chatacabra Carapace"
+monstro = "chatacabra"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.chatacabra_alto_2]
+nome = "Chatacabra Scale+"
+monstro = "chatacabra"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.chatacabra_alto_3]
+nome = "Chatacabra Jaw+"
+monstro = "chatacabra"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.quematrice_baixo_1]
+nome = "Quematrice Scale"
+monstro = "quematrice"
+rank_jogo = "baixo"
+nivel = 1
+tier = 1
+ativo = true
+
+[materiais.quematrice_baixo_2]
+nome = "Quematrice Tail"
+monstro = "quematrice"
+rank_jogo = "baixo"
+nivel = 2
+tier = 1
+ativo = true
+
+[materiais.quematrice_baixo_3]
+nome = "Quematrice Igniter"
+monstro = "quematrice"
+rank_jogo = "baixo"
+nivel = 3
+tier = 1
+ativo = true
+
+[materiais.quematrice_alto_1]
+nome = "Quematrice Scale+"
+monstro = "quematrice"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.quematrice_alto_2]
+nome = "Quematrice Crest+"
+monstro = "quematrice"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.quematrice_alto_3]
+nome = "Quematrice Hide+"
+monstro = "quematrice"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.lala_barina_baixo_1]
+nome = "Lala Barina Claw"
+monstro = "lala_barina"
+rank_jogo = "baixo"
+nivel = 1
+tier = 1
+ativo = true
+
+[materiais.lala_barina_baixo_2]
+nome = "Lala Barina Floret"
+monstro = "lala_barina"
+rank_jogo = "baixo"
+nivel = 2
+tier = 1
+ativo = true
+
+[materiais.lala_barina_baixo_3]
+nome = "Lala Barina Mucus"
+monstro = "lala_barina"
+rank_jogo = "baixo"
+nivel = 3
+tier = 1
+ativo = true
+
+[materiais.lala_barina_alto_1]
+nome = "Lala Barina Claw+"
+monstro = "lala_barina"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.lala_barina_alto_2]
+nome = "Lala Barina Stinger+"
+monstro = "lala_barina"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.lala_barina_alto_3]
+nome = "Lala Barina Mucus+"
+monstro = "lala_barina"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.congalala_baixo_1]
+nome = "Congalala Pelt"
+monstro = "congalala"
+rank_jogo = "baixo"
+nivel = 1
+tier = 1
+ativo = true
+
+[materiais.congalala_baixo_2]
+nome = "Congalala Claw"
+monstro = "congalala"
+rank_jogo = "baixo"
+nivel = 2
+tier = 1
+ativo = true
+
+[materiais.congalala_baixo_3]
+nome = "Congalala Fang"
+monstro = "congalala"
+rank_jogo = "baixo"
+nivel = 3
+tier = 1
+ativo = true
+
+[materiais.congalala_alto_1]
+nome = "Congalala Pelt+"
+monstro = "congalala"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.congalala_alto_2]
+nome = "Congalala Claw+"
+monstro = "congalala"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.congalala_alto_3]
+nome = "Congalala Fang+"
+monstro = "congalala"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.balahara_baixo_1]
+nome = "Balahara Scale"
+monstro = "balahara"
+rank_jogo = "baixo"
+nivel = 1
+tier = 2
+ativo = true
+
+[materiais.balahara_baixo_2]
+nome = "Balahara Tail"
+monstro = "balahara"
+rank_jogo = "baixo"
+nivel = 2
+tier = 2
+ativo = true
+
+[materiais.balahara_baixo_3]
+nome = "Balahara Black Pearl"
+monstro = "balahara"
+rank_jogo = "baixo"
+nivel = 3
+tier = 2
+ativo = true
+
+[materiais.balahara_alto_1]
+nome = "Balahara Scale+"
+monstro = "balahara"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.balahara_alto_2]
+nome = "Balahara Tail"
+monstro = "balahara"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.balahara_alto_3]
+nome = "Balahara Carapace"
+monstro = "balahara"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.doshaguma_baixo_1]
+nome = "Doshaguma Fur"
+monstro = "doshaguma"
+rank_jogo = "baixo"
+nivel = 1
+tier = 2
+ativo = true
+
+[materiais.doshaguma_baixo_2]
+nome = "Doshaguma Claw"
+monstro = "doshaguma"
+rank_jogo = "baixo"
+nivel = 2
+tier = 2
+ativo = true
+
+[materiais.doshaguma_baixo_3]
+nome = "Doshaguma Fang"
+monstro = "doshaguma"
+rank_jogo = "baixo"
+nivel = 3
+tier = 2
+ativo = true
+
+[materiais.doshaguma_alto_1]
+nome = "Doshaguma Claw+"
+monstro = "doshaguma"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.doshaguma_alto_2]
+nome = "Doshaguma Fur+"
+monstro = "doshaguma"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.doshaguma_alto_3]
+nome = "Doshaguma Fang+"
+monstro = "doshaguma"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.rompopolo_baixo_1]
+nome = "Rompopolo Hide"
+monstro = "rompopolo"
+rank_jogo = "baixo"
+nivel = 1
+tier = 2
+ativo = true
+
+[materiais.rompopolo_baixo_2]
+nome = "Rompopolo Claw"
+monstro = "rompopolo"
+rank_jogo = "baixo"
+nivel = 2
+tier = 2
+ativo = true
+
+[materiais.rompopolo_baixo_3]
+nome = "Rompopolo Beak"
+monstro = "rompopolo"
+rank_jogo = "baixo"
+nivel = 3
+tier = 2
+ativo = true
+
+[materiais.rompopolo_alto_1]
+nome = "Rompopolo Hide+"
+monstro = "rompopolo"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.rompopolo_alto_2]
+nome = "Rompopolo Claw+"
+monstro = "rompopolo"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.rompopolo_alto_3]
+nome = "Rompopolo Beak+"
+monstro = "rompopolo"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.uth_duna_baixo_1]
+nome = "Uth Duna Claw"
+monstro = "uth_duna"
+rank_jogo = "baixo"
+nivel = 1
+tier = 2
+ativo = true
+
+[materiais.uth_duna_baixo_2]
+nome = "Uth Duna Scale"
+monstro = "uth_duna"
+rank_jogo = "baixo"
+nivel = 2
+tier = 2
+ativo = true
+
+[materiais.uth_duna_baixo_3]
+nome = "Uth Duna Plate"
+monstro = "uth_duna"
+rank_jogo = "baixo"
+nivel = 3
+tier = 2
+ativo = true
+
+[materiais.uth_duna_alto_1]
+nome = "Uth Duna Claw+"
+monstro = "uth_duna"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.uth_duna_alto_2]
+nome = "Uth Duna Cilia+"
+monstro = "uth_duna"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.uth_duna_alto_3]
+nome = "Uth Duna Watergem"
+monstro = "uth_duna"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.nerscylla_baixo_1]
+nome = "Nerscylla Shell"
+monstro = "nerscylla"
+rank_jogo = "baixo"
+nivel = 1
+tier = 3
+ativo = true
+
+[materiais.nerscylla_baixo_2]
+nome = "Nerscylla Claw"
+monstro = "nerscylla"
+rank_jogo = "baixo"
+nivel = 2
+tier = 3
+ativo = true
+
+[materiais.nerscylla_baixo_3]
+nome = "Nerscylla Chelicera"
+monstro = "nerscylla"
+rank_jogo = "baixo"
+nivel = 3
+tier = 3
+ativo = true
+
+[materiais.nerscylla_alto_1]
+nome = "Nerscylla Spike+"
+monstro = "nerscylla"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.nerscylla_alto_2]
+nome = "Nerscylla Claw+"
+monstro = "nerscylla"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.nerscylla_alto_3]
+nome = "Nerscylla Shear"
+monstro = "nerscylla"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.hirabami_baixo_1]
+nome = "Hirabami Tail Claw"
+monstro = "hirabami"
+rank_jogo = "baixo"
+nivel = 1
+tier = 3
+ativo = true
+
+[materiais.hirabami_baixo_2]
+nome = "Hirabami Webbing"
+monstro = "hirabami"
+rank_jogo = "baixo"
+nivel = 2
+tier = 3
+ativo = true
+
+[materiais.hirabami_baixo_3]
+nome = "Hirabami Hide"
+monstro = "hirabami"
+rank_jogo = "baixo"
+nivel = 3
+tier = 3
+ativo = true
+
+[materiais.hirabami_alto_1]
+nome = "Hirabami Tail Claw+"
+monstro = "hirabami"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.hirabami_alto_2]
+nome = "Hirabami Webbing+"
+monstro = "hirabami"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.hirabami_alto_3]
+nome = "Hirabami Hide+"
+monstro = "hirabami"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.ajarakan_baixo_1]
+nome = "Ajarakan Scale"
+monstro = "ajarakan"
+rank_jogo = "baixo"
+nivel = 1
+tier = 3
+ativo = true
+
+[materiais.ajarakan_baixo_2]
+nome = "Ajarakan Tail"
+monstro = "ajarakan"
+rank_jogo = "baixo"
+nivel = 2
+tier = 3
+ativo = true
+
+[materiais.ajarakan_baixo_3]
+nome = "Ajarakan Marrow"
+monstro = "ajarakan"
+rank_jogo = "baixo"
+nivel = 3
+tier = 3
+ativo = true
+
+[materiais.ajarakan_alto_1]
+nome = "Ajarakan Scale+"
+monstro = "ajarakan"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.ajarakan_alto_2]
+nome = "Ajarakan Tail"
+monstro = "ajarakan"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.ajarakan_alto_3]
+nome = "Ajarakan Medulla"
+monstro = "ajarakan"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.rey_dau_baixo_1]
+nome = "Rey Dau Wingtalon"
+monstro = "rey_dau"
+rank_jogo = "baixo"
+nivel = 1
+tier = 3
+ativo = true
+
+[materiais.rey_dau_baixo_2]
+nome = "Rey Dau Scale"
+monstro = "rey_dau"
+rank_jogo = "baixo"
+nivel = 2
+tier = 3
+ativo = true
+
+[materiais.rey_dau_baixo_3]
+nome = "Rey Dau Plate"
+monstro = "rey_dau"
+rank_jogo = "baixo"
+nivel = 3
+tier = 3
+ativo = true
+
+[materiais.rey_dau_alto_1]
+nome = "Rey Dau Fulgurtalon"
+monstro = "rey_dau"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.rey_dau_alto_2]
+nome = "Rey Dau Scale+"
+monstro = "rey_dau"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.rey_dau_alto_3]
+nome = "Rey Dau Boltgem"
+monstro = "rey_dau"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.nu_udra_baixo_1]
+nome = "Nu Udra Hide"
+monstro = "nu_udra"
+rank_jogo = "baixo"
+nivel = 1
+tier = 4
+ativo = true
+
+[materiais.nu_udra_baixo_2]
+nome = "Nu Udra Tentacle"
+monstro = "nu_udra"
+rank_jogo = "baixo"
+nivel = 2
+tier = 4
+ativo = true
+
+[materiais.nu_udra_baixo_3]
+nome = "Nu Udra Cerebrospinal Fluid"
+monstro = "nu_udra"
+rank_jogo = "baixo"
+nivel = 3
+tier = 4
+ativo = true
+
+[materiais.nu_udra_alto_1]
+nome = "Nu Udra Hide+"
+monstro = "nu_udra"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.nu_udra_alto_2]
+nome = "Nu Udra Tentacle+"
+monstro = "nu_udra"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.nu_udra_alto_3]
+nome = "Nu Udra Flamegem"
+monstro = "nu_udra"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.guardian_doshaguma_baixo_1]
+nome = "Guardian Doshaguma Claw"
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+nivel = 1
+tier = 4
+ativo = true
+
+[materiais.guardian_doshaguma_baixo_2]
+nome = "Guardian Doshaguma Fur"
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+nivel = 2
+tier = 4
+ativo = true
+
+[materiais.guardian_doshaguma_baixo_3]
+nome = "Guardian Doshaguma Fang"
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+nivel = 3
+tier = 4
+ativo = true
+
+[materiais.guardian_doshaguma_alto_1]
+nome = "Guardian Doshaguma Claw+"
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.guardian_doshaguma_alto_2]
+nome = "Guardian Doshaguma Fur+"
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.guardian_doshaguma_alto_3]
+nome = "Guardian Doshaguma Fang+"
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.guardian_rathalos_baixo_1]
+nome = "Guardian Rathalos Webbing"
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+nivel = 1
+tier = 4
+ativo = true
+
+[materiais.guardian_rathalos_baixo_2]
+nome = "Guardian Rathalos Scale"
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+nivel = 2
+tier = 4
+ativo = true
+
+[materiais.guardian_rathalos_baixo_3]
+nome = "Guardian Rathalos Plate"
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+nivel = 3
+tier = 4
+ativo = true
+
+[materiais.guardian_rathalos_alto_1]
+nome = "Guardian Rathalos Wing"
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.guardian_rathalos_alto_2]
+nome = "Guardian Rathalos Scale+"
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.guardian_rathalos_alto_3]
+nome = "Guardian Rathalos Ruby"
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.guardian_ebony_odogaron_baixo_1]
+nome = "Guardian Ebony Claw"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+nivel = 1
+tier = 4
+ativo = true
+
+[materiais.guardian_ebony_odogaron_baixo_2]
+nome = "Guardian Ebony Sinew"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+nivel = 2
+tier = 4
+ativo = true
+
+[materiais.guardian_ebony_odogaron_baixo_3]
+nome = "Guardian Ebony Plate"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+nivel = 3
+tier = 4
+ativo = true
+
+[materiais.guardian_ebony_odogaron_alto_1]
+nome = "Guardian Ebony Claw+"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.guardian_ebony_odogaron_alto_2]
+nome = "Guardian Ebony Sinew+"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.guardian_ebony_odogaron_alto_3]
+nome = "Guardian Ebony Gem"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.xu_wu_baixo_1]
+nome = "Xu Wu Claw"
+monstro = "xu_wu"
+rank_jogo = "baixo"
+nivel = 1
+tier = 5
+ativo = true
+
+[materiais.xu_wu_baixo_2]
+nome = "Xu Wu Hide"
+monstro = "xu_wu"
+rank_jogo = "baixo"
+nivel = 2
+tier = 5
+ativo = true
+
+[materiais.xu_wu_baixo_3]
+nome = "Xu Wu Cerebrospinal Fluid"
+monstro = "xu_wu"
+rank_jogo = "baixo"
+nivel = 3
+tier = 5
+ativo = true
+
+[materiais.xu_wu_alto_1]
+nome = "Xu Wu Claw+"
+monstro = "xu_wu"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.xu_wu_alto_2]
+nome = "Xu Wu Hide+"
+monstro = "xu_wu"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.xu_wu_alto_3]
+nome = "Xu Wu Umbragem"
+monstro = "xu_wu"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.jin_dahaad_baixo_1]
+nome = "Jin Dahaad Carapace"
+monstro = "jin_dahaad"
+rank_jogo = "baixo"
+nivel = 1
+tier = 5
+ativo = true
+
+[materiais.jin_dahaad_baixo_2]
+nome = "Jin Dahaad Horn"
+monstro = "jin_dahaad"
+rank_jogo = "baixo"
+nivel = 2
+tier = 5
+ativo = true
+
+[materiais.jin_dahaad_baixo_3]
+nome = "Jin Dahaad Tail"
+monstro = "jin_dahaad"
+rank_jogo = "baixo"
+nivel = 3
+tier = 5
+ativo = true
+
+[materiais.jin_dahaad_alto_1]
+nome = "Jin Dahaad Claw+"
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+nivel = 1
+tier = 10
+ativo = true
+
+[materiais.jin_dahaad_alto_2]
+nome = "Jin Dahaad Iceplate"
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+nivel = 2
+tier = 10
+ativo = true
+
+[materiais.jin_dahaad_alto_3]
+nome = "Jin Dahaad Icegem"
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+nivel = 3
+tier = 10
+ativo = true
+
+[materiais.guardian_arkveld_baixo_1]
+nome = "Guardian Scale"
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+nivel = 1
+tier = 5
+ativo = true
+
+[materiais.guardian_arkveld_baixo_2]
+nome = "Guardian Pelt"
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+nivel = 2
+tier = 5
+ativo = true
+
+[materiais.guardian_arkveld_baixo_3]
+nome = "Guardian Blood"
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+nivel = 3
+tier = 5
+ativo = true
+
+[materiais.guardian_arkveld_alto_1]
+nome = "Guardian Scale+"
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.guardian_arkveld_alto_2]
+nome = "Guardian Pelt+"
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.guardian_arkveld_alto_3]
+nome = "Guardian Blood+"
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.zoh_shia_baixo_1]
+nome = "Zoh Shia Crystalscale"
+monstro = "zoh_shia"
+rank_jogo = "baixo"
+nivel = 1
+tier = 5
+ativo = true
+
+[materiais.zoh_shia_baixo_2]
+nome = "Zoh Shia Stakeclaw"
+monstro = "zoh_shia"
+rank_jogo = "baixo"
+nivel = 2
+tier = 5
+ativo = true
+
+[materiais.zoh_shia_baixo_3]
+nome = "Zoh Shia Layershell"
+monstro = "zoh_shia"
+rank_jogo = "baixo"
+nivel = 3
+tier = 5
+ativo = true
+
+[materiais.zoh_shia_alto_1]
+nome = "Zoh Shia Crystalhorn"
+monstro = "zoh_shia"
+rank_jogo = "alto"
+nivel = 1
+tier = 10
+ativo = true
+
+[materiais.zoh_shia_alto_2]
+nome = "Zoh Shia Crystaltail"
+monstro = "zoh_shia"
+rank_jogo = "alto"
+nivel = 2
+tier = 10
+ativo = true
+
+[materiais.zoh_shia_alto_3]
+nome = "Faux Whitegleam Orb"
+monstro = "zoh_shia"
+rank_jogo = "alto"
+nivel = 3
+tier = 10
+ativo = true
+
+[materiais.yian_kut_ku_alto_1]
+nome = "Kut-Ku Scale+"
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.yian_kut_ku_alto_2]
+nome = "Kut-Ku Ear"
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.yian_kut_ku_alto_3]
+nome = "Kut-Ku Wing"
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.gypceros_alto_1]
+nome = "Gypceros Head"
+monstro = "gypceros"
+rank_jogo = "alto"
+nivel = 1
+tier = 6
+ativo = true
+
+[materiais.gypceros_alto_2]
+nome = "Gypceros Tail"
+monstro = "gypceros"
+rank_jogo = "alto"
+nivel = 2
+tier = 6
+ativo = true
+
+[materiais.gypceros_alto_3]
+nome = "Gypceros Wing"
+monstro = "gypceros"
+rank_jogo = "alto"
+nivel = 3
+tier = 6
+ativo = true
+
+[materiais.rathian_alto_1]
+nome = "Rathian Webbing"
+monstro = "rathian"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.rathian_alto_2]
+nome = "Rathian Scale+"
+monstro = "rathian"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.rathian_alto_3]
+nome = "Rathian Ruby"
+monstro = "rathian"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.guardian_fulgur_anjanath_alto_1]
+nome = "Guardian Fulgur Scale+"
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+nivel = 1
+tier = 7
+ativo = true
+
+[materiais.guardian_fulgur_anjanath_alto_2]
+nome = "Guardian Fulgur Tail"
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+nivel = 2
+tier = 7
+ativo = true
+
+[materiais.guardian_fulgur_anjanath_alto_3]
+nome = "Guardian Fulgur Gem"
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+nivel = 3
+tier = 7
+ativo = true
+
+[materiais.rathalos_alto_1]
+nome = "Rathalos Wing"
+monstro = "rathalos"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.rathalos_alto_2]
+nome = "Rathalos Scale+"
+monstro = "rathalos"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.rathalos_alto_3]
+nome = "Rathalos Ruby"
+monstro = "rathalos"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.gravios_alto_1]
+nome = "Gravios Carapace"
+monstro = "gravios"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.gravios_alto_2]
+nome = "Gravios Wing"
+monstro = "gravios"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.gravios_alto_3]
+nome = "Gravios Medulla"
+monstro = "gravios"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.blangonga_alto_1]
+nome = "Blangonga Fang+"
+monstro = "blangonga"
+rank_jogo = "alto"
+nivel = 1
+tier = 8
+ativo = true
+
+[materiais.blangonga_alto_2]
+nome = "Blangonga Pelt+"
+monstro = "blangonga"
+rank_jogo = "alto"
+nivel = 2
+tier = 8
+ativo = true
+
+[materiais.blangonga_alto_3]
+nome = "Blangonga Whisker"
+monstro = "blangonga"
+rank_jogo = "alto"
+nivel = 3
+tier = 8
+ativo = true
+
+[materiais.mizutsune_alto_1]
+nome = "Mizutsune Claw+"
+monstro = "mizutsune"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.mizutsune_alto_2]
+nome = "Mizutsune Fin+"
+monstro = "mizutsune"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.mizutsune_alto_3]
+nome = "Mizutsune Water Orb"
+monstro = "mizutsune"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.gore_magala_alto_1]
+nome = "Gore Magala Wing+"
+monstro = "gore_magala"
+rank_jogo = "alto"
+nivel = 1
+tier = 9
+ativo = true
+
+[materiais.gore_magala_alto_2]
+nome = "Gore Magala Scale+"
+monstro = "gore_magala"
+rank_jogo = "alto"
+nivel = 2
+tier = 9
+ativo = true
+
+[materiais.gore_magala_alto_3]
+nome = "Gore Magala Nyctgem"
+monstro = "gore_magala"
+rank_jogo = "alto"
+nivel = 3
+tier = 9
+ativo = true
+
+[materiais.arkveld_alto_1]
+nome = "Arkveld Scale+"
+monstro = "arkveld"
+rank_jogo = "alto"
+nivel = 1
+tier = 10
+ativo = true
+
+[materiais.arkveld_alto_2]
+nome = "Arkveld Calloushell"
+monstro = "arkveld"
+rank_jogo = "alto"
+nivel = 2
+tier = 10
+ativo = true
+
+[materiais.arkveld_alto_3]
+nome = "Arkveld Gem"
+monstro = "arkveld"
+rank_jogo = "alto"
+nivel = 3
+tier = 10
+ativo = true
+
+[materiais.lagiacrus_alto_1]
+nome = "Lagiacrus Hide+"
+monstro = "lagiacrus"
+rank_jogo = "alto"
+nivel = 1
+tier = 10
+ativo = true
+
+[materiais.lagiacrus_alto_2]
+nome = "Lagiacrus Tail"
+monstro = "lagiacrus"
+rank_jogo = "alto"
+nivel = 2
+tier = 10
+ativo = true
+
+[materiais.lagiacrus_alto_3]
+nome = "Lagiacrus Sapphire"
+monstro = "lagiacrus"
+rank_jogo = "alto"
+nivel = 3
+tier = 10
+ativo = true
+
+[materiais.seregios_alto_1]
+nome = "Seregios Carver"
+monstro = "seregios"
+rank_jogo = "alto"
+nivel = 1
+tier = 10
+ativo = true
+
+[materiais.seregios_alto_2]
+nome = "Seregios Scraper"
+monstro = "seregios"
+rank_jogo = "alto"
+nivel = 2
+tier = 10
+ativo = true
+
+[materiais.seregios_alto_3]
+nome = "Seregios Dissenter"
+monstro = "seregios"
+rank_jogo = "alto"
+nivel = 3
+tier = 10
+ativo = true

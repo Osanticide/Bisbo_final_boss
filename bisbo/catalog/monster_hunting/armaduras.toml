@@ -1,0 +1,452 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[armaduras.chatacabra_baixo]
+nome = "Chatacabra"
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tier = 1
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.chatacabra_alto]
+nome = "Chatacabra α"
+monstro = "chatacabra"
+rank_jogo = "alto"
+tier = 6
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.quematrice_baixo]
+nome = "Quematrice"
+monstro = "quematrice"
+rank_jogo = "baixo"
+tier = 1
+resiste = ["fogo"]
+fraco = ["água"]
+ativo = true
+
+[armaduras.quematrice_alto]
+nome = "Quematrice α"
+monstro = "quematrice"
+rank_jogo = "alto"
+tier = 6
+resiste = ["fogo"]
+fraco = ["água"]
+ativo = true
+
+[armaduras.lala_barina_baixo]
+nome = "Lala Barina"
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tier = 1
+resiste = ["água", "dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.lala_barina_alto]
+nome = "Lala Barina α"
+monstro = "lala_barina"
+rank_jogo = "alto"
+tier = 6
+resiste = ["água", "dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.congalala_baixo]
+nome = "Conga"
+monstro = "congalala"
+rank_jogo = "baixo"
+tier = 1
+resiste = ["dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.congalala_alto]
+nome = "Conga α"
+monstro = "congalala"
+rank_jogo = "alto"
+tier = 6
+resiste = ["dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.balahara_baixo]
+nome = "Balahara"
+monstro = "balahara"
+rank_jogo = "baixo"
+tier = 2
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.balahara_alto]
+nome = "Balahara α"
+monstro = "balahara"
+rank_jogo = "alto"
+tier = 6
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.doshaguma_baixo]
+nome = "Doshaguma"
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tier = 2
+resiste = ["água", "dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.doshaguma_alto]
+nome = "Doshaguma α"
+monstro = "doshaguma"
+rank_jogo = "alto"
+tier = 7
+resiste = ["água", "dragão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.rompopolo_baixo]
+nome = "Rompopolo"
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tier = 2
+resiste = []
+fraco = ["água"]
+ativo = true
+
+[armaduras.rompopolo_alto]
+nome = "Rompopolo α"
+monstro = "rompopolo"
+rank_jogo = "alto"
+tier = 7
+resiste = []
+fraco = ["água"]
+ativo = true
+
+[armaduras.uth_duna_baixo]
+nome = "Uth Duna"
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tier = 2
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.uth_duna_alto]
+nome = "Uth Duna α"
+monstro = "uth_duna"
+rank_jogo = "alto"
+tier = 7
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.nerscylla_baixo]
+nome = "Nerscylla"
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tier = 3
+resiste = ["água", "dragão"]
+fraco = ["fogo", "trovão"]
+ativo = true
+
+[armaduras.nerscylla_alto]
+nome = "Nerscylla α"
+monstro = "nerscylla"
+rank_jogo = "alto"
+tier = 7
+resiste = ["água", "dragão"]
+fraco = ["fogo", "trovão"]
+ativo = true
+
+[armaduras.hirabami_baixo]
+nome = "Hirabami"
+monstro = "hirabami"
+rank_jogo = "baixo"
+tier = 3
+resiste = ["água", "gelo"]
+fraco = ["fogo", "trovão"]
+ativo = true
+
+[armaduras.hirabami_alto]
+nome = "Hirabami α"
+monstro = "hirabami"
+rank_jogo = "alto"
+tier = 7
+resiste = ["água", "gelo"]
+fraco = ["fogo", "trovão"]
+ativo = true
+
+[armaduras.ajarakan_baixo]
+nome = "Ajarakan"
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tier = 3
+resiste = ["fogo"]
+fraco = ["água", "gelo"]
+ativo = true
+
+[armaduras.ajarakan_alto]
+nome = "Ajarakan α"
+monstro = "ajarakan"
+rank_jogo = "alto"
+tier = 8
+resiste = ["fogo"]
+fraco = ["água", "gelo"]
+ativo = true
+
+[armaduras.rey_dau_baixo]
+nome = "Rey Dau"
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tier = 3
+resiste = ["trovão"]
+fraco = ["água", "gelo"]
+ativo = true
+
+[armaduras.rey_dau_alto]
+nome = "Rey Dau α"
+monstro = "rey_dau"
+rank_jogo = "alto"
+tier = 8
+resiste = ["trovão"]
+fraco = ["água", "gelo"]
+ativo = true
+
+[armaduras.nu_udra_baixo]
+nome = "Nu Udra"
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tier = 4
+resiste = ["fogo"]
+fraco = ["água"]
+ativo = true
+
+[armaduras.nu_udra_alto]
+nome = "Nu Udra α"
+monstro = "nu_udra"
+rank_jogo = "alto"
+tier = 8
+resiste = ["fogo"]
+fraco = ["água"]
+ativo = true
+
+[armaduras.guardian_doshaguma_baixo]
+nome = "Guardian Doshaguma"
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tier = 4
+resiste = ["água", "dragão"]
+fraco = ["fogo", "gelo"]
+ativo = true
+
+[armaduras.guardian_doshaguma_alto]
+nome = "Guardian Doshaguma α"
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tier = 8
+resiste = ["água", "dragão"]
+fraco = ["fogo", "gelo"]
+ativo = true
+
+[armaduras.guardian_rathalos_baixo]
+nome = "Guardian Rathalos"
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tier = 4
+resiste = ["fogo"]
+fraco = ["trovão", "dragão"]
+ativo = true
+
+[armaduras.guardian_rathalos_alto]
+nome = "Guardian Rathalos α"
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tier = 9
+resiste = ["fogo"]
+fraco = ["trovão", "dragão"]
+ativo = true
+
+[armaduras.guardian_ebony_odogaron_baixo]
+nome = "Guardian Ebony"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tier = 4
+resiste = ["dragão"]
+fraco = ["fogo", "água", "gelo", "trovão"]
+ativo = true
+
+[armaduras.guardian_ebony_odogaron_alto]
+nome = "Guardian Ebony α"
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tier = 9
+resiste = ["dragão"]
+fraco = ["fogo", "água", "gelo", "trovão"]
+ativo = true
+
+[armaduras.xu_wu_baixo]
+nome = "Xu Wu"
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tier = 5
+resiste = ["dragão"]
+fraco = ["gelo"]
+ativo = true
+
+[armaduras.xu_wu_alto]
+nome = "Xu Wu α"
+monstro = "xu_wu"
+rank_jogo = "alto"
+tier = 9
+resiste = ["dragão"]
+fraco = ["gelo"]
+ativo = true
+
+[armaduras.jin_dahaad_alto]
+nome = "Dahaad α"
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tier = 10
+resiste = ["água", "gelo"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.guardian_arkveld_baixo]
+nome = "Guardian Arkveld"
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tier = 5
+resiste = ["fogo"]
+fraco = ["dragão"]
+ativo = true
+
+[armaduras.guardian_arkveld_alto]
+nome = "Guardian Arkveld α"
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tier = 9
+resiste = ["fogo"]
+fraco = ["dragão"]
+ativo = true
+
+[armaduras.yian_kut_ku_alto]
+nome = "Kut-Ku α"
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tier = 6
+resiste = ["fogo", "dragão"]
+fraco = ["gelo", "trovão"]
+ativo = true
+
+[armaduras.gypceros_alto]
+nome = "Gypceros α"
+monstro = "gypceros"
+rank_jogo = "alto"
+tier = 6
+resiste = ["água", "trovão"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.rathian_alto]
+nome = "Rathian α"
+monstro = "rathian"
+rank_jogo = "alto"
+tier = 7
+resiste = ["fogo"]
+fraco = ["trovão", "dragão"]
+ativo = true
+
+[armaduras.guardian_fulgur_anjanath_alto]
+nome = "Guardian Fulgur α"
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tier = 7
+resiste = ["trovão"]
+fraco = ["gelo", "dragão"]
+ativo = true
+
+[armaduras.rathalos_alto]
+nome = "Rathalos α"
+monstro = "rathalos"
+rank_jogo = "alto"
+tier = 8
+resiste = ["fogo"]
+fraco = ["trovão", "dragão"]
+ativo = true
+
+[armaduras.gravios_alto]
+nome = "Gravios α"
+monstro = "gravios"
+rank_jogo = "alto"
+tier = 8
+resiste = ["fogo"]
+fraco = ["água", "dragão"]
+ativo = true
+
+[armaduras.blangonga_alto]
+nome = "Blango α"
+monstro = "blangonga"
+rank_jogo = "alto"
+tier = 8
+resiste = ["gelo"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.mizutsune_alto]
+nome = "Mizutsune α"
+monstro = "mizutsune"
+rank_jogo = "alto"
+tier = 9
+resiste = ["água"]
+fraco = ["trovão"]
+ativo = true
+
+[armaduras.gore_magala_alto]
+nome = "Gore α"
+monstro = "gore_magala"
+rank_jogo = "alto"
+tier = 9
+resiste = ["água", "gelo"]
+fraco = ["fogo"]
+ativo = true
+
+[armaduras.arkveld_alto]
+nome = "Arkveld α"
+monstro = "arkveld"
+rank_jogo = "alto"
+tier = 10
+resiste = ["fogo"]
+fraco = ["dragão"]
+ativo = true
+
+[armaduras.lagiacrus_alto]
+nome = "Lagiacrus α"
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tier = 10
+resiste = ["água", "trovão"]
+fraco = ["fogo", "dragão"]
+ativo = true
+
+[armaduras.seregios_alto]
+nome = "Seregios α"
+monstro = "seregios"
+rank_jogo = "alto"
+tier = 10
+resiste = ["fogo"]
+fraco = ["gelo", "trovão"]
+ativo = true
+
+[armaduras.inicial]
+nome = "Hope"
+monstro = ""
+rank_jogo = "inicial"
+tier = 1
+resiste = []
+fraco = []
+ativo = true

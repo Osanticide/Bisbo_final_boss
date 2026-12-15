@@ -22,6 +22,7 @@ class Config:
     afk_channel_id: int | None = None
     level_up_channel_id: int | None = None
     casino_channel_id: int | None = None
+    hunt_channel_id: int | None = None
 
 
 def _optional_id(name: str) -> int | None:
@@ -74,4 +75,5 @@ def load_config() -> Config:
         afk_channel_id=_optional_id("AFK_CHANNEL_ID"),
         level_up_channel_id=_optional_id("LEVEL_UP_CHANNEL_ID"),
         casino_channel_id=_optional_id("CASINO_CHANNEL_ID"),
+        hunt_channel_id=_optional_id("HUNT_CHANNEL_ID"),
     )

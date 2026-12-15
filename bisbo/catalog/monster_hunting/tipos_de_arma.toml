@@ -1,0 +1,128 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[tipos.great_sword]
+nome = "Great Sword"
+nome_pt = "Espada Grande"
+abreviacao = "GS"
+estilo = "Bloqueio"
+vida = 15
+fator = 0.88
+ordem = 1
+
+[tipos.long_sword]
+nome = "Long Sword"
+nome_pt = "Espada Longa"
+abreviacao = "LS"
+estilo = "Esquiva"
+vida = -10
+fator = 1.38
+ordem = 2
+
+[tipos.sword_and_shield]
+nome = "Sword and Shield"
+nome_pt = "Espada e Escudo"
+abreviacao = "SnS"
+estilo = "Equilibrado"
+vida = -5
+fator = 1.31
+ordem = 3
+
+[tipos.dual_blades]
+nome = "Dual Blades"
+nome_pt = "Lâminas Duplas"
+abreviacao = "DB"
+estilo = "Esquiva"
+vida = -20
+fator = 1.13
+ordem = 4
+
+[tipos.hammer]
+nome = "Hammer"
+nome_pt = "Martelo"
+abreviacao = "Hammer"
+estilo = "Esquiva"
+vida = 0
+fator = 0.83
+ordem = 5
+
+[tipos.hunting_horn]
+nome = "Hunting Horn"
+nome_pt = "Berrante"
+abreviacao = "HH"
+estilo = "Equilibrado"
+vida = 10
+fator = 1.88
+ordem = 6
+
+[tipos.lance]
+nome = "Lance"
+nome_pt = "Lança"
+abreviacao = "Lance"
+estilo = "Bloqueio"
+vida = 0
+fator = 1.5
+ordem = 7
+
+[tipos.gunlance]
+nome = "Gunlance"
+nome_pt = "Lançarma"
+abreviacao = "GL"
+estilo = "Bloqueio"
+vida = -10
+fator = 1.15
+ordem = 8
+
+[tipos.switch_axe]
+nome = "Switch Axe"
+nome_pt = "Machado-Espada"
+abreviacao = "SA"
+estilo = "Esquiva"
+vida = 0
+fator = 1.18
+ordem = 9
+
+[tipos.charge_blade]
+nome = "Charge Blade"
+nome_pt = "Lâmina Carregada"
+abreviacao = "CB"
+estilo = "Bloqueio"
+vida = 0
+fator = 1.08
+ordem = 10
+
+[tipos.insect_glaive]
+nome = "Insect Glaive"
+nome_pt = "Glaive Inseto"
+abreviacao = "IG"
+estilo = "Esquiva"
+vida = -10
+fator = 2.0
+ordem = 11
+
+[tipos.light_bowgun]
+nome = "Light Bowgun"
+nome_pt = "Besta Leve"
+abreviacao = "LBG"
+estilo = "Esquiva"
+vida = 0
+fator = 2.02
+ordem = 12
+
+[tipos.heavy_bowgun]
+nome = "Heavy Bowgun"
+nome_pt = "Besta Pesada"
+abreviacao = "HBG"
+estilo = "Bloqueio"
+vida = 0
+fator = 1.39
+ordem = 13
+
+[tipos.bow]
+nome = "Bow"
+nome_pt = "Arco"
+abreviacao = "Bow"
+estilo = "Esquiva"
+vida = -15
+fator = 1.69
+ordem = 14

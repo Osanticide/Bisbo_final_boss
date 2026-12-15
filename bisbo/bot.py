@@ -17,6 +17,9 @@ from bisbo.database.migrations import apply_migrations
 from bisbo.database.pool import Database
 from bisbo.economy.repository import EconomyRepository
 from bisbo.economy.service import EconomyService
+from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.repository import HuntingRepository
+from bisbo.hunting.service import HuntingService
 from bisbo.jobs.repository import JobRepository
 from bisbo.jobs.service import JobService
 from bisbo.profiles.leveling import LevelProgress
@@ -40,6 +43,7 @@ EXTENSIONS = (
     "bisbo.cogs.jobs",
     "bisbo.cogs.rewards",
     "bisbo.cogs.casino",
+    "bisbo.cogs.hunting",
     "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
 )
 
@@ -97,6 +101,7 @@ class BisboBot(commands.Bot):
         title_catalog: TitleCatalog,
         color_catalog: ColorCatalog,
         job_catalog: JobCatalog,
+        hunting_catalog: HuntingCatalog,
     ):
         intents = discord.Intents.default()
         intents.members = True  # lista de membros e entradas/saídas
@@ -115,6 +120,7 @@ class BisboBot(commands.Bot):
         self.title_catalog = title_catalog
         self.color_catalog = color_catalog
         self.job_catalog = job_catalog
+        self.hunting_catalog = hunting_catalog
         self.db = Database(config.database_url)
         self._profiles: ProfileService | None = None
         self._economy: EconomyService | None = None
@@ -123,6 +129,7 @@ class BisboBot(commands.Bot):
         self._jobs: JobService | None = None
         self._rewards: RewardService | None = None
         self._casino: CasinoService | None = None
+        self._hunting: HuntingService | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -168,6 +175,12 @@ class BisboBot(commands.Bot):
         if self._casino is None:
             raise RuntimeError("O serviço do cassino ainda não foi iniciado.")
         return self._casino
+
+    @property
+    def hunting(self) -> HuntingService:
+        if self._hunting is None:
+            raise RuntimeError("O serviço do Monster Hunting ainda não foi iniciado.")
+        return self._hunting
 
     async def handle_level_up(
         self,
@@ -255,6 +268,17 @@ class BisboBot(commands.Bot):
         channel = guild.get_channel(self.config.casino_channel_id)
         return channel if isinstance(channel, discord.TextChannel) else None
 
+    @property
+    def hunt_channel(self) -> discord.TextChannel | None:
+        """Canal de caçada do Monster Hunting (HUNT_CHANNEL_ID)."""
+
+        guild = self.guild
+        if guild is None or self.config.hunt_channel_id is None:
+            return None
+
+        channel = guild.get_channel(self.config.hunt_channel_id)
+        return channel if isinstance(channel, discord.TextChannel) else None
+
     # --- rotinas de desligamento --------------------------------------------
 
     def add_shutdown_hook(self, hook: ShutdownHook) -> None:
@@ -306,6 +330,7 @@ class BisboBot(commands.Bot):
             economy_repository,
             bot_user_id=self.user.id,
         )
+        self._hunting = HuntingService(self.hunting_catalog, HuntingRepository(self.db.pool))
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()
 
@@ -346,6 +371,10 @@ class BisboBot(commands.Bot):
             log.warning(
                 "CASINO_CHANNEL_ID vazio ou inválido: os jogos do cassino ficam bloqueados "
                 "e o sorteio do jackpot não é anunciado."
+            )
+        if self.hunt_channel is None:
+            log.warning(
+                "HUNT_CHANNEL_ID vazio ou inválido: os comandos do Monster Hunting ficam bloqueados."
             )
         if self.level_up_channel is None:
             log.warning(

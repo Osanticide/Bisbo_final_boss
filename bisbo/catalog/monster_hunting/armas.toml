@@ -1,0 +1,3962 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[armas.chatacabra_baixo_sword_and_shield]
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 1
+atributo = ""
+nomes = ["Chata Club I", "Chata Club II", "Chata Club III"]
+ativo = true
+
+[armas.chatacabra_baixo_hammer]
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 1
+atributo = ""
+nomes = ["Chata Clobberer I", "Chata Clobberer II", "Chata Clobberer III"]
+ativo = true
+
+[armas.chatacabra_baixo_charge_blade]
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 1
+atributo = ""
+nomes = ["Chata Strongarm I", "Chata Strongarm II", "Chata Strongarm III"]
+ativo = true
+
+[armas.chatacabra_baixo_insect_glaive]
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 1
+atributo = ""
+nomes = ["Chata Glaive I", "Chata Glaive II", "Chata Glaive III"]
+ativo = true
+
+[armas.chatacabra_baixo_heavy_bowgun]
+monstro = "chatacabra"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 1
+atributo = ""
+nomes = ["Chata Sheller I", "Chata Sheller II", "Chata Sheller III"]
+ativo = true
+
+[armas.chatacabra_alto_sword_and_shield]
+monstro = "chatacabra"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 6
+atributo = ""
+nomes = ["Chata Club IV", "Chata Club V", "Shrouded Katalo"]
+ativo = true
+
+[armas.chatacabra_alto_hammer]
+monstro = "chatacabra"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 6
+atributo = ""
+nomes = ["Chata Clobberer IV", "Chata Clobberer V", "Shrouded Aghaturi"]
+ativo = true
+
+[armas.chatacabra_alto_charge_blade]
+monstro = "chatacabra"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 6
+atributo = ""
+nomes = ["Chata Strongarm IV", "Chata Strongarm V", "Shrouded Kutharja"]
+ativo = true
+
+[armas.chatacabra_alto_insect_glaive]
+monstro = "chatacabra"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 6
+atributo = ""
+nomes = ["Chata Glaive IV", "Chata Glaive V", "Shrouded Laphoka"]
+ativo = true
+
+[armas.chatacabra_alto_heavy_bowgun]
+monstro = "chatacabra"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Chata Sheller IV", "Chata Sheller V", "Shrouded Muktana"]
+ativo = true
+
+[armas.quematrice_baixo_great_sword]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Espada I", "Quematrice Espada II", "Quematrice Espada III"]
+ativo = true
+
+[armas.quematrice_baixo_long_sword]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Lima I", "Quematrice Lima II", "Quematrice Lima III"]
+ativo = true
+
+[armas.quematrice_baixo_sword_and_shield]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Cuchillo I", "Quematrice Cuchillo II", "Quematrice Cuchillo III"]
+ativo = true
+
+[armas.quematrice_baixo_dual_blades]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Silexes I", "Quematrice Silexes II", "Quematrice Silexes III"]
+ativo = true
+
+[armas.quematrice_baixo_lance]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Lanza I", "Quematrice Lanza II", "Quematrice Lanza III"]
+ativo = true
+
+[armas.quematrice_baixo_gunlance]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Culebrina I", "Quematrice Culebrina II", "Quematrice Culebrina III"]
+ativo = true
+
+[armas.quematrice_baixo_bow]
+monstro = "quematrice"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 1
+atributo = "fogo"
+nomes = ["Quematrice Arco I", "Quematrice Arco II", "Quematrice Arco III"]
+ativo = true
+
+[armas.quematrice_alto_great_sword]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Espada IV", "Quematrice Espada V", "Firetrail Blaisdell"]
+ativo = true
+
+[armas.quematrice_alto_long_sword]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Lima IV", "Quematrice Lima V", "Firetrail Ferrocere"]
+ativo = true
+
+[armas.quematrice_alto_sword_and_shield]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Cuchillo IV", "Quematrice Cuchillo V", "Firetrail Fornax"]
+ativo = true
+
+[armas.quematrice_alto_dual_blades]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Silexes IV", "Quematrice Silexes V", "Firetrail Magnesiae"]
+ativo = true
+
+[armas.quematrice_alto_lance]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Lanza IV", "Quematrice Lanza V", "Firetrail Kaminet"]
+ativo = true
+
+[armas.quematrice_alto_gunlance]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Culebrina IV", "Quematrice Culebrina V", "Firetrail Quemador"]
+ativo = true
+
+[armas.quematrice_alto_bow]
+monstro = "quematrice"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 6
+atributo = "fogo"
+nomes = ["Quematrice Arco IV", "Quematrice Arco V", "Firetrail Leviora"]
+ativo = true
+
+[armas.lala_barina_baixo_long_sword]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Flamberge I", "Barina Flamberge II", "Barina Flamberge III"]
+ativo = true
+
+[armas.lala_barina_baixo_sword_and_shield]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Dague I", "Barina Dague II", "Barina Dague III"]
+ativo = true
+
+[armas.lala_barina_baixo_dual_blades]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Faucilles I", "Barina Faucilles II", "Barina Faucilles III"]
+ativo = true
+
+[armas.lala_barina_baixo_lance]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Sarissa I", "Barina Sarissa II", "Barina Sarissa III"]
+ativo = true
+
+[armas.lala_barina_baixo_switch_axe]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Hache I", "Barina Hache II", "Barina Hache III"]
+ativo = true
+
+[armas.lala_barina_baixo_charge_blade]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Bouclier I", "Barina Bouclier II", "Barina Bouclier III"]
+ativo = true
+
+[armas.lala_barina_baixo_insect_glaive]
+monstro = "lala_barina"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 1
+atributo = "paralisia"
+nomes = ["Barina Perche I", "Barina Perche II", "Barina Perche III"]
+ativo = true
+
+[armas.lala_barina_alto_long_sword]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Flamberge IV", "Barina Flamberge V", "Lala Ornithocton"]
+ativo = true
+
+[armas.lala_barina_alto_sword_and_shield]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Dague IV", "Barina Dague V", "Lala Acanthopelm"]
+ativo = true
+
+[armas.lala_barina_alto_dual_blades]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Faucilles IV", "Barina Faucilles V", "Lala Harpactirs"]
+ativo = true
+
+[armas.lala_barina_alto_lance]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Sarissa IV", "Barina Sarissa V", "Lala Aviculari"]
+ativo = true
+
+[armas.lala_barina_alto_switch_axe]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Hache IV", "Barina Hache V", "Lala Selenocosmi"]
+ativo = true
+
+[armas.lala_barina_alto_charge_blade]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Bouclier IV", "Barina Bouclier V", "Lala Eumenophor"]
+ativo = true
+
+[armas.lala_barina_alto_insect_glaive]
+monstro = "lala_barina"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 6
+atributo = "paralisia"
+nomes = ["Barina Perche IV", "Barina Perche V", "Lala Stromatopelm"]
+ativo = true
+
+[armas.congalala_baixo_dual_blades]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 1
+atributo = ""
+nomes = ["Pink Maracas I", "Pink Maracas II", "Pink Maracas III"]
+ativo = true
+
+[armas.congalala_baixo_hunting_horn]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 1
+atributo = ""
+nomes = ["War Bongo I", "War Bongo II", "War Bongo III"]
+ativo = true
+
+[armas.congalala_baixo_switch_axe]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 1
+atributo = ""
+nomes = ["Golba Vandal I", "Golba Vandal II", "Golba Vandal III"]
+ativo = true
+
+[armas.congalala_baixo_light_bowgun]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 1
+atributo = ""
+nomes = ["Assault Conga I", "Assault Conga II", "Assault Conga III"]
+ativo = true
+
+[armas.congalala_baixo_heavy_bowgun]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 1
+atributo = ""
+nomes = ["Power Stinger I", "Power Stinger II", "Power Stinger III"]
+ativo = true
+
+[armas.congalala_baixo_bow]
+monstro = "congalala"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 1
+atributo = ""
+nomes = ["Wild Power Bow I", "Wild Power Bow II", "Wild Power Bow III"]
+ativo = true
+
+[armas.congalala_alto_dual_blades]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 6
+atributo = ""
+nomes = ["Pink Maracas IV", "Pink Maracas V", "Funky Maracas"]
+ativo = true
+
+[armas.congalala_alto_hunting_horn]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 6
+atributo = ""
+nomes = ["War Bongo IV", "War Bongo V", "War Conga"]
+ativo = true
+
+[armas.congalala_alto_switch_axe]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 6
+atributo = ""
+nomes = ["Golba Vandal IV", "Golba Vandal V", "Gundava Vandal"]
+ativo = true
+
+[armas.congalala_alto_light_bowgun]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Assault Conga IV", "Assault Conga V", "Combat Conga"]
+ativo = true
+
+[armas.congalala_alto_heavy_bowgun]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Power Stinger IV", "Power Stinger V", "Wild Stinger"]
+ativo = true
+
+[armas.congalala_alto_bow]
+monstro = "congalala"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 6
+atributo = ""
+nomes = ["Wild Power Bow IV", "Wild Power Bow V", "Wildwood Kalifa"]
+ativo = true
+
+[armas.balahara_baixo_sword_and_shield]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Blade I", "Balahara Blade II", "Balahara Blade III"]
+ativo = true
+
+[armas.balahara_baixo_hammer]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Hammer I", "Balahara Hammer II", "Balahara Hammer III"]
+ativo = true
+
+[armas.balahara_baixo_hunting_horn]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Horn I", "Balahara Horn II", "Balahara Horn III"]
+ativo = true
+
+[armas.balahara_baixo_lance]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Lance I", "Balahara Lance II", "Balahara Lance III"]
+ativo = true
+
+[armas.balahara_baixo_gunlance]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Exploder I", "Balahara Exploder II", "Balahara Exploder III"]
+ativo = true
+
+[armas.balahara_baixo_insect_glaive]
+monstro = "balahara"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 2
+atributo = "água"
+nomes = ["Balahara Glaive I", "Balahara Glaive II", "Balahara Glaive III"]
+ativo = true
+
+[armas.balahara_alto_sword_and_shield]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Blade IV", "Balahara Blade V", "Sandsea Katduva"]
+ativo = true
+
+[armas.balahara_alto_hammer]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Hammer IV", "Balahara Hammer V", "Sandsea Siamitiya"]
+ativo = true
+
+[armas.balahara_alto_hunting_horn]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Horn IV", "Balahara Horn V", "Sandsea Ghantisil"]
+ativo = true
+
+[armas.balahara_alto_lance]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Lance IV", "Balahara Lance V", "Sandsea Prallaya"]
+ativo = true
+
+[armas.balahara_alto_gunlance]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Exploder IV", "Balahara Exploder V", "Sandsea Visponan"]
+ativo = true
+
+[armas.balahara_alto_insect_glaive]
+monstro = "balahara"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 6
+atributo = "água"
+nomes = ["Balahara Glaive IV", "Balahara Glaive V", "Sandsea Uchaltiya"]
+ativo = true
+
+[armas.doshaguma_baixo_great_sword]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fellslayer I", "Dosha Fellslayer II", "Dosha Fellslayer III"]
+ativo = true
+
+[armas.doshaguma_baixo_long_sword]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fatecleaver I", "Dosha Fatecleaver II", "Dosha Fatecleaver III"]
+ativo = true
+
+[armas.doshaguma_baixo_dual_blades]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fastflayers I", "Dosha Fastflayers II", "Dosha Fastflayers III"]
+ativo = true
+
+[armas.doshaguma_baixo_hunting_horn]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 2
+atributo = ""
+nomes = ["Dosha Farsounder I", "Dosha Farsounder II", "Dosha Farsounder III"]
+ativo = true
+
+[armas.doshaguma_baixo_lance]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fierceborer I", "Dosha Fierceborer II", "Dosha Fierceborer III"]
+ativo = true
+
+[armas.doshaguma_baixo_switch_axe]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fleshhacker I", "Dosha Fleshhacker II", "Dosha Fleshhacker III"]
+ativo = true
+
+[armas.doshaguma_baixo_light_bowgun]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 2
+atributo = ""
+nomes = ["Dosha Faithbreaker I", "Dosha Faithbreaker II", "Dosha Faithbreaker III"]
+ativo = true
+
+[armas.doshaguma_baixo_bow]
+monstro = "doshaguma"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 2
+atributo = ""
+nomes = ["Dosha Fearbringer I", "Dosha Fearbringer II", "Dosha Fearbringer III"]
+ativo = true
+
+[armas.doshaguma_alto_great_sword]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fellslayer IV", "Dosha Fellslayer V", "Fellslayer Dangeom"]
+ativo = true
+
+[armas.doshaguma_alto_long_sword]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fatecleaver IV", "Dosha Fatecleaver V", "Fatecleaver Kimkemush"]
+ativo = true
+
+[armas.doshaguma_alto_dual_blades]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fastflayers IV", "Dosha Fastflayers V", "Fastflayers Jambastra"]
+ativo = true
+
+[armas.doshaguma_alto_hunting_horn]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 7
+atributo = ""
+nomes = ["Dosha Farsounder IV", "Dosha Farsounder V", "Farsounder Honga"]
+ativo = true
+
+[armas.doshaguma_alto_lance]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fierceborer IV", "Dosha Fierceborer V", "Fierceborer Dubhanith"]
+ativo = true
+
+[armas.doshaguma_alto_switch_axe]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fleshhacker IV", "Dosha Fleshhacker V", "Fleshhacker Yaogahaac"]
+ativo = true
+
+[armas.doshaguma_alto_light_bowgun]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Dosha Faithbreaker IV", "Dosha Faithbreaker V", "Faithbreaker Leibolkule"]
+ativo = true
+
+[armas.doshaguma_alto_bow]
+monstro = "doshaguma"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = ""
+nomes = ["Dosha Fearbringer IV", "Dosha Fearbringer V", "Fearbringer Callistox"]
+ativo = true
+
+[armas.rompopolo_baixo_long_sword]
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 2
+atributo = "veneno"
+nomes = ["Rompo Hacker I", "Rompo Hacker II", "Rompo Hacker III"]
+ativo = true
+
+[armas.rompopolo_baixo_hammer]
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 2
+atributo = "veneno"
+nomes = ["Rompo Wrecker I", "Rompo Wrecker II", "Rompo Wrecker III"]
+ativo = true
+
+[armas.rompopolo_baixo_lance]
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 2
+atributo = "veneno"
+nomes = ["Rompo Piercer I", "Rompo Piercer II", "Rompo Piercer III"]
+ativo = true
+
+[armas.rompopolo_baixo_charge_blade]
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 2
+atributo = "veneno"
+nomes = ["Rompo Shielder I", "Rompo Shielder II", "Rompo Shielder III"]
+ativo = true
+
+[armas.rompopolo_baixo_heavy_bowgun]
+monstro = "rompopolo"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 2
+atributo = ""
+nomes = ["Rompo Sniper I", "Rompo Sniper II", "Rompo Sniper III"]
+ativo = true
+
+[armas.rompopolo_alto_long_sword]
+monstro = "rompopolo"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "veneno"
+nomes = ["Rompo Hacker IV", "Rompo Hacker V", "Rompo Mytoxin"]
+ativo = true
+
+[armas.rompopolo_alto_hammer]
+monstro = "rompopolo"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 7
+atributo = "veneno"
+nomes = ["Rompo Wrecker IV", "Rompo Wrecker V", "Rompo Robustox"]
+ativo = true
+
+[armas.rompopolo_alto_lance]
+monstro = "rompopolo"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 7
+atributo = "veneno"
+nomes = ["Rompo Piercer IV", "Rompo Piercer V", "Rompo Tetrotox"]
+ativo = true
+
+[armas.rompopolo_alto_charge_blade]
+monstro = "rompopolo"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 7
+atributo = "veneno"
+nomes = ["Rompo Shielder IV", "Rompo Shielder V", "Rompo Dendrotox"]
+ativo = true
+
+[armas.rompopolo_alto_heavy_bowgun]
+monstro = "rompopolo"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Rompo Sniper IV", "Rompo Sniper V", "Rompo Latrotox"]
+ativo = true
+
+[armas.uth_duna_baixo_long_sword]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 2
+atributo = "água"
+nomes = ["Uth Khlunda I", "Uth Khlunda II", "Uth Khlunda III"]
+ativo = true
+
+[armas.uth_duna_baixo_dual_blades]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 2
+atributo = "água"
+nomes = ["Uth Ngarpatu I", "Uth Ngarpatu II", "Uth Ngarpatu III"]
+ativo = true
+
+[armas.uth_duna_baixo_gunlance]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 2
+atributo = "água"
+nomes = ["Uth Falarmata I", "Uth Falarmata II", "Uth Falarmata III"]
+ativo = true
+
+[armas.uth_duna_baixo_switch_axe]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 2
+atributo = "água"
+nomes = ["Uth Olacha I", "Uth Olacha II", "Uth Olacha III"]
+ativo = true
+
+[armas.uth_duna_baixo_charge_blade]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 2
+atributo = "água"
+nomes = ["Uth Valeroje I", "Uth Valeroje II", "Uth Valeroje III"]
+ativo = true
+
+[armas.uth_duna_baixo_heavy_bowgun]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 2
+atributo = ""
+nomes = ["Uth Dalgap I", "Uth Dalgap II", "Uth Dalgap III"]
+ativo = true
+
+[armas.uth_duna_baixo_bow]
+monstro = "uth_duna"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 2
+atributo = "água"
+nomes = ["Uth Khviluk I", "Uth Khviluk II", "Uth Khviluk III"]
+ativo = true
+
+[armas.uth_duna_alto_long_sword]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "água"
+nomes = ["Uth Khlunda IV", "Uth Khlunda V", "Khlunda-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_dual_blades]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 7
+atributo = "água"
+nomes = ["Uth Ngarpatu IV", "Uth Ngarpatu V", "Ngarpatu-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_gunlance]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 7
+atributo = "água"
+nomes = ["Uth Falarmata IV", "Uth Falarmata V", "Falarmata-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_switch_axe]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 7
+atributo = "água"
+nomes = ["Uth Olacha IV", "Uth Olacha V", "Olacha-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_charge_blade]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 7
+atributo = "água"
+nomes = ["Uth Valeroje IV", "Uth Valeroje V", "Valeroje-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_heavy_bowgun]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Uth Dalgap IV", "Uth Dalgap V", "Dalgap-of-the-Waves"]
+ativo = true
+
+[armas.uth_duna_alto_bow]
+monstro = "uth_duna"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = "água"
+nomes = ["Uth Khviluk IV", "Uth Khviluk V", "Khviluk-of-the-Waves"]
+ativo = true
+
+[armas.nerscylla_baixo_great_sword]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 3
+atributo = "sono"
+nomes = ["Immane Blade I", "Immane Blade II", "Immane Blade III"]
+ativo = true
+
+[armas.nerscylla_baixo_long_sword]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 3
+atributo = "sono"
+nomes = ["Blood Cry I", "Blood Cry II", "Blood Cry III"]
+ativo = true
+
+[armas.nerscylla_baixo_sword_and_shield]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 3
+atributo = "sono"
+nomes = ["Scaly Sword I", "Scaly Sword II", "Scaly Sword III"]
+ativo = true
+
+[armas.nerscylla_baixo_hammer]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 3
+atributo = "sono"
+nomes = ["Cluster Hammer I", "Cluster Hammer II", "Cluster Hammer III"]
+ativo = true
+
+[armas.nerscylla_baixo_gunlance]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 3
+atributo = "sono"
+nomes = ["Shell Gunberd I", "Shell Gunberd II", "Shell Gunberd III"]
+ativo = true
+
+[armas.nerscylla_baixo_charge_blade]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 3
+atributo = "sono"
+nomes = ["Arachnoscale I", "Arachnoscale II", "Arachnoscale III"]
+ativo = true
+
+[armas.nerscylla_baixo_insect_glaive]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 3
+atributo = "sono"
+nomes = ["Stealth Glaive I", "Stealth Glaive II", "Stealth Glaive III"]
+ativo = true
+
+[armas.nerscylla_baixo_heavy_bowgun]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 3
+atributo = ""
+nomes = ["Ner Bustergun I", "Ner Bustergun II", "Ner Bustergun III"]
+ativo = true
+
+[armas.nerscylla_baixo_bow]
+monstro = "nerscylla"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 3
+atributo = ""
+nomes = ["Scylla Fist I", "Scylla Fist II", "Scylla Fist III"]
+ativo = true
+
+[armas.nerscylla_alto_great_sword]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 7
+atributo = "sono"
+nomes = ["Immane Blade IV", "Immane Blade V", "Immolator Blade"]
+ativo = true
+
+[armas.nerscylla_alto_long_sword]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "sono"
+nomes = ["Blood Cry IV", "Blood Cry V", "Blood Scream"]
+ativo = true
+
+[armas.nerscylla_alto_sword_and_shield]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 7
+atributo = "sono"
+nomes = ["Scaly Sword IV", "Scaly Sword V", "Nerskiller"]
+ativo = true
+
+[armas.nerscylla_alto_hammer]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 7
+atributo = "sono"
+nomes = ["Cluster Hammer IV", "Cluster Hammer V", "Nerscrapper"]
+ativo = true
+
+[armas.nerscylla_alto_gunlance]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 7
+atributo = "sono"
+nomes = ["Shell Gunberd IV", "Shell Gunberd V", "Solid Gunberd"]
+ativo = true
+
+[armas.nerscylla_alto_charge_blade]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 7
+atributo = "sono"
+nomes = ["Arachnoscale IV", "Arachnoscale V", "Arachnoscythe"]
+ativo = true
+
+[armas.nerscylla_alto_insect_glaive]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 7
+atributo = "sono"
+nomes = ["Stealth Glaive IV", "Stealth Glaive V", "Stealth Glaive Redux"]
+ativo = true
+
+[armas.nerscylla_alto_heavy_bowgun]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Ner Bustergun IV", "Ner Bustergun V", "Buster Blaster"]
+ativo = true
+
+[armas.nerscylla_alto_bow]
+monstro = "nerscylla"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = ""
+nomes = ["Scylla Fist IV", "Scylla Fist V", "Nershock"]
+ativo = true
+
+[armas.hirabami_baixo_long_sword]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 3
+atributo = "gelo"
+nomes = ["Windclaw Blade I", "Windclaw Blade II", "Windclaw Blade III"]
+ativo = true
+
+[armas.hirabami_baixo_lance]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 3
+atributo = "gelo"
+nomes = ["Windpierce Lance I", "Windpierce Lance II", "Windpierce Lance III"]
+ativo = true
+
+[armas.hirabami_baixo_switch_axe]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 3
+atributo = "gelo"
+nomes = ["Windsunder Axe I", "Windsunder Axe II", "Windsunder Axe III"]
+ativo = true
+
+[armas.hirabami_baixo_charge_blade]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 3
+atributo = "gelo"
+nomes = ["Windthrash Charger I", "Windthrash Charger II", "Windthrash Charger III"]
+ativo = true
+
+[armas.hirabami_baixo_light_bowgun]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 3
+atributo = ""
+nomes = ["Windshear Light I", "Windshear Light II", "Windshear Light III"]
+ativo = true
+
+[armas.hirabami_baixo_bow]
+monstro = "hirabami"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 3
+atributo = "gelo"
+nomes = ["Windbrace Bow I", "Windbrace Bow II", "Windbrace Bow III"]
+ativo = true
+
+[armas.hirabami_alto_long_sword]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "gelo"
+nomes = ["Windclaw Blade IV", "Windclaw Blade V", "Windclaw Kiribami"]
+ativo = true
+
+[armas.hirabami_alto_lance]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 7
+atributo = "gelo"
+nomes = ["Windpierce Lance IV", "Windpierce Lance V", "Windpierce Tsukibami"]
+ativo = true
+
+[armas.hirabami_alto_switch_axe]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 7
+atributo = "gelo"
+nomes = ["Windsunder Axe IV", "Windsunder Axe V", "Windsunder Sakibami"]
+ativo = true
+
+[armas.hirabami_alto_charge_blade]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 7
+atributo = "gelo"
+nomes = ["Windthrash Charger IV", "Windthrash Charger V", "Windthrash Tamebami"]
+ativo = true
+
+[armas.hirabami_alto_light_bowgun]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Windshear Light IV", "Windshear Light V", "Windshear Uchibami"]
+ativo = true
+
+[armas.hirabami_alto_bow]
+monstro = "hirabami"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = "gelo"
+nomes = ["Windbrace Bow IV", "Windbrace Bow V", "Windbrace Ibami"]
+ativo = true
+
+[armas.ajarakan_baixo_sword_and_shield]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 3
+atributo = "explosão"
+nomes = ["Ajara Saber I", "Ajara Saber II", "Ajara Saber III"]
+ativo = true
+
+[armas.ajarakan_baixo_dual_blades]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 3
+atributo = "explosão"
+nomes = ["Ajara Twin Edges I", "Ajara Twin Edges II", "Ajara Twin Edges III"]
+ativo = true
+
+[armas.ajarakan_baixo_hunting_horn]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 3
+atributo = "explosão"
+nomes = ["Ajara Reverberator I", "Ajara Reverberator II", "Ajara Reverberator III"]
+ativo = true
+
+[armas.ajarakan_baixo_gunlance]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 3
+atributo = "explosão"
+nomes = ["Ajara Gunpike I", "Ajara Gunpike II", "Ajara Gunpike III"]
+ativo = true
+
+[armas.ajarakan_baixo_insect_glaive]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 3
+atributo = "explosão"
+nomes = ["Ajara Trident I", "Ajara Trident II", "Ajara Trident III"]
+ativo = true
+
+[armas.ajarakan_baixo_light_bowgun]
+monstro = "ajarakan"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 3
+atributo = ""
+nomes = ["Ajara Shellgun I", "Ajara Shellgun II", "Ajara Shellgun III"]
+ativo = true
+
+[armas.ajarakan_alto_sword_and_shield]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 8
+atributo = "explosão"
+nomes = ["Ajara Saber IV", "Ajara Saber V", "Ajara-Subinda"]
+ativo = true
+
+[armas.ajarakan_alto_dual_blades]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 8
+atributo = "explosão"
+nomes = ["Ajara Twin Edges IV", "Ajara Twin Edges V", "Ajara-Panthaka"]
+ativo = true
+
+[armas.ajarakan_alto_hunting_horn]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 8
+atributo = "explosão"
+nomes = ["Ajara Reverberator IV", "Ajara Reverberator V", "Ajara-Jivaka"]
+ativo = true
+
+[armas.ajarakan_alto_gunlance]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 8
+atributo = "explosão"
+nomes = ["Ajara Gunpike IV", "Ajara Gunpike V", "Ajara-Kalika"]
+ativo = true
+
+[armas.ajarakan_alto_insect_glaive]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 8
+atributo = "explosão"
+nomes = ["Ajara Trident IV", "Ajara Trident V", "Ajara-Bhadra"]
+ativo = true
+
+[armas.ajarakan_alto_light_bowgun]
+monstro = "ajarakan"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Ajara Shellgun IV", "Ajara Shellgun V", "Ajara-Angaja"]
+ativo = true
+
+[armas.rey_dau_baixo_long_sword]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Tonitrus I", "Rey Tonitrus II", "Rey Tonitrus III"]
+ativo = true
+
+[armas.rey_dau_baixo_sword_and_shield]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Kuara I", "Rey Kuara II", "Rey Kuara III"]
+ativo = true
+
+[armas.rey_dau_baixo_hunting_horn]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Perun I", "Rey Perun II", "Rey Perun III"]
+ativo = true
+
+[armas.rey_dau_baixo_lance]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Indra I", "Rey Indra II", "Rey Indra III"]
+ativo = true
+
+[armas.rey_dau_baixo_charge_blade]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Astrapi I", "Rey Astrapi II", "Rey Astrapi III"]
+ativo = true
+
+[armas.rey_dau_baixo_insect_glaive]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Halilintar I", "Rey Halilintar II", "Rey Halilintar III"]
+ativo = true
+
+[armas.rey_dau_baixo_light_bowgun]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 3
+atributo = ""
+nomes = ["Rey Szelatya I", "Rey Szelatya II", "Rey Szelatya III"]
+ativo = true
+
+[armas.rey_dau_baixo_bow]
+monstro = "rey_dau"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 3
+atributo = "trovão"
+nomes = ["Rey Perkonis I", "Rey Perkonis II", "Rey Perkonis III"]
+ativo = true
+
+[armas.rey_dau_alto_long_sword]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Tonitrus IV", "Rey Tonitrus V", "Tonitrus Clairblade"]
+ativo = true
+
+[armas.rey_dau_alto_sword_and_shield]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Kuara IV", "Rey Kuara V", "Kuara Clairsword"]
+ativo = true
+
+[armas.rey_dau_alto_hunting_horn]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Perun IV", "Rey Perun V", "Perun Clairhorn"]
+ativo = true
+
+[armas.rey_dau_alto_lance]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Indra IV", "Rey Indra V", "Indra Clairlance"]
+ativo = true
+
+[armas.rey_dau_alto_charge_blade]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Astrapi IV", "Rey Astrapi V", "Astrapi Clairaxe"]
+ativo = true
+
+[armas.rey_dau_alto_insect_glaive]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Halilintar IV", "Rey Halilintar V", "Halilintar Clairglaive"]
+ativo = true
+
+[armas.rey_dau_alto_light_bowgun]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Rey Szelatya IV", "Rey Szelatya V", "Szelatya Clairgun"]
+ativo = true
+
+[armas.rey_dau_alto_bow]
+monstro = "rey_dau"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 8
+atributo = "trovão"
+nomes = ["Rey Perkonis IV", "Rey Perkonis V", "Perkonis Clairbow"]
+ativo = true
+
+[armas.nu_udra_baixo_great_sword]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 4
+atributo = "fogo"
+nomes = ["Nu Krake I", "Nu Krake II", "Nu Krake III"]
+ativo = true
+
+[armas.nu_udra_baixo_hammer]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 4
+atributo = "fogo"
+nomes = ["Nu Pulpo I", "Nu Pulpo II", "Nu Pulpo III"]
+ativo = true
+
+[armas.nu_udra_baixo_lance]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 4
+atributo = "fogo"
+nomes = ["Nu Osminog I", "Nu Osminog II", "Nu Osminog III"]
+ativo = true
+
+[armas.nu_udra_baixo_switch_axe]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 4
+atributo = "fogo"
+nomes = ["Nu Zhangyu I", "Nu Zhangyu II", "Nu Zhangyu III"]
+ativo = true
+
+[armas.nu_udra_baixo_charge_blade]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 4
+atributo = "fogo"
+nomes = ["Nu Pweza I", "Nu Pweza II", "Nu Pweza III"]
+ativo = true
+
+[armas.nu_udra_baixo_light_bowgun]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 4
+atributo = ""
+nomes = ["Nu Chobotnice I", "Nu Chobotnice II", "Nu Chobotnice III"]
+ativo = true
+
+[armas.nu_udra_baixo_heavy_bowgun]
+monstro = "nu_udra"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 4
+atributo = ""
+nomes = ["Nu Muneo I", "Nu Muneo II", "Nu Muneo III"]
+ativo = true
+
+[armas.nu_udra_alto_great_sword]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 8
+atributo = "fogo"
+nomes = ["Nu Krake IV", "Nu Krake V", "Abaddonian Krake"]
+ativo = true
+
+[armas.nu_udra_alto_hammer]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 8
+atributo = "fogo"
+nomes = ["Nu Pulpo IV", "Nu Pulpo V", "Abaddonian Pulpo"]
+ativo = true
+
+[armas.nu_udra_alto_lance]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 8
+atributo = "fogo"
+nomes = ["Nu Osminog IV", "Nu Osminog V", "Abaddonian Osminog"]
+ativo = true
+
+[armas.nu_udra_alto_switch_axe]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 8
+atributo = "fogo"
+nomes = ["Nu Zhangyu IV", "Nu Zhangyu V", "Abaddonian Zhangyu"]
+ativo = true
+
+[armas.nu_udra_alto_charge_blade]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 8
+atributo = "fogo"
+nomes = ["Nu Pweza IV", "Nu Pweza V", "Abaddonian Pweza"]
+ativo = true
+
+[armas.nu_udra_alto_light_bowgun]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Nu Chobotnice IV", "Nu Chobotnice V", "Abaddonian Chobotnice"]
+ativo = true
+
+[armas.nu_udra_alto_heavy_bowgun]
+monstro = "nu_udra"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Nu Muneo IV", "Nu Muneo V", "Abaddonian Muneo"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_great_sword]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 4
+atributo = ""
+nomes = ["Dosha Grimslayer I", "Dosha Grimslayer II", "Dosha Grimslayer III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_long_sword]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 4
+atributo = ""
+nomes = ["Dosha Gravecleaver I", "Dosha Gravecleaver II", "Dosha Gravecleaver III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_dual_blades]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 4
+atributo = ""
+nomes = ["Dosha Guardflayers I", "Dosha Guardflayers II", "Dosha Guardflayers III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_hunting_horn]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 4
+atributo = ""
+nomes = ["Dosha Grudgesounder I", "Dosha Grudgesounder II", "Dosha Grudgesounder III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_lance]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 4
+atributo = ""
+nomes = ["Dosha Gloomborer I", "Dosha Gloomborer II", "Dosha Gloomborer III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_switch_axe]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 4
+atributo = ""
+nomes = ["Dosha Gorehacker I", "Dosha Gorehacker II", "Dosha Gorehacker III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_light_bowgun]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 4
+atributo = ""
+nomes = ["Dosha Gigasbreaker I", "Dosha Gigasbreaker II", "Dosha Gigasbreaker III"]
+ativo = true
+
+[armas.guardian_doshaguma_baixo_bow]
+monstro = "guardian_doshaguma"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 4
+atributo = ""
+nomes = ["Dosha Griefbringer I", "Dosha Griefbringer II", "Dosha Griefbringer III"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_great_sword]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 8
+atributo = ""
+nomes = ["Dosha Grimslayer IV", "Dosha Grimslayer V", "Grimslayer Urgeom"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_long_sword]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 8
+atributo = ""
+nomes = ["Dosha Gravecleaver IV", "Dosha Gravecleaver V", "Gravecleaver Urkemush"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_dual_blades]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 8
+atributo = ""
+nomes = ["Dosha Guardflayers IV", "Dosha Guardflayers V", "Guardflayers Urbastra"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_hunting_horn]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 8
+atributo = ""
+nomes = ["Dosha Grudgesounder IV", "Dosha Grudgesounder V", "Grudgesounder Urga"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_lance]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 8
+atributo = ""
+nomes = ["Dosha Gloomborer IV", "Dosha Gloomborer V", "Gloomborer Urshanith"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_switch_axe]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 8
+atributo = ""
+nomes = ["Dosha Gorehacker IV", "Dosha Gorehacker V", "Gorehacker Urgahaac"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_light_bowgun]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Dosha Gigasbreaker IV", "Dosha Gigasbreaker V", "Gigasbreaker Urbolkule"]
+ativo = true
+
+[armas.guardian_doshaguma_alto_bow]
+monstro = "guardian_doshaguma"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 8
+atributo = ""
+nomes = ["Dosha Griefbringer IV", "Dosha Griefbringer V", "Griefbringer Urstox"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_great_sword]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Wing I", "Albirath Wing II", "Albirath Wing III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_long_sword]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 4
+atributo = "fogo"
+nomes = ["Wyvern Blade \"Ash\" I", "Wyvern Blade \"Ash\" II", "Wyvern Blade \"Ash\" III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_sword_and_shield]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Edge I", "Albirath Edge II", "Albirath Edge III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_dual_blades]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 4
+atributo = "fogo"
+nomes = ["Twin Albiraths I", "Twin Albiraths II", "Twin Albiraths III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_hammer]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Bludgeon I", "Albirath Bludgeon II", "Albirath Bludgeon III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_hunting_horn]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Feroce I", "Albirath Feroce II", "Albirath Feroce III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_lance]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Tail I", "Albirath Tail II", "Albirath Tail III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_gunlance]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Rook I", "Albirath Rook II", "Albirath Rook III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_switch_axe]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Flamesplitter I", "Albirath Flamesplitter II", "Albirath Flamesplitter III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_charge_blade]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Blade I", "Albirath Blade II", "Albirath Blade III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_insect_glaive]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 4
+atributo = "fogo"
+nomes = ["Guardian Rathmaul I", "Guardian Rathmaul II", "Guardian Rathmaul III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_light_bowgun]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 4
+atributo = ""
+nomes = ["G. Rathling Gun I", "G. Rathling Gun II", "G. Rathling Gun III"]
+ativo = true
+
+[armas.guardian_rathalos_baixo_bow]
+monstro = "guardian_rathalos"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 4
+atributo = "fogo"
+nomes = ["Albirath Bow I", "Albirath Bow II", "Albirath Bow III"]
+ativo = true
+
+[armas.guardian_rathalos_alto_great_sword]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Wing IV", "Albirath Wing V", "Whitefire Rathguard"]
+ativo = true
+
+[armas.guardian_rathalos_alto_long_sword]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 9
+atributo = "fogo"
+nomes = ["Wyvern Blade \"Ash\" IV", "Wyvern Blade \"Ash\" V", "Wyvern Blade \"Lily\""]
+ativo = true
+
+[armas.guardian_rathalos_alto_sword_and_shield]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Edge IV", "Albirath Edge V", "Melting Point"]
+ativo = true
+
+[armas.guardian_rathalos_alto_dual_blades]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 9
+atributo = "fogo"
+nomes = ["Twin Albiraths IV", "Twin Albiraths V", "Wyvern Sentinels"]
+ativo = true
+
+[armas.guardian_rathalos_alto_hammer]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Bludgeon IV", "Albirath Bludgeon V", "Gibil Hammer"]
+ativo = true
+
+[armas.guardian_rathalos_alto_hunting_horn]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Feroce IV", "Albirath Feroce V", "G. Rathalos Feroce"]
+ativo = true
+
+[armas.guardian_rathalos_alto_lance]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Tail IV", "Albirath Tail V", "Shining Pillar"]
+ativo = true
+
+[armas.guardian_rathalos_alto_gunlance]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Rook IV", "Albirath Rook V", "Shining Rook"]
+ativo = true
+
+[armas.guardian_rathalos_alto_switch_axe]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Flamesplitter IV", "Albirath Flamesplitter V", "Albirath Blaze Splitter"]
+ativo = true
+
+[armas.guardian_rathalos_alto_charge_blade]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Blade IV", "Albirath Blade V", "Guardian Albathos"]
+ativo = true
+
+[armas.guardian_rathalos_alto_insect_glaive]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 9
+atributo = "fogo"
+nomes = ["Guardian Rathmaul IV", "Guardian Rathmaul V", "Alabaster Rathmaul"]
+ativo = true
+
+[armas.guardian_rathalos_alto_light_bowgun]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 9
+atributo = ""
+nomes = ["G. Rathling Gun IV", "G. Rathling Gun V", "White Rathling Phoenix"]
+ativo = true
+
+[armas.guardian_rathalos_alto_bow]
+monstro = "guardian_rathalos"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 9
+atributo = "fogo"
+nomes = ["Albirath Bow IV", "Albirath Bow V", "Solar Spicule"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_baixo_dual_blades]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 4
+atributo = "dragão"
+nomes = ["Chthonian Kusarigamas I", "Chthonian Kusarigamas II", "Chthonian Kusarigamas III"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_baixo_lance]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 4
+atributo = "dragão"
+nomes = ["Chthonian Firewheel I", "Chthonian Firewheel II", "Chthonian Firewheel III"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_baixo_charge_blade]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 4
+atributo = "dragão"
+nomes = ["Chthonian Flame I", "Chthonian Flame II", "Chthonian Flame III"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_baixo_insect_glaive]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 4
+atributo = "dragão"
+nomes = ["Chthonian Vajra I", "Chthonian Vajra II", "Chthonian Vajra III"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_baixo_light_bowgun]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 4
+atributo = ""
+nomes = ["Chthonian Gunfire I", "Chthonian Gunfire II", "Chthonian Gunfire III"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_alto_dual_blades]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 9
+atributo = "dragão"
+nomes = ["Chthonian Kusarigamas IV", "Chthonian Kusarigamas V", "Bequeathed Oblivion"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_alto_lance]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 9
+atributo = "dragão"
+nomes = ["Chthonian Firewheel IV", "Chthonian Firewheel V", "Bequeathed Regret"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_alto_charge_blade]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 9
+atributo = "dragão"
+nomes = ["Chthonian Flame IV", "Chthonian Flame V", "Bequeathed Enmity"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_alto_insect_glaive]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 9
+atributo = "dragão"
+nomes = ["Chthonian Vajra IV", "Chthonian Vajra V", "Bequeathed Testament"]
+ativo = true
+
+[armas.guardian_ebony_odogaron_alto_light_bowgun]
+monstro = "guardian_ebony_odogaron"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 9
+atributo = ""
+nomes = ["Chthonian Gunfire IV", "Chthonian Gunfire V", "Bequeathed Animus"]
+ativo = true
+
+[armas.xu_wu_baixo_great_sword]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Great Sword I", "Nihil Great Sword II", "Nihil Great Sword III"]
+ativo = true
+
+[armas.xu_wu_baixo_sword_and_shield]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Sword I", "Nihil Sword II", "Nihil Sword III"]
+ativo = true
+
+[armas.xu_wu_baixo_hammer]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Hammer I", "Nihil Hammer II", "Nihil Hammer III"]
+ativo = true
+
+[armas.xu_wu_baixo_hunting_horn]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Chord I", "Nihil Chord II", "Nihil Chord III"]
+ativo = true
+
+[armas.xu_wu_baixo_switch_axe]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Switch Axe I", "Nihil Switch Axe II", "Nihil Switch Axe III"]
+ativo = true
+
+[armas.xu_wu_baixo_bow]
+monstro = "xu_wu"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 5
+atributo = "água"
+nomes = ["Nihil Bow I", "Nihil Bow II", "Nihil Bow III"]
+ativo = true
+
+[armas.xu_wu_alto_great_sword]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Great Sword IV", "Nihil Great Sword V", "Prinvrilo's Dissolution"]
+ativo = true
+
+[armas.xu_wu_alto_sword_and_shield]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Sword IV", "Nihil Sword V", "Cordayle's Revocation"]
+ativo = true
+
+[armas.xu_wu_alto_hammer]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Hammer IV", "Nihil Hammer V", "Zaccio's Execution"]
+ativo = true
+
+[armas.xu_wu_alto_hunting_horn]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Chord IV", "Nihil Chord V", "Kae-Jin's Lament"]
+ativo = true
+
+[armas.xu_wu_alto_switch_axe]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Switch Axe IV", "Nihil Switch Axe V", "Brutus's Abolishment"]
+ativo = true
+
+[armas.xu_wu_alto_bow]
+monstro = "xu_wu"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 9
+atributo = "água"
+nomes = ["Nihil Bow IV", "Nihil Bow V", "Bookwilthe's Punisher"]
+ativo = true
+
+[armas.jin_dahaad_alto_great_sword]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhavaar I", "Jin Dhavaar II", "Precipice Metallam"]
+ativo = true
+
+[armas.jin_dahaad_alto_sword_and_shield]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhaklab I", "Jin Dhaklab II", "Precipice Mateptro"]
+ativo = true
+
+[armas.jin_dahaad_alto_dual_blades]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhakoo I", "Jin Dhakoo II", "Precipice Ulokiem"]
+ativo = true
+
+[armas.jin_dahaad_alto_hammer]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhauda I", "Jin Dhauda II", "Precipice Logamtu"]
+ativo = true
+
+[armas.jin_dahaad_alto_hunting_horn]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhaang I", "Jin Dhaang II", "Precipice Kovira"]
+ativo = true
+
+[armas.jin_dahaad_alto_gunlance]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhatop I", "Jin Dhatop II", "Precipice Lohamata"]
+ativo = true
+
+[armas.jin_dahaad_alto_insect_glaive]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 10
+atributo = "gelo"
+nomes = ["Jin Dhachhad", "Jin Dhachhad II", "Precipice Geumgel"]
+ativo = true
+
+[armas.jin_dahaad_alto_heavy_bowgun]
+monstro = "jin_dahaad"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Jin Dhaphal I", "Jin Dhaphal II", "Precipice Malmiam"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_great_sword]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "great_sword"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Gladius I", "G. Veldian Gladius II", "G. Veldian Gladius III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_long_sword]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "long_sword"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Ensis I", "G. Veldian Ensis II", "G. Veldian Ensis III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_sword_and_shield]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "sword_and_shield"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Mucro I", "G. Veldian Mucro II", "G. Veldian Mucro III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_dual_blades]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "dual_blades"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Harpes I", "G. Veldian Harpes II", "G. Veldian Harpes III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_hammer]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "hammer"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Malleus I", "G. Veldian Malleus II", "G. Veldian Malleus III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_hunting_horn]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "hunting_horn"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Sibilus I", "G. Veldian Sibilus II", "G. Veldian Sibilus III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_lance]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "lance"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Lancea I", "G. Veldian Lancea II", "G. Veldian Lancea III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_gunlance]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "gunlance"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Hasta I", "G. Veldian Hasta II", "G. Veldian Hasta III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_switch_axe]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "switch_axe"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Securis I", "G. Veldian Securis II", "G. Veldian Securis III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_charge_blade]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "charge_blade"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Labrys I", "G. Veldian Labrys II", "G. Veldian Labrys III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_insect_glaive]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "insect_glaive"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Trudis I", "G. Veldian Trudis II", "G. Veldian Trudis III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_light_bowgun]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "light_bowgun"
+tier = 5
+atributo = ""
+nomes = ["G. Veldian Impetum I", "G. Veldian Impetum II", "G. Veldian Impetum III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_heavy_bowgun]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "heavy_bowgun"
+tier = 5
+atributo = ""
+nomes = ["G. Veldian Tormentum I", "G. Veldian Tormentum II", "G. Veldian Tormentum III"]
+ativo = true
+
+[armas.guardian_arkveld_baixo_bow]
+monstro = "guardian_arkveld"
+rank_jogo = "baixo"
+tipo = "bow"
+tier = 5
+atributo = "dragão"
+nomes = ["G. Veldian Arcum I", "G. Veldian Arcum II", "G. Veldian Arcum III"]
+ativo = true
+
+[armas.guardian_arkveld_alto_great_sword]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Gladius IV", "G. Veldian Gladius V", "G. Stalwart Lamorak"]
+ativo = true
+
+[armas.guardian_arkveld_alto_long_sword]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Ensis IV", "G. Veldian Ensis V", "G. Righteous Lancelot"]
+ativo = true
+
+[armas.guardian_arkveld_alto_sword_and_shield]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Mucro IV", "G. Veldian Mucro V", "G. Guiding Artorius"]
+ativo = true
+
+[armas.guardian_arkveld_alto_dual_blades]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Harpes IV", "G. Veldian Harpes V", "G. Inspired Ywain"]
+ativo = true
+
+[armas.guardian_arkveld_alto_hammer]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Malleus IV", "G. Veldian Malleus V", "G. Exultant Bedivere"]
+ativo = true
+
+[armas.guardian_arkveld_alto_hunting_horn]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Sibilus IV", "G. Veldian Sibilus V", "G. Resounding Galahad"]
+ativo = true
+
+[armas.guardian_arkveld_alto_lance]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Lancea IV", "G. Veldian Lancea V", "G. Purifying Beaumains"]
+ativo = true
+
+[armas.guardian_arkveld_alto_gunlance]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Hasta IV", "G. Veldian Hasta V", "G. Lawful Bors"]
+ativo = true
+
+[armas.guardian_arkveld_alto_switch_axe]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Securis IV", "G. Veldian Securis V", "G. Indomitable Perceval"]
+ativo = true
+
+[armas.guardian_arkveld_alto_charge_blade]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Labrys IV", "G. Veldian Labrys V", "G. Abiding Gawain"]
+ativo = true
+
+[armas.guardian_arkveld_alto_insect_glaive]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Trudis IV", "G. Veldian Trudis V", "G. Enduring Tor"]
+ativo = true
+
+[armas.guardian_arkveld_alto_light_bowgun]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 9
+atributo = ""
+nomes = ["G. Veldian Impetum IV", "G. Veldian Impetum V", "G. Expiating Caius"]
+ativo = true
+
+[armas.guardian_arkveld_alto_heavy_bowgun]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 9
+atributo = ""
+nomes = ["G. Veldian Tormentum IV", "G. Veldian Tormentum V", "G. Aeternal Palamedes"]
+ativo = true
+
+[armas.guardian_arkveld_alto_bow]
+monstro = "guardian_arkveld"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 9
+atributo = "dragão"
+nomes = ["G. Veldian Arcum IV", "G. Veldian Arcum V", "G. Renowned Tristram"]
+ativo = true
+
+[armas.zoh_shia_alto_great_sword]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Veiah I", "Zoh Veiah II", "Blazing Veiah"]
+ativo = true
+
+[armas.zoh_shia_alto_long_sword]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Rafel I", "Zoh Rafel II", "Blazing Rafel"]
+ativo = true
+
+[armas.zoh_shia_alto_sword_and_shield]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Mikal I", "Zoh Mikal II", "Blazing Mikal"]
+ativo = true
+
+[armas.zoh_shia_alto_dual_blades]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Liel I", "Zoh Liel II", "Blazing Liel"]
+ativo = true
+
+[armas.zoh_shia_alto_hammer]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Uria I", "Zoh Uria II", "Blazing Uria"]
+ativo = true
+
+[armas.zoh_shia_alto_hunting_horn]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Gariel I", "Zoh Gariel II", "Blazing Gariel"]
+ativo = true
+
+[armas.zoh_shia_alto_lance]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Sital I", "Zoh Sital II", "Blazing Sital"]
+ativo = true
+
+[armas.zoh_shia_alto_gunlance]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Lael I", "Zoh Lael II", "Blazing Lael"]
+ativo = true
+
+[armas.zoh_shia_alto_switch_axe]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Mahaiah I", "Zoh Mahaiah II", "Blazing Mahaiah"]
+ativo = true
+
+[armas.zoh_shia_alto_charge_blade]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Yirmiya I", "Zoh Yirmiya II", "Blazing Yirmiya"]
+ativo = true
+
+[armas.zoh_shia_alto_insect_glaive]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Katir I", "Zoh Katir II", "Blazing Katir"]
+ativo = true
+
+[armas.zoh_shia_alto_light_bowgun]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Zoh Kaiah I", "Zoh Kaiah II", "Blazing Kaiah"]
+ativo = true
+
+[armas.zoh_shia_alto_heavy_bowgun]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Zoh Mitran I", "Zoh Mitran II", "Blazing Mitran"]
+ativo = true
+
+[armas.zoh_shia_alto_bow]
+monstro = "zoh_shia"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 10
+atributo = "dragão"
+nomes = ["Zoh Samira I", "Zoh Samira II", "Blazing Samira"]
+ativo = true
+
+[armas.yian_kut_ku_alto_great_sword]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 6
+atributo = "fogo"
+nomes = ["Chicken Decapitator I", "Chicken Decapitator II", "Rooster Decapitator"]
+ativo = true
+
+[armas.yian_kut_ku_alto_dual_blades]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 6
+atributo = "fogo"
+nomes = ["Kut-Ku Pair I", "Kut-Ku Pair II", "Dual Kut-Ku"]
+ativo = true
+
+[armas.yian_kut_ku_alto_hammer]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 6
+atributo = "fogo"
+nomes = ["Kut-Ku Pick I", "Kut-Ku Pick II", "Kut-Ku Thwap"]
+ativo = true
+
+[armas.yian_kut_ku_alto_hunting_horn]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 6
+atributo = "fogo"
+nomes = ["Kut-Ku's Song I", "Kut-Ku's Song II", "Kut-Ku Cantabile"]
+ativo = true
+
+[armas.yian_kut_ku_alto_switch_axe]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 6
+atributo = "fogo"
+nomes = ["Beak Axe I", "Beak Axe II", "Sawbill Axe"]
+ativo = true
+
+[armas.yian_kut_ku_alto_insect_glaive]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 6
+atributo = "fogo"
+nomes = ["Kut-Ku Pike I", "Kut-Ku Pike II", "Toucan Pike"]
+ativo = true
+
+[armas.yian_kut_ku_alto_light_bowgun]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Kut-Ku Anger I", "Kut-Ku Anger II", "Kut-Ku Counterattack"]
+ativo = true
+
+[armas.yian_kut_ku_alto_heavy_bowgun]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Yian Kut-Ku Cannon I", "Yian Kut-Ku Cannon II", "Super Kut-Ku Cannon"]
+ativo = true
+
+[armas.yian_kut_ku_alto_bow]
+monstro = "yian_kut_ku"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 6
+atributo = "fogo"
+nomes = ["Kut-Ku Stave I", "Kut-Ku Stave II", "Strange Kut-Ku Stave"]
+ativo = true
+
+[armas.gypceros_alto_great_sword]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 6
+atributo = "veneno"
+nomes = ["Slaughter I", "Slaughter II", "Poison King"]
+ativo = true
+
+[armas.gypceros_alto_sword_and_shield]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 6
+atributo = "veneno"
+nomes = ["Venom's Pain I", "Venom's Pain II", "Viperine Saber"]
+ativo = true
+
+[armas.gypceros_alto_dual_blades]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 6
+atributo = "veneno"
+nomes = ["Dual Battleaxes I", "Dual Battleaxes II", "Final Battleaxes"]
+ativo = true
+
+[armas.gypceros_alto_hammer]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 6
+atributo = "veneno"
+nomes = ["Venom Monster I", "Venom Monster II", "Death Venom Hammer"]
+ativo = true
+
+[armas.gypceros_alto_hunting_horn]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 6
+atributo = "veneno"
+nomes = ["Poisoned Capri I", "Poisoned Capri II", "Crazed Melody"]
+ativo = true
+
+[armas.gypceros_alto_gunlance]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 6
+atributo = "veneno"
+nomes = ["Hard Hitter I", "Hard Hitter II", "Big Slugger"]
+ativo = true
+
+[armas.gypceros_alto_charge_blade]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 6
+atributo = "veneno"
+nomes = ["Poison Blade I", "Poison Blade II", "Venom's Kiss"]
+ativo = true
+
+[armas.gypceros_alto_heavy_bowgun]
+monstro = "gypceros"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 6
+atributo = ""
+nomes = ["Tankmage I", "Tankmage II", "Tanksorcerer"]
+ativo = true
+
+[armas.rathian_alto_great_sword]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 7
+atributo = "veneno"
+nomes = ["Valkyrie Blade I", "Valkyrie Blade II", "Sieglinde"]
+ativo = true
+
+[armas.rathian_alto_long_sword]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "veneno"
+nomes = ["Wyvern Blade \"Verde\" I", "Wyvern Blade \"Verde\" II", "Wyvern Blade \"Holly\""]
+ativo = true
+
+[armas.rathian_alto_sword_and_shield]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 7
+atributo = "veneno"
+nomes = ["Princess Rapier I", "Princess Rapier II", "Queen Rapier"]
+ativo = true
+
+[armas.rathian_alto_hunting_horn]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 7
+atributo = "veneno"
+nomes = ["Valkyrie Chordmaker I", "Valkyrie Chordmaker II", "Queen Chordmaker"]
+ativo = true
+
+[armas.rathian_alto_gunlance]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 7
+atributo = "veneno"
+nomes = ["Princess Panoply I", "Princess Panoply II", "Ortlinde"]
+ativo = true
+
+[armas.rathian_alto_switch_axe]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 7
+atributo = "veneno"
+nomes = ["Dragonmaiden Axe I", "Dragonmaiden Axe II", "Gríðr's Landmaker"]
+ativo = true
+
+[armas.rathian_alto_charge_blade]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 7
+atributo = "veneno"
+nomes = ["Dear Lutemis I", "Dear Lutemis II", "Dear Lutemia"]
+ativo = true
+
+[armas.rathian_alto_insect_glaive]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 7
+atributo = "veneno"
+nomes = ["Princess Regalia I", "Princess Regalia II", "Queen Regalia"]
+ativo = true
+
+[armas.rathian_alto_light_bowgun]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Valkyrie Fire I", "Valkyrie Fire II", "Valkyrie Flame"]
+ativo = true
+
+[armas.rathian_alto_heavy_bowgun]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Queen's Longfire I", "Queen's Longfire II", "Queen's Farflier"]
+ativo = true
+
+[armas.rathian_alto_bow]
+monstro = "rathian"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = "fogo"
+nomes = ["Queen Blaster I", "Queen Blaster II", "Queen's Melody"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_great_sword]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 7
+atributo = "trovão"
+nomes = ["Smiting Fulgur I", "Smiting Fulgur II", "Fulgurcleaver Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_long_sword]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 7
+atributo = "trovão"
+nomes = ["Gnashing Fulgur I", "Gnashing Fulgur II", "Fulgurblade Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_sword_and_shield]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 7
+atributo = "trovão"
+nomes = ["Rending Fulgur I", "Rending Fulgur II", "Fulgursword Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_dual_blades]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 7
+atributo = "trovão"
+nomes = ["Whirling Fulgur I", "Whirling Fulgur II", "Fulgurtwins Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_hammer]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 7
+atributo = "trovão"
+nomes = ["Crashing Fulgur I", "Crashing Fulgur II", "Fulgurhammer Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_hunting_horn]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 7
+atributo = "trovão"
+nomes = ["Deafening Fulgur I", "Deafening Fulgur II", "Fulgurhowl Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_gunlance]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 7
+atributo = "trovão"
+nomes = ["Warring Fulgur I", "Warring Fulgur II", "Fulgurcannon Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_switch_axe]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 7
+atributo = "trovão"
+nomes = ["Morphing Fulgur I", "Morphing Fulgur II", "Fulgurswitch Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_insect_glaive]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 7
+atributo = "trovão"
+nomes = ["Rising Fulgur I", "Rising Fulgur II", "Fulgurglaive Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_light_bowgun]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Felling Fulgur I", "Felling Fulgur II", "Fulgursnipe Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_heavy_bowgun]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 7
+atributo = ""
+nomes = ["Grounding Fulgur I", "Grounding Fulgur II", "Fulgurblast Guardiana"]
+ativo = true
+
+[armas.guardian_fulgur_anjanath_alto_bow]
+monstro = "guardian_fulgur_anjanath"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 7
+atributo = "trovão"
+nomes = ["Blinding Fulgur I", "Blinding Fulgur II", "Fulgurbow Guardiana"]
+ativo = true
+
+[armas.rathalos_alto_great_sword]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 8
+atributo = "fogo"
+nomes = ["Red Wing I", "Red Wing II", "Rathalos Firesword"]
+ativo = true
+
+[armas.rathalos_alto_long_sword]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 8
+atributo = "fogo"
+nomes = ["Wyvern Blade \"Blood\" I", "Wyvern Blade \"Blood\" II", "Wyvern Blade \"Maple\""]
+ativo = true
+
+[armas.rathalos_alto_sword_and_shield]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 8
+atributo = "fogo"
+nomes = ["Heat Edge I", "Heat Edge II", "Corona"]
+ativo = true
+
+[armas.rathalos_alto_dual_blades]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 8
+atributo = "fogo"
+nomes = ["Twin Flames I", "Twin Flames II", "Wyvern Lovers"]
+ativo = true
+
+[armas.rathalos_alto_hammer]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 8
+atributo = "fogo"
+nomes = ["Red Bludgeon I", "Red Bludgeon II", "Huracan Hammer"]
+ativo = true
+
+[armas.rathalos_alto_hunting_horn]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 8
+atributo = "fogo"
+nomes = ["Flame Feroce I", "Flame Feroce II", "Rathalos Feroce"]
+ativo = true
+
+[armas.rathalos_alto_lance]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 8
+atributo = "fogo"
+nomes = ["Red Tail I", "Red Tail II", "Spear of Prominence"]
+ativo = true
+
+[armas.rathalos_alto_gunlance]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 8
+atributo = "fogo"
+nomes = ["Red Rook I", "Red Rook II", "Crimson Rook"]
+ativo = true
+
+[armas.rathalos_alto_switch_axe]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 8
+atributo = "fogo"
+nomes = ["Rath Flamesplitter I", "Rath Flamesplitter II", "Rath Blaze Splitter"]
+ativo = true
+
+[armas.rathalos_alto_charge_blade]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 8
+atributo = "fogo"
+nomes = ["Axelion Blade I", "Axelion Blade II", "Bardichion Blade"]
+ativo = true
+
+[armas.rathalos_alto_insect_glaive]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 8
+atributo = "fogo"
+nomes = ["Rathmaul I", "Rathmaul II", "Firedance Rathmaul"]
+ativo = true
+
+[armas.rathalos_alto_light_bowgun]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Rathling Gun I", "Rathling Gun II", "Rathling Phoenix"]
+ativo = true
+
+[armas.rathalos_alto_bow]
+monstro = "rathalos"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 8
+atributo = "fogo"
+nomes = ["Prominence Bow I", "Prominence Bow II", "Dark Filament"]
+ativo = true
+
+[armas.gravios_alto_sword_and_shield]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 8
+atributo = "explosão"
+nomes = ["Gravios Syphos I", "Gravios Syphos II", "Titan's Armament"]
+ativo = true
+
+[armas.gravios_alto_dual_blades]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 8
+atributo = "explosão"
+nomes = ["Gravios Warmakers I", "Gravios Warmakers II", "Gravios Conquerors"]
+ativo = true
+
+[armas.gravios_alto_hammer]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 8
+atributo = "explosão"
+nomes = ["Shell Hammer I", "Shell Hammer II", "Graviton Hammer"]
+ativo = true
+
+[armas.gravios_alto_lance]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 8
+atributo = "explosão"
+nomes = ["Gravios Spear I", "Gravios Spear II", "Gravios Lance"]
+ativo = true
+
+[armas.gravios_alto_gunlance]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 8
+atributo = "explosão"
+nomes = ["White Gunlance I", "White Gunlance II", "White Cannon"]
+ativo = true
+
+[armas.gravios_alto_insect_glaive]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 8
+atributo = "explosão"
+nomes = ["Graviafaren I", "Graviafaren II", "Gravordius"]
+ativo = true
+
+[armas.gravios_alto_light_bowgun]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Titan Launcher I", "Titan Launcher II", "Titan Panzer"]
+ativo = true
+
+[armas.gravios_alto_heavy_bowgun]
+monstro = "gravios"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Gravios Howl I", "Gravios Howl II", "Gravios Gigahowl"]
+ativo = true
+
+[armas.blangonga_alto_long_sword]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 8
+atributo = "gelo"
+nomes = ["Blanberge I", "Blanberge II", "Blangongaberge"]
+ativo = true
+
+[armas.blangonga_alto_sword_and_shield]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 8
+atributo = "gelo"
+nomes = ["Snow-white Jambiya I", "Snow-white Jambiya II", "Snow Lion Jambiya"]
+ativo = true
+
+[armas.blangonga_alto_dual_blades]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 8
+atributo = "gelo"
+nomes = ["Blango Sai I", "Blango Sai II", "Blango Trishula"]
+ativo = true
+
+[armas.blangonga_alto_hammer]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 8
+atributo = "gelo"
+nomes = ["Blan Gada I", "Blan Gada II", "Singha Gada"]
+ativo = true
+
+[armas.blangonga_alto_insect_glaive]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 8
+atributo = "gelo"
+nomes = ["Blizzard Glaive I", "Blizzard Glaive II", "Immaculate Blizzard"]
+ativo = true
+
+[armas.blangonga_alto_light_bowgun]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 8
+atributo = ""
+nomes = ["Tail String I", "Tail String II", "Tail Catapult"]
+ativo = true
+
+[armas.blangonga_alto_bow]
+monstro = "blangonga"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 8
+atributo = "gelo"
+nomes = ["Blan Sharanga I", "Blan Sharanga II", "Singha Sharanga"]
+ativo = true
+
+[armas.mizutsune_alto_great_sword]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 9
+atributo = "água"
+nomes = ["Hanayako Yohino I", "Hanayako Yohino II", "Akanesasu"]
+ativo = true
+
+[armas.mizutsune_alto_long_sword]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 9
+atributo = "água"
+nomes = ["Kakaru Kumo Naki I", "Kakaru Kumo Naki II", "Tamonowo"]
+ativo = true
+
+[armas.mizutsune_alto_sword_and_shield]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 9
+atributo = "água"
+nomes = ["Hana no Nagoriwo I", "Hana no Nagoriwo II", "Kurenawi Ougi"]
+ativo = true
+
+[armas.mizutsune_alto_dual_blades]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 9
+atributo = "água"
+nomes = ["Morning Dawn I", "Morning Dawn II", "Evening Dusk"]
+ativo = true
+
+[armas.mizutsune_alto_hammer]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 9
+atributo = "água"
+nomes = ["Purity Hammer I", "Purity Hammer II", "Sinter Hammer"]
+ativo = true
+
+[armas.mizutsune_alto_hunting_horn]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 9
+atributo = "água"
+nomes = ["Poetic Bell I", "Poetic Bell II", "Summoning Bell"]
+ativo = true
+
+[armas.mizutsune_alto_lance]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 9
+atributo = "água"
+nomes = ["Hana Mo Hana Nare I", "Hana Mo Hana Nare II", "Kimi Ga Kiru"]
+ativo = true
+
+[armas.mizutsune_alto_gunlance]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 9
+atributo = "água"
+nomes = ["Ukiyo no Yamiwo I", "Ukiyo no Yamiwo II", "Mizumori"]
+ativo = true
+
+[armas.mizutsune_alto_switch_axe]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 9
+atributo = "água"
+nomes = ["Fond Farewell I", "Fond Farewell II", "Parting Slice"]
+ativo = true
+
+[armas.mizutsune_alto_charge_blade]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 9
+atributo = "água"
+nomes = ["Mizuniya Drill I", "Mizuniya Drill II", "Final Fieldblade"]
+ativo = true
+
+[armas.mizutsune_alto_insect_glaive]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 9
+atributo = "água"
+nomes = ["Fox Halberd I", "Fox Halberd II", "Curved Naganagi"]
+ativo = true
+
+[armas.mizutsune_alto_light_bowgun]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 9
+atributo = ""
+nomes = ["Desolate Mist I", "Desolate Mist II", "Nifl Mist"]
+ativo = true
+
+[armas.mizutsune_alto_heavy_bowgun]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 9
+atributo = ""
+nomes = ["Cirrus Blaster I", "Cirrus Blaster II", "Mountainous Roar"]
+ativo = true
+
+[armas.mizutsune_alto_bow]
+monstro = "mizutsune"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 9
+atributo = "água"
+nomes = ["Blessed Rain I", "Blessed Rain II", "Heaven's Manna"]
+ativo = true
+
+[armas.gore_magala_alto_great_sword]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 9
+atributo = "dragão"
+nomes = ["Schattenstolz I", "Schattenstolz II", "Düsterstolz"]
+ativo = true
+
+[armas.gore_magala_alto_long_sword]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 9
+atributo = "dragão"
+nomes = ["Stahlfakt I", "Stahlfakt II", "Stahlrecht"]
+ativo = true
+
+[armas.gore_magala_alto_sword_and_shield]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 9
+atributo = "dragão"
+nomes = ["Sucher-Ankh I", "Sucher-Ankh II", "Jäger-Ankh"]
+ativo = true
+
+[armas.gore_magala_alto_dual_blades]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 9
+atributo = "dragão"
+nomes = ["Fledderklauen I", "Fledderklauen II", "Hungerklauen"]
+ativo = true
+
+[armas.gore_magala_alto_hammer]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 9
+atributo = "dragão"
+nomes = ["Wuchtblick I", "Wuchtblick II", "Grimmblick"]
+ativo = true
+
+[armas.gore_magala_alto_hunting_horn]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 9
+atributo = "dragão"
+nomes = ["Kummerklang I", "Kummerklang II", "Gramklang"]
+ativo = true
+
+[armas.gore_magala_alto_lance]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 9
+atributo = "dragão"
+nomes = ["Eiferschild I", "Eiferschild II", "Fieberschild"]
+ativo = true
+
+[armas.gore_magala_alto_gunlance]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 9
+atributo = "dragão"
+nomes = ["Tyrannenarm I", "Tyrannenarm II", "Verräterarm"]
+ativo = true
+
+[armas.gore_magala_alto_switch_axe]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 9
+atributo = "dragão"
+nomes = ["Eisenleib I", "Eisenleib II", "Eisengeist"]
+ativo = true
+
+[armas.gore_magala_alto_charge_blade]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 9
+atributo = "dragão"
+nomes = ["Elendskraft I", "Elendskraft II", "Leidenskraft"]
+ativo = true
+
+[armas.gore_magala_alto_insect_glaive]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 9
+atributo = "dragão"
+nomes = ["Leumundslist", "Leumundslist II", "Leumundsgift"]
+ativo = true
+
+[armas.gore_magala_alto_light_bowgun]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 9
+atributo = ""
+nomes = ["Fäulnisschleuder I", "Fäulnisschleuder II", "Wahnschleuder"]
+ativo = true
+
+[armas.gore_magala_alto_heavy_bowgun]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 9
+atributo = ""
+nomes = ["Tödlicher Abzug I", "Tödlicher Abzug II", "Ableben Abzug"]
+ativo = true
+
+[armas.gore_magala_alto_bow]
+monstro = "gore_magala"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 9
+atributo = "dragão"
+nomes = ["Entbehrung I", "Entbehrung II", "Verzweiflung"]
+ativo = true
+
+[armas.arkveld_alto_great_sword]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Gladius I", "Veldian Gladius II", "Stalwart Lamorak"]
+ativo = true
+
+[armas.arkveld_alto_long_sword]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Ensis I", "Veldian Ensis II", "Righteous Lancelot"]
+ativo = true
+
+[armas.arkveld_alto_sword_and_shield]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Mucro I", "Veldian Mucro II", "Guiding Artorius"]
+ativo = true
+
+[armas.arkveld_alto_dual_blades]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Harpes I", "Veldian Harpes II", "Inspired Ywain"]
+ativo = true
+
+[armas.arkveld_alto_hammer]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Malleus I", "Veldian Malleus II", "Exultant Bedivere"]
+ativo = true
+
+[armas.arkveld_alto_hunting_horn]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Sibilus I", "Veldian Sibilus II", "Resounding Galahad"]
+ativo = true
+
+[armas.arkveld_alto_lance]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Lancea I", "Veldian Lancea II", "Purifying Beaumains"]
+ativo = true
+
+[armas.arkveld_alto_gunlance]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Hasta I", "Veldian Hasta II", "Lawful Bors"]
+ativo = true
+
+[armas.arkveld_alto_switch_axe]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Securis I", "Veldian Securis II", "Indomitable Perceval"]
+ativo = true
+
+[armas.arkveld_alto_charge_blade]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Labrys I", "Veldian Labrys II", "Abiding Gawain"]
+ativo = true
+
+[armas.arkveld_alto_insect_glaive]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Trudis I", "Veldian Trudis II", "Enduring Tor"]
+ativo = true
+
+[armas.arkveld_alto_light_bowgun]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Veldian Impetum I", "Veldian Impetum II", "Expiating Caius"]
+ativo = true
+
+[armas.arkveld_alto_heavy_bowgun]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Veldian Tormentum I", "Veldian Tormentum II", "Aeternal Palamedes"]
+ativo = true
+
+[armas.arkveld_alto_bow]
+monstro = "arkveld"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 10
+atributo = "dragão"
+nomes = ["Veldian Arcum I", "Veldian Arcum II", "Renowned Tristram"]
+ativo = true
+
+[armas.lagiacrus_alto_great_sword]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 10
+atributo = "trovão"
+nomes = ["Lagiacrus Blade I", "Lagiacrus Blade II", "High Lagia Blade"]
+ativo = true
+
+[armas.lagiacrus_alto_long_sword]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 10
+atributo = "trovão"
+nomes = ["Thunderclap I", "Thunderclap II", "Heaven's Thunder"]
+ativo = true
+
+[armas.lagiacrus_alto_sword_and_shield]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 10
+atributo = "trovão"
+nomes = ["Lagia Sword I", "Lagia Sword II", "High Lagia Sword"]
+ativo = true
+
+[armas.lagiacrus_alto_dual_blades]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 10
+atributo = "trovão"
+nomes = ["Twin Acrus I", "Twin Acrus II", "Levin Acrus"]
+ativo = true
+
+[armas.lagiacrus_alto_hammer]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 10
+atributo = "trovão"
+nomes = ["Vortex Hammer I", "Vortex Hammer II", "High Vortex Hammer"]
+ativo = true
+
+[armas.lagiacrus_alto_hunting_horn]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 10
+atributo = "trovão"
+nomes = ["Lagia Horn I", "Lagia Horn II", "Lagia Thunderpeal"]
+ativo = true
+
+[armas.lagiacrus_alto_lance]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 10
+atributo = "trovão"
+nomes = ["Acrus Lance I", "Acrus Lance II", "High Acrus Lance"]
+ativo = true
+
+[armas.lagiacrus_alto_gunlance]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 10
+atributo = "trovão"
+nomes = ["Lagia Burst I", "Lagia Burst II", "Exlagia Gunlance"]
+ativo = true
+
+[armas.lagiacrus_alto_switch_axe]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 10
+atributo = "trovão"
+nomes = ["Bolt Axe I", "Bolt Axe II", "High Bolt Axe"]
+ativo = true
+
+[armas.lagiacrus_alto_charge_blade]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 10
+atributo = "trovão"
+nomes = ["Lagia Storm I", "Lagia Storm II", "Vankrom Blade"]
+ativo = true
+
+[armas.lagiacrus_alto_insect_glaive]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 10
+atributo = "trovão"
+nomes = ["Thunder Glaive Triacrus I", "Thunder Glaive Triacrus II", "Fractal Glaive Boltlagia"]
+ativo = true
+
+[armas.lagiacrus_alto_light_bowgun]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Thundacrus I", "Thundacrus II", "Thundacrus Rex"]
+ativo = true
+
+[armas.lagiacrus_alto_heavy_bowgun]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Lagia Blitz I", "Lagia Blitz II", "Thunderblitz Cannon"]
+ativo = true
+
+[armas.lagiacrus_alto_bow]
+monstro = "lagiacrus"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 10
+atributo = "trovão"
+nomes = ["Boltsender I", "Boltsender II", "High Voltsender"]
+ativo = true
+
+[armas.seregios_alto_great_sword]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "great_sword"
+tier = 10
+atributo = ""
+nomes = ["Cheda Blade I", "Cheda Blade II", "Impudent Cheda"]
+ativo = true
+
+[armas.seregios_alto_long_sword]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "long_sword"
+tier = 10
+atributo = ""
+nomes = ["Khanga Edge I", "Khanga Edge II", "Khanga Rebellion"]
+ativo = true
+
+[armas.seregios_alto_sword_and_shield]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "sword_and_shield"
+tier = 10
+atributo = ""
+nomes = ["Naab Sword I", "Naab Sword II", "Feral Fangs"]
+ativo = true
+
+[armas.seregios_alto_dual_blades]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "dual_blades"
+tier = 10
+atributo = ""
+nomes = ["Zakun Twins I", "Zakun Twins II", "Terrible Twins"]
+ativo = true
+
+[armas.seregios_alto_hammer]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "hammer"
+tier = 10
+atributo = ""
+nomes = ["Matraca Hammer I", "Matraca Hammer II", "Argyl Hammer"]
+ativo = true
+
+[armas.seregios_alto_hunting_horn]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "hunting_horn"
+tier = 10
+atributo = ""
+nomes = ["Vadya Muse I", "Vadya Muse II", "Allysyl Muse"]
+ativo = true
+
+[armas.seregios_alto_lance]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "lance"
+tier = 10
+atributo = ""
+nomes = ["Harbah Lance I", "Harbah Lance II", "Turbulent Lance"]
+ativo = true
+
+[armas.seregios_alto_gunlance]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "gunlance"
+tier = 10
+atributo = ""
+nomes = ["Jaya Gunlance I", "Jaya Gunlance II", "Riotous Gunlance"]
+ativo = true
+
+[armas.seregios_alto_switch_axe]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "switch_axe"
+tier = 10
+atributo = ""
+nomes = ["Aksa Switch I", "Aksa Switch II", "Baran Defiance"]
+ativo = true
+
+[armas.seregios_alto_charge_blade]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "charge_blade"
+tier = 10
+atributo = ""
+nomes = ["Aslat Charger I", "Aslat Charger II", "Rebellious Charger"]
+ativo = true
+
+[armas.seregios_alto_insect_glaive]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "insect_glaive"
+tier = 10
+atributo = ""
+nomes = ["Altair I", "Altair II", "Alteal"]
+ativo = true
+
+[armas.seregios_alto_light_bowgun]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "light_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Rasasa Bowgun I", "Rasasa Bowgun II", "Rebel Stopper"]
+ativo = true
+
+[armas.seregios_alto_heavy_bowgun]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "heavy_bowgun"
+tier = 10
+atributo = ""
+nomes = ["Sayyad Cannon I", "Sayyad Cannon II", "Insurrection Cannon"]
+ativo = true
+
+[armas.seregios_alto_bow]
+monstro = "seregios"
+rank_jogo = "alto"
+tipo = "bow"
+tier = 10
+atributo = ""
+nomes = ["Shalya Bow I", "Shalya Bow II", "Insurgent Bow"]
+ativo = true
+
+[armas.inicial_great_sword]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "great_sword"
+tier = 1
+atributo = ""
+nomes = ["Hope Blade I"]
+ativo = true
+
+[armas.inicial_long_sword]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "long_sword"
+tier = 1
+atributo = ""
+nomes = ["Hope Edge I"]
+ativo = true
+
+[armas.inicial_sword_and_shield]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "sword_and_shield"
+tier = 1
+atributo = ""
+nomes = ["Hope Sword I"]
+ativo = true
+
+[armas.inicial_dual_blades]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "dual_blades"
+tier = 1
+atributo = ""
+nomes = ["Hope Daggers I"]
+ativo = true
+
+[armas.inicial_hammer]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "hammer"
+tier = 1
+atributo = ""
+nomes = ["Hope Hammer I"]
+ativo = true
+
+[armas.inicial_hunting_horn]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "hunting_horn"
+tier = 1
+atributo = ""
+nomes = ["Hope Horn I"]
+ativo = true
+
+[armas.inicial_lance]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "lance"
+tier = 1
+atributo = ""
+nomes = ["Hope Lance I"]
+ativo = true
+
+[armas.inicial_gunlance]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "gunlance"
+tier = 1
+atributo = ""
+nomes = ["Hope Gunlance I"]
+ativo = true
+
+[armas.inicial_switch_axe]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "switch_axe"
+tier = 1
+atributo = ""
+nomes = ["Hope Axe I"]
+ativo = true
+
+[armas.inicial_charge_blade]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "charge_blade"
+tier = 1
+atributo = ""
+nomes = ["Hope Strongarm I"]
+ativo = true
+
+[armas.inicial_insect_glaive]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "insect_glaive"
+tier = 1
+atributo = ""
+nomes = ["Hope Glaive I"]
+ativo = true
+
+[armas.inicial_light_bowgun]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "light_bowgun"
+tier = 1
+atributo = ""
+nomes = ["Hope Rifle I"]
+ativo = true
+
+[armas.inicial_heavy_bowgun]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "heavy_bowgun"
+tier = 1
+atributo = ""
+nomes = ["Hope Cannon I"]
+ativo = true
+
+[armas.inicial_bow]
+monstro = ""
+rank_jogo = "inicial"
+tipo = "bow"
+tier = 1
+atributo = ""
+nomes = ["Hope Bow I"]
+ativo = true
