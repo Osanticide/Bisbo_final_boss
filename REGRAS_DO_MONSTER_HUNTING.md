@@ -206,7 +206,7 @@ thread da caçada.
   poucos minutos e quando o bot liga.
 - Derrota: 5 minutos de cooldown no `/hunt`.
 - Histórico detalhado por 15 dias; depois, só a contagem por monstro e região.
-- Migrações novas a partir de `012_`; uma migração que já rodou nunca é editada.
+- Migrações novas a partir de `014_`; uma migração que já rodou nunca é editada.
 
 ---
 
