@@ -357,19 +357,27 @@ def build_guide_embed(texts: Texts, page: int, channel_mention: str) -> discord.
 def build_house_embed(
     texts: Texts, member: discord.abc.User, view: HouseView
 ) -> discord.Embed:
+    tide = view.tide
     fields: dict[str, Any] = {
         "membro": member.mention,
         "nome": member.display_name,
         "lucro_24h": format_signed(view.profit_24h),
         "fator": f"{view.heat:.2f}".replace(".", ","),
-        "jogos": ", ".join(game_name(texts, game) for game, ok in view.bait.items() if ok),
+        "jogos": "",
         "jogo": "",
         "restantes": "",
-        "ate": "",
+        "ate": relative(tide.last_play_at) if tide else "",
         "lucro_total": format_signed(view.totals.profit),
         "apostado": format_money(view.totals.bet),
         "jogadas": view.totals.plays,
+        "fase": "",
+        "jogadas_fase": tide.phase_plays if tide else 0,
+        "lucro_sessao": format_signed(tide.session_profit) if tide else "",
+        "pico": format_signed(tide.peak_profit) if tide else "",
+        "sessoes": tide.sessions_today if tide else 0,
     }
+    if tide is not None:
+        fields["fase"] = texts.get(f"casino.admin.phase_{tide.phase.value}", **fields)
 
     embed = discord.Embed(title=texts.get("casino.admin.title", **fields))
     embed.set_thumbnail(url=member.display_avatar.url)
@@ -379,10 +387,22 @@ def build_house_embed(
         inline=False,
     )
     embed.add_field(
-        name=texts.get("casino.admin.bait_name", **fields),
+        name=texts.get("casino.admin.tide_name", **fields),
         value=texts.get(
-            "casino.admin.bait_value" if fields["jogos"] else "casino.admin.bait_none", **fields
+            "casino.admin.tide_value" if view.tide_active else "casino.admin.tide_none", **fields
         ),
+        inline=False,
+    )
+    streak_lines = [
+        texts.get(
+            "casino.admin.streak_line",
+            **{**fields, "jogo": game_name(texts, game), "restantes": count},
+        )
+        for game, count in view.streaks.items()
+    ]
+    embed.add_field(
+        name=texts.get("casino.admin.streak_name", **fields),
+        value="\n".join(streak_lines) or texts.get("casino.admin.streak_none", **fields),
         inline=False,
     )
     hangover_lines = [

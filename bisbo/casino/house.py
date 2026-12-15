@@ -5,11 +5,16 @@ Tudo aqui está explicado em linguagem simples no REGRAS_DA_CASA.txt
 
 O "fator de sorte" multiplica a chance de vitória de cada jogada:
 1,0 = normal; 0,5 = metade da chance; 0 = derrota garantida.
+
+Fator de uma jogada = calor × maré × fôlego × ressaca
+(a maré e o fôlego ficam em tide.py).
 """
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import ROUND_DOWN, Decimal
+
+from bisbo.casino.tide import Phase, PHASE_FACTOR, streak_factor
 
 CENT = Decimal("0.01")
 
@@ -19,15 +24,11 @@ JACKPOT_SHARE = Decimal("0.15")  # 15% da perda vai para o Jackpot do Bisbo (o r
 # --- Calor: lucro no cassino nas últimas 24h → fator ---------------------------------------
 HEAT_WINDOW = timedelta(hours=24)
 HEAT_TIERS: tuple[tuple[Decimal, float], ...] = (
-    # (a partir deste lucro, fator) — do maior para o menor
-    (Decimal("100000"), 0.60),
-    (Decimal("50000"), 0.70),
-    (Decimal("20000"), 0.80),
-    (Decimal("5000"), 0.90),
+    # (a partir deste lucro, fator) — do maior para o menor; nunca abaixo de 0,7
+    (Decimal("60000"), 0.70),
+    (Decimal("30000"), 0.80),
+    (Decimal("10000"), 0.90),
 )
-
-# --- Isca: primeira jogada do dia (Brasília) em cada jogo -------------------------------------
-BAIT_FACTOR = 1.15
 
 # --- Teto: nenhuma jogada passa desta chance de vitória --------------------------------------
 MAX_WIN_CHANCE = 0.95
@@ -47,22 +48,22 @@ class HangoverRule:
 HANGOVER: dict[str, HangoverRule] = {
     # Ganhou na moeda: as próximas 3 jogadas em 1 hora são derrota.
     "coinflip": HangoverRule(Decimal("2"), plays=3, duration=timedelta(hours=1), factor=0.0),
-    # Prêmio de 10× ou mais no slots: 5 jogadas em 1 hora com metade da chance.
-    "slots": HangoverRule(Decimal("10"), plays=5, duration=timedelta(hours=1), factor=0.5),
-    # Acertou o 7 ou a dupla nos dados (5×): 3 jogadas em 1 hora com metade da chance.
-    "dice": HangoverRule(Decimal("5"), plays=3, duration=timedelta(hours=1), factor=0.5),
-    # Sacou em 10× ou mais no Crash solo: 3 foguetes em 1 hora com metade da chance.
-    "crash": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.5),
-    # Sacou em 10× ou mais no Mines: 3 jogos em 1 hora com metade da chance por casa.
-    "mines": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.5),
-    # Bilhete de 20× ou mais: 3 bilhetes em 1 hora com metade da chance.
-    "scratch": HangoverRule(Decimal("20"), plays=3, duration=timedelta(hours=1), factor=0.5),
+    # Prêmio de 10× ou mais no slots: 5 jogadas em 1 hora com fator 0,7.
+    "slots": HangoverRule(Decimal("10"), plays=5, duration=timedelta(hours=1), factor=0.7),
+    # Acertou o 7 ou a dupla nos dados (5×): 3 jogadas em 1 hora com fator 0,7.
+    "dice": HangoverRule(Decimal("5"), plays=3, duration=timedelta(hours=1), factor=0.7),
+    # Sacou em 10× ou mais no Crash solo: 3 foguetes em 1 hora com fator 0,7.
+    "crash": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.7),
+    # Sacou em 10× ou mais no Mines: 3 jogos em 1 hora com fator 0,7 por casa.
+    "mines": HangoverRule(Decimal("10"), plays=3, duration=timedelta(hours=1), factor=0.7),
+    # Bilhete de 20× ou mais: 3 bilhetes em 1 hora com fator 0,7.
+    "scratch": HangoverRule(Decimal("20"), plays=3, duration=timedelta(hours=1), factor=0.7),
     # Ganhou no Blackjack: as próximas 2 mãos, dentro de 1 hora, com fator 0,7.
     "blackjack": HangoverRule(Decimal("2"), plays=2, duration=timedelta(hours=1), factor=0.7),
     # O Crash em grupo não tem regras pessoais (o foguete é o mesmo para todos).
 }
 
-# Jogos sem regras pessoais (sem calor, isca nem ressaca).
+# Jogos sem regras pessoais (sem calor, maré, fôlego nem ressaca).
 NO_HOUSE_RULES = frozenset({"crashparty"})
 
 # --- Anúncio escandaloso --------------------------------------------------------------------
@@ -84,7 +85,8 @@ class HouseState:
     """O que a casa sabe da pessoa antes da jogada."""
 
     profit_24h: Decimal
-    played_today: bool  # já jogou ESTE jogo hoje (Brasília)
+    phase: Phase | None  # fase da maré nesta jogada
+    loss_streak: int  # derrotas seguidas neste jogo
     hangover: Hangover | None
 
 
@@ -92,7 +94,8 @@ class HouseState:
 class Luck:
     factor: float
     heat: float
-    bait: bool
+    tide: float
+    streak: float
     hangover: bool
 
 
@@ -105,13 +108,12 @@ def heat_factor(profit_24h: Decimal) -> float:
 
 def luck_for(game: str, state: HouseState, now: datetime) -> Luck:
     if game in NO_HOUSE_RULES:
-        return Luck(factor=1.0, heat=1.0, bait=False, hangover=False)
+        return Luck(factor=1.0, heat=1.0, tide=1.0, streak=1.0, hangover=False)
 
     heat = heat_factor(state.profit_24h)
-    factor = heat
-    bait = not state.played_today
-    if bait:
-        factor *= BAIT_FACTOR
+    tide = PHASE_FACTOR[state.phase] if state.phase is not None else 1.0
+    streak = streak_factor(state.loss_streak)
+    factor = heat * tide * streak
 
     in_hangover = (
         game in HANGOVER and state.hangover is not None and state.hangover.active(now)
@@ -119,7 +121,7 @@ def luck_for(game: str, state: HouseState, now: datetime) -> Luck:
     if in_hangover:
         factor *= HANGOVER[game].factor
 
-    return Luck(factor=factor, heat=heat, bait=bait, hangover=in_hangover)
+    return Luck(factor=factor, heat=heat, tide=tide, streak=streak, hangover=in_hangover)
 
 
 def win_chance(base: float, factor: float) -> float:

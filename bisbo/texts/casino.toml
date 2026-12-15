@@ -502,14 +502,25 @@ footer = "Cassino do Bisbo • Página {pagina} de {paginas}"
 
 # /admin cassino membro (só administradores; só mostra, não muda nada).
 # Campos aceitos em todos: {membro}, {nome}, {lucro_24h}, {fator}, {jogos},
-# {jogo}, {restantes}, {ate}, {lucro_total}, {apostado}, {jogadas}
+# {jogo}, {restantes}, {ate}, {lucro_total}, {apostado}, {jogadas}, {fase},
+# {jogadas_fase}, {lucro_sessao}, {pico}, {sessoes}
 [admin]
 title = "🕵️ A casa de olho em {nome}"
 heat_name = "🔥 Calor"
 heat_value = "Lucro nas últimas 24h: **{lucro_24h}**\nFator de sorte: **{fator}**"
-bait_name = "🪝 Isca disponível hoje"
-bait_value = "{jogos}"
-bait_none = "Nenhuma (já jogou tudo hoje)"
+tide_name = "🌊 Maré"
+tide_value = """
+Fase: **{fase}** · {jogadas_fase} jogada(s) nela
+Lucro da sessão: **{lucro_sessao}** (o maior foi {pico})
+Sessões hoje: {sessoes} · última jogada {ate}"""
+tide_none = "Sem sessão valendo: a próxima jogada começa uma nova."
+phase_warmup = "🌅 Aquecimento"
+phase_drop = "🌊 Virada"
+phase_rebound = "🌤️ Recuperação"
+phase_abyss = "🕳️ Abismo"
+streak_name = "😮‍💨 Derrotas seguidas"
+streak_line = "**{jogo}:** {restantes}"
+streak_none = "Nenhuma"
 hangover_name = "🥴 Ressaca"
 hangover_line = "**{jogo}:** {restantes} jogada(s), até {ate}"
 hangover_none = "Nenhuma"

@@ -41,23 +41,33 @@ def brt(*args):
 
 
 def test_calor_por_faixa_de_lucro():
-    assert house.heat_factor(D("4999")) == 1.0
-    assert house.heat_factor(D("5000")) == 0.9
-    assert house.heat_factor(D("25000")) == 0.8
-    assert house.heat_factor(D("150000")) == 0.6
+    assert house.heat_factor(D("9999")) == 1.0
+    assert house.heat_factor(D("10000")) == 0.9
+    assert house.heat_factor(D("30000")) == 0.8
+    assert house.heat_factor(D("150000")) == 0.7  # nunca abaixo de 0,7
     assert house.heat_factor(D("-99999")) == 1.0
 
 
-def test_isca_e_ressaca():
-    fresh = HouseState(D("0"), played_today=False, hangover=None)
-    assert house.luck_for("coinflip", fresh, NOW).factor == pytest.approx(1.15)
+def test_mare_folego_e_ressaca_se_somam():
+    from bisbo.casino.tide import Phase
 
-    hung = HouseState(D("0"), played_today=True, hangover=Hangover(2, NOW + timedelta(minutes=5)))
-    assert house.luck_for("coinflip", hung, NOW).factor == 0.0
-    assert house.luck_for("slots", hung, NOW).factor == 0.5
+    warm = HouseState(D("0"), phase=Phase.WARMUP, loss_streak=0, hangover=None)
+    assert house.luck_for("coinflip", warm, NOW).factor == pytest.approx(1.25)
 
-    expired = HouseState(D("0"), played_today=True, hangover=Hangover(2, NOW - timedelta(seconds=1)))
-    assert house.luck_for("coinflip", expired, NOW).factor == 1.0
+    abyss = HouseState(D("0"), phase=Phase.ABYSS, loss_streak=5, hangover=None)
+    assert house.luck_for("crash", abyss, NOW).factor == pytest.approx(0.7 * 1.8)
+
+    soon = NOW + timedelta(minutes=5)
+    hung = HouseState(D("0"), phase=Phase.DROP, loss_streak=3, hangover=Hangover(2, soon))
+    assert house.luck_for("coinflip", hung, NOW).factor == 0.0  # ressaca da moeda: derrota
+    assert house.luck_for("slots", hung, NOW).factor == pytest.approx(0.8 * 1.3 * 0.7)
+
+    late = NOW - timedelta(seconds=1)
+    expired = HouseState(D("0"), phase=Phase.DROP, loss_streak=0, hangover=Hangover(2, late))
+    assert house.luck_for("coinflip", expired, NOW).factor == pytest.approx(0.8)
+
+    party = HouseState(D("999999"), phase=Phase.ABYSS, loss_streak=9, hangover=None)
+    assert house.luck_for("crashparty", party, NOW).factor == 1.0
 
 
 def test_ressaca_da_moeda_dura_3_jogadas_em_1_hora():
@@ -179,6 +189,7 @@ class FakeCasino:
         self.period_start = period_start
         self.draws = []
         self.open = {}
+        self.tides = {}
         self.table = {}
         self.pools = {}
         self.pool_bet_rows = []
@@ -216,6 +227,16 @@ class FakeCasino:
             if p["now"] >= since and (until is None or p["now"] < until):
                 counts[p["user_id"]] = counts.get(p["user_id"], 0) + 1
         return [Competitor(uid, n) for uid, n in counts.items()]
+
+    async def tide(self, connection, user_id):
+        return self.tides.get(user_id)
+
+    async def save_tide(self, connection, user_id, tide):
+        self.tides[user_id] = tide
+
+    async def recent_payouts(self, connection, user_id, game, limit=20):
+        mine = [p["payout"] for p in self.plays if p["user_id"] == user_id and p["game"] == game]
+        return list(reversed(mine))[:limit]
 
     async def hangovers(self, user_id):
         return {game: h for (uid, game), h in self.hang.items() if uid == user_id}
@@ -376,8 +397,9 @@ def test_vitoria_disfarcada_tambem_divide_a_perda():
     # Procura uma semente que dê "uma cereja" (0,5×).
     for seed in range(5000):
         service._rng = random.Random(seed)
-        probe = play_slots(1.15, random.Random(seed))
-        if probe.label == "one_cherry":
+        probe_rng = random.Random(seed)
+        probe_rng.randint(4, 6)  # o sorteio do tamanho do Aquecimento vem antes
+        if play_slots(1.25, probe_rng).label == "one_cherry":
             break
     result = run(service.slots(ALICE, "100", note="Slots"))
     assert result.outcome.label == "one_cherry"
@@ -390,7 +412,9 @@ def test_vitoria_disfarcada_tambem_divide_a_perda():
 def test_vitoria_na_moeda_ativa_a_ressaca():
     service, economy, repo, _ = make_service({ALICE: "100"})
     for seed in range(100):
-        if play_coinflip(Coin.HEADS, 1.15, random.Random(seed)).multiplier > 0:
+        probe_rng = random.Random(seed)
+        probe_rng.randint(4, 6)
+        if play_coinflip(Coin.HEADS, 1.25, probe_rng).multiplier > 0:
             service._rng = random.Random(seed)
             break
     result = run(service.coinflip(ALICE, Coin.HEADS, "100", note="Coinflip"))
@@ -437,13 +461,18 @@ def test_sem_concorrentes_o_jackpot_acumula():
     assert repo.period_start == brt(2026, 12, 21, 12)
 
 
-def test_isca_so_na_primeira_jogada_do_dia_de_cada_jogo():
+def test_admin_ve_a_mare_e_as_derrotas_seguidas():
+    from bisbo.casino.tide import Phase
+
     service, economy, repo, _ = make_service({ALICE: "1000"})
-    run(service.dice(ALICE, DiceBet.HIGH, "10", note="Dice"))
+    repo.hang[(ALICE, "coinflip")] = Hangover(3, NOW + timedelta(hours=1))
+    for _ in range(3):
+        run(service.coinflip(ALICE, Coin.HEADS, "10", note="Coinflip"))
     view = run(service.house_view(ALICE))
-    assert view.bait["dice"] is False
-    assert view.bait["coinflip"] is True and view.bait["mines"] is True
-    assert "crashparty" not in view.bait  # o Crash em grupo não tem isca
+    assert view.tide_active and view.tide.phase is Phase.WARMUP
+    assert view.tide.phase_plays == 3
+    assert view.tide.session_profit == D("-30.00")
+    assert view.streaks == {"coinflip": 3}
 
 
 # --- 7B: regras dos jogos com botões -----------------------------------------------------------------
@@ -535,7 +564,7 @@ def test_jogo_aberto_tira_a_aposta_e_fecha_pagando():
     service, economy, repo, _ = make_service({ALICE: "1000"})
     game = run(service.open_game(ALICE, "crash", "400", note="Crash"))
     assert economy.wallets[ALICE] == D("600")
-    assert game.factor == pytest.approx(1.15)  # isca
+    assert game.factor == pytest.approx(1.25)  # Aquecimento da maré
 
     # Só um jogo aberto por vez.
     with pytest.raises(CasinoError) as error:
@@ -878,3 +907,92 @@ def test_bolao_valida_pergunta_e_opcoes():
         with pytest.raises(CasinoError) as error:
             run(service.create_pool(ALICE, question, options))
         assert error.value.key == key
+
+
+# --- Maré e fôlego -------------------------------------------------------------------------------
+
+from bisbo.casino import tide as tides  # noqa: E402
+from bisbo.casino.tide import Phase  # noqa: E402
+
+
+def _rng():
+    return random.Random(1)
+
+
+def test_mare_passa_pelas_4_fases():
+    rng = _rng()
+    t = tides.start_play(None, NOW, rng)
+    assert t.phase is Phase.WARMUP and 4 <= t.phase_target <= 6 and t.sessions_today == 1
+
+    # Aquecimento: ganha 1.000 no total.
+    for i in range(t.phase_target):
+        t = tides.after_play(t, D("1000") if i == 0 else D("0"), NOW, rng)
+    assert t.phase is Phase.DROP and t.peak_profit == D("1000")
+
+    # Virada: só sai quando perdeu tudo e mais um tanto igual (lucro ≤ −1.000).
+    t = tides.after_play(t, D("-1500"), NOW, rng)  # lucro −500
+    t = tides.after_play(t, D("-100"), NOW, rng)
+    t = tides.after_play(t, D("-100"), NOW, rng)  # 3 jogadas, lucro −700: ainda não
+    assert t.phase is Phase.DROP
+    t = tides.after_play(t, D("-300"), NOW, rng)  # lucro −1.000
+    assert t.phase is Phase.REBOUND and 3 <= t.phase_target <= 5
+
+    for _ in range(t.phase_target):
+        t = tides.after_play(t, D("50"), NOW, rng)
+    assert t.phase is Phase.ABYSS
+    assert tides.PHASE_FACTOR[Phase.ABYSS] == 0.7
+
+
+def test_pausa_de_30_min_e_2_horas_no_abismo():
+    rng = _rng()
+    t = tides.start_play(None, NOW, rng)
+    t = tides.after_play(t, D("10"), NOW, rng)
+    # 29 minutos depois: mesma sessão.
+    assert tides.start_play(t, NOW + timedelta(minutes=29), rng) is t
+    # 30 minutos: sessão nova (2ª do dia, ainda com Aquecimento).
+    new = tides.start_play(t, NOW + timedelta(minutes=30), rng)
+    assert new.sessions_today == 2 and new.phase is Phase.WARMUP
+
+    from dataclasses import replace
+
+    deep = replace(t, phase=Phase.ABYSS)
+    assert tides.start_play(deep, NOW + timedelta(hours=1, minutes=59), rng) is deep
+    assert tides.start_play(deep, NOW + timedelta(hours=2), rng).phase is not Phase.ABYSS
+
+
+def test_aquecimento_so_nas_2_primeiras_sessoes_do_dia():
+    rng = _rng()
+    t = None
+    moment = NOW
+    for expected in (Phase.WARMUP, Phase.WARMUP, Phase.DROP, Phase.DROP):
+        t = tides.start_play(t, moment, rng)
+        assert t.phase is expected
+        t = tides.after_play(t, D("0"), moment, rng)
+        moment += timedelta(minutes=40)
+    # No dia seguinte (Brasília) volta a ter Aquecimento.
+    tomorrow = datetime(2026, 12, 16, 15, 0, tzinfo=UTC)
+    assert tides.start_play(t, tomorrow, rng).phase is Phase.WARMUP
+
+
+def test_folego_contra_derrotas_seguidas():
+    assert tides.count_loss_streak([D("0"), D("0"), D("5"), D("0")]) == 2
+    assert tides.count_loss_streak([]) == 0
+    assert tides.streak_factor(2) == 1.0
+    assert tides.streak_factor(3) == 1.3
+    assert tides.streak_factor(7) == 1.8
+
+
+def test_jogo_aberto_atualiza_a_mare_no_fim():
+    service, economy, repo, _ = make_service({ALICE: "1000"})
+    game = run(service.open_game(ALICE, "crash", "100", note="Crash"))
+    assert repo.tides[ALICE].phase_plays == 0  # a sessão começou na abertura
+    run(service.close_game(game, D("3"), note="Crash"))
+    assert repo.tides[ALICE].phase_plays == 1
+    assert repo.tides[ALICE].session_profit == D("200.00")
+
+
+def test_crash_party_nao_mexe_na_mare():
+    service, economy, repo, _ = make_service({ALICE: "1000"})
+    game = run(service.open_game(ALICE, "crashparty", "100", note="Crash Party"))
+    run(service.close_game(game, D("0"), note="Crash Party"))
+    assert ALICE not in repo.tides

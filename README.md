@@ -118,7 +118,10 @@ sobre um núcleo comum.
   às 12h (Brasília) entre quem jogou na semana; anúncio no canal do cassino.
 - `/admin cassino membro`: só administradores; mostra (sem mudar nada) o que a
   casa sabe da pessoa.
-- **Regras escondidas:** veja `REGRAS_DA_CASA.txt` (segredo!).
+- **Regras escondidas:** veja `REGRAS_DA_CASA.txt` (segredo!). Inclui a **maré**
+  (ciclo de sorte por sessão: Aquecimento → Virada → Recuperação → Abismo) e o
+  **fôlego** (alívio depois de derrotas seguidas), guardados no banco
+  (migração 012).
 
 ### Entrega 7D — jogos em grupo (o cassino fica completo)
 - `/cassino roulette`: roleta de 37 casas, mesa de 60 s, **uma aposta por

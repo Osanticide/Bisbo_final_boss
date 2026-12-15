@@ -12,8 +12,10 @@ from decimal import ROUND_DOWN, Decimal
 
 from bisbo.casino import house
 from bisbo.casino.games import Coin, DiceBet, Outcome, play_coinflip, play_dice, play_slots
+from bisbo.casino import tide as tides
 from bisbo.casino.house import Hangover, HouseState
-from bisbo.casino.jackpot import day_start, next_draw_after
+from bisbo.casino.tide import TIDE_GAMES, Tide
+from bisbo.casino.jackpot import next_draw_after
 from bisbo.casino.live import TICKETS, Ticket, play_scratch
 from bisbo.casino.tables import (
     POOL_EXPIRY_DAYS,
@@ -46,8 +48,8 @@ GAMES = (
     "coinflip", "slots", "dice", "crash", "crashparty", "mines", "scratch", "blackjack",
     "roulette", "roulettemaster", "race", "pool",
 )
-# Jogos com isca (todos com regras pessoais).
-BAIT_GAMES = ("coinflip", "slots", "dice", "crash", "mines", "scratch", "blackjack")
+# Jogos solo (com regras pessoais), na ordem em que o admin vê.
+SOLO_GAMES = ("coinflip", "slots", "dice", "crash", "mines", "scratch", "blackjack")
 RANKING_PAGE_SIZE = 10
 COMPETITORS_PAGE_SIZE = 15
 
@@ -175,7 +177,9 @@ class HouseView:
 
     profit_24h: Decimal
     heat: float
-    bait: dict[str, bool]  # jogo → isca ainda disponível hoje
+    tide: Tide | None  # None = nunca jogou (ou a sessão já acabou: ver tide_active)
+    tide_active: bool  # a sessão ainda está valendo?
+    streaks: dict[str, int]  # jogo → derrotas seguidas (só os que têm alguma)
     hangovers: dict[str, Hangover]
     totals: PlayerTotals
 
@@ -210,6 +214,26 @@ class CasinoService:
         return await self._play(
             user_id, "dice", raw_bet, lambda f, rng: play_dice(bet, f, rng), note
         )
+
+    async def _house_state(
+        self, connection, user_id: int, game: str, now: datetime
+    ) -> tuple[HouseState, Tide | None]:
+        """O que a casa sabe da pessoa antes da jogada (e a maré já atualizada)."""
+
+        tide = None
+        loss_streak = 0
+        if game in TIDE_GAMES:
+            tide = tides.start_play(await self._repo.tide(connection, user_id), now, self._rng)
+            loss_streak = tides.count_loss_streak(
+                await self._repo.recent_payouts(connection, user_id, game)
+            )
+        state = HouseState(
+            profit_24h=await self._repo.profit_since(connection, user_id, now - house.HEAT_WINDOW),
+            phase=tide.phase if tide is not None else None,
+            loss_streak=loss_streak,
+            hangover=await self._repo.hangover(connection, user_id, game),
+        )
+        return state, tide
 
     async def scratch(self, user_id: int, ticket: Ticket, *, note: str) -> PlayResult:
         """Raspadinha: o resultado sai na compra; os botões só revelam as casas."""
@@ -247,15 +271,7 @@ class CasinoService:
             if bet > wallet:
                 raise EconomyError("insufficient", valor=bet, saldo=wallet, conta=Account.WALLET)
 
-            state = HouseState(
-                profit_24h=await self._repo.profit_since(
-                    connection, user_id, now - house.HEAT_WINDOW
-                ),
-                played_today=await self._repo.played_since(
-                    connection, user_id, game, day_start(now)
-                ),
-                hangover=await self._repo.hangover(connection, user_id, game),
-            )
+            state, tide = await self._house_state(connection, user_id, game, now)
             luck = house.luck_for(game, state, now)
             outcome = run(luck.factor, self._rng)
 
@@ -283,6 +299,10 @@ class CasinoService:
             await self._repo.record_play(
                 connection, user_id=user_id, game=game, bet=bet, payout=payout, now=now
             )
+            if tide is not None:
+                await self._repo.save_tide(
+                    connection, user_id, tides.after_play(tide, net, now, self._rng)
+                )
             await self._repo.set_hangover(
                 connection,
                 user_id,
@@ -320,15 +340,7 @@ class CasinoService:
             if bet > wallet:
                 raise EconomyError("insufficient", valor=bet, saldo=wallet, conta=Account.WALLET)
 
-            state = HouseState(
-                profit_24h=await self._repo.profit_since(
-                    connection, user_id, now - house.HEAT_WINDOW
-                ),
-                played_today=await self._repo.played_since(
-                    connection, user_id, game, day_start(now)
-                ),
-                hangover=await self._repo.hangover(connection, user_id, game),
-            )
+            state, tide = await self._house_state(connection, user_id, game, now)
             luck = house.luck_for(game, state, now)
 
             await self._economy.apply(
@@ -336,6 +348,9 @@ class CasinoService:
                 [Change(user_id, Account.WALLET, -bet, EntryKind.CASINO, uuid.uuid4(), note=note)],
             )
             game_id = await self._repo.insert_open_game(connection, user_id, game, bet, now)
+            if tide is not None:
+                # A sessão (e a fase) já conta a partir do começo do jogo.
+                await self._repo.save_tide(connection, user_id, tide)
 
         return OpenGame(
             id=game_id,
@@ -405,6 +420,15 @@ class CasinoService:
             await self._repo.record_play(
                 connection, user_id=game.user_id, game=row.game, bet=row.bet, payout=payout, now=now
             )
+            if row.game in TIDE_GAMES:
+                current_tide = tides.start_play(
+                    await self._repo.tide(connection, game.user_id), now, self._rng
+                )
+                await self._repo.save_tide(
+                    connection,
+                    game.user_id,
+                    tides.after_play(current_tide, payout - row.bet, now, self._rng),
+                )
             if row.game in house.HANGOVER:
                 current = await self._repo.hangover(connection, game.user_id, row.game)
                 await self._repo.set_hangover(
@@ -841,11 +865,12 @@ class CasinoService:
     async def house_view(self, user_id: int) -> HouseView:
         now = self._clock()
         profit = await self._repo.profit_since(None, user_id, now - house.HEAT_WINDOW)
-        today = day_start(now)
-        bait = {
-            game: not await self._repo.played_since(None, user_id, game, today)
-            for game in BAIT_GAMES
-        }
+        tide = await self._repo.tide(None, user_id)
+        streaks = {}
+        for game in SOLO_GAMES:
+            count = tides.count_loss_streak(await self._repo.recent_payouts(None, user_id, game))
+            if count:
+                streaks[game] = count
         hangovers = {
             game: hangover
             for game, hangover in (await self._repo.hangovers(user_id)).items()
@@ -854,7 +879,9 @@ class CasinoService:
         return HouseView(
             profit_24h=profit,
             heat=house.heat_factor(profit),
-            bait=bait,
+            tide=tide,
+            tide_active=tide is not None and not tides.session_ended(tide, now),
+            streaks=streaks,
             hangovers=hangovers,
             totals=await self._repo.totals(user_id),
         )
