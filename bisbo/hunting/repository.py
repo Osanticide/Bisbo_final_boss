@@ -104,8 +104,10 @@ class HuntingRepository:
             rank,
         )
 
-    async def get_equipment(self, user_id: int, equipment_id: int) -> Equipment | None:
-        row = await self._pool.fetchrow(
+    async def get_equipment(
+        self, user_id: int, equipment_id: int, connection: asyncpg.Connection | None = None
+    ) -> Equipment | None:
+        row = await (connection or self._pool).fetchrow(
             "SELECT * FROM hunter_equipment WHERE id = $1 AND user_id = $2;",
             equipment_id,
             user_id,
@@ -118,6 +120,14 @@ class HuntingRepository:
             user_id,
         )
         return [Equipment.from_record(row) for row in rows]
+
+    async def delete_equipment(
+        self, connection: asyncpg.Connection, user_id: int, equipment_id: int
+    ) -> None:
+        # Se estava equipado, a chave estrangeira deixa o espaço vazio (ON DELETE SET NULL).
+        await connection.execute(
+            "DELETE FROM hunter_equipment WHERE id = $1 AND user_id = $2;", equipment_id, user_id
+        )
 
     async def equip(self, connection: asyncpg.Connection, user_id: int, equipment: Equipment) -> None:
         column = "weapon_id" if equipment.kind == "weapon" else "armor_id"
@@ -143,6 +153,33 @@ class HuntingRepository:
             ON CONFLICT (user_id, item_key)
             DO UPDATE SET quantity = hunter_stock.quantity + EXCLUDED.quantity
             RETURNING quantity;
+            """,
+            user_id,
+            item_key,
+            quantity,
+        )
+
+    async def stock_quantity(self, connection: asyncpg.Connection, user_id: int, item_key: str) -> int:
+        value = await connection.fetchval(
+            "SELECT quantity FROM hunter_stock WHERE user_id = $1 AND item_key = $2 FOR UPDATE;",
+            user_id,
+            item_key,
+        )
+        return value or 0
+
+    async def set_stock(
+        self, connection: asyncpg.Connection, user_id: int, item_key: str, quantity: int
+    ) -> None:
+        if quantity <= 0:
+            await connection.execute(
+                "DELETE FROM hunter_stock WHERE user_id = $1 AND item_key = $2;", user_id, item_key
+            )
+            return
+        await connection.execute(
+            """
+            INSERT INTO hunter_stock (user_id, item_key, quantity)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (user_id, item_key) DO UPDATE SET quantity = EXCLUDED.quantity;
             """,
             user_id,
             item_key,

@@ -18,6 +18,7 @@ from bisbo.database.pool import Database
 from bisbo.economy.repository import EconomyRepository
 from bisbo.economy.service import EconomyService
 from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.emojis import sync_monster_emojis
 from bisbo.hunting.repository import HuntingRepository
 from bisbo.hunting.service import HuntingService
 from bisbo.jobs.repository import JobRepository
@@ -182,6 +183,19 @@ class BisboBot(commands.Bot):
             raise RuntimeError("O serviço do Monster Hunting ainda não foi iniciado.")
         return self._hunting
 
+    async def _sync_monster_emojis(self) -> None:
+        """Cria os emojis dos monstros que faltam (emojis do próprio aplicativo do bot).
+
+        Se o Discord recusar, o bot liga normalmente e as telas ficam sem os emojis.
+        """
+
+        try:
+            self.hunting.monster_emojis = await sync_monster_emojis(
+                self, list(self.hunting_catalog.monsters)
+            )
+        except Exception:  # noqa: BLE001 — emojis são enfeite, nunca motivo para não ligar
+            log.warning("Não consegui carregar os emojis dos monstros.", exc_info=True)
+
     async def handle_level_up(
         self,
         user_id: int,
@@ -331,6 +345,7 @@ class BisboBot(commands.Bot):
             bot_user_id=self.user.id,
         )
         self._hunting = HuntingService(self.hunting_catalog, HuntingRepository(self.db.pool))
+        await self._sync_monster_emojis()
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()
 

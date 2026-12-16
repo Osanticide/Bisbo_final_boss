@@ -36,9 +36,39 @@ class Equipment:
 
 
 @dataclass(frozen=True, slots=True)
+class EquipmentLine:
+    """Um equipamento (ou um grupo de iguais) com tudo o que as telas mostram.
+
+    O texto em português é montado na interface; aqui só ficam os dados.
+    """
+
+    equipment: Equipment  # o primeiro do grupo (é o que se equipa ou remove)
+    count: int  # quantos iguais (mesmo item e rank) a pessoa tem neste grupo
+    name: str  # nome do jogo, em inglês
+    monster: str  # nome do monstro para mostrar entre parênteses ("" = não mostra)
+    emoji: str  # emoji do monstro no Discord ("" = sem emoji)
+    type_name: str | None  # tipo da arma; None para armadura
+    type_short: str
+    tier: int
+    rank: int
+    starter: bool
+    equipped: bool
+    damage: int = 0  # arma
+    attribute: str = ""  # arma
+    hp: int = 0  # armadura
+    defense: int = 0  # armadura
+
+    @property
+    def is_weapon(self) -> bool:
+        return self.type_name is not None
+
+
+@dataclass(frozen=True, slots=True)
 class WeaponInfo:
     equipment_id: int
     name: str
+    monster: str
+    emoji: str
     type_key: str
     type_name: str
     type_short: str
@@ -53,6 +83,8 @@ class WeaponInfo:
 class ArmorInfo:
     equipment_id: int
     name: str
+    monster: str
+    emoji: str
     tier: int
     rank: int
     hp: int
@@ -78,6 +110,15 @@ class HunterSheet:
 
 
 @dataclass(frozen=True, slots=True)
+class EquipResult:
+    """O que mudou ao equipar: a linha do equipamento e a ficha antes e depois."""
+
+    line: EquipmentLine
+    before: HunterSheet
+    after: HunterSheet
+
+
+@dataclass(frozen=True, slots=True)
 class StockLine:
     key: str
     name: str
@@ -85,6 +126,7 @@ class StockLine:
     monster: str = ""  # só materiais
     game_rank: str = ""
     level: int = 0
+    emoji: str = ""
 
 
 @dataclass(frozen=True, slots=True)

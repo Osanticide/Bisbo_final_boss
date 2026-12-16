@@ -1,7 +1,10 @@
 """Telas do Monster Hunting em Components V2 (discord.py 2.6+).
 
-O container usa a cor de perfil da pessoa, como os embeds do bot. Os erros
-continuam em embed (vermelho/laranja), pela regra de exceções do bot.
+O container usa a cor de perfil da pessoa, como os embeds do bot. Os erros de
+comando continuam em embed (vermelho/laranja), pela regra de exceções do bot.
+
+As telas não falam com o banco: recebem funções do cog para carregar os dados e
+para agir (equipar, mudar a bolsa), e só desenham o resultado.
 """
 
 from __future__ import annotations
@@ -11,16 +14,21 @@ from collections.abc import Awaitable, Callable, Sequence
 import discord
 
 from bisbo.hunting.catalog import HuntingCatalog
-from bisbo.hunting.models import HunterSheet
+from bisbo.hunting.models import BagLine, HunterSheet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
 from bisbo.ui.embeds import error_embed
 
-VIEW_TIMEOUT = 180
+PANEL_TIMEOUT = 300  # telas com botões (inventário, bolsa, criação): 5 minutos
+SHEET_TIMEOUT = 3600  # botões da ficha pública: 1 hora
 
 
 def _container(color: discord.Color, *items: discord.ui.Item) -> discord.ui.Container:
     return discord.ui.Container(*items, accent_colour=color)
+
+
+def _emoji(text: str) -> discord.PartialEmoji | None:
+    return discord.PartialEmoji.from_str(text) if text else None
 
 
 def notice_view(texts: Texts, color: discord.Color, text: str) -> discord.ui.LayoutView:
@@ -37,57 +45,15 @@ def notice_view(texts: Texts, color: discord.Color, text: str) -> discord.ui.Lay
     return view
 
 
-def lines_view(
-    texts: Texts, color: discord.Color, title: str, lines: Sequence[str], *, intro: str = ""
-) -> discord.ui.LayoutView:
-    view = discord.ui.LayoutView(timeout=None)
-    items: list[discord.ui.Item] = [discord.ui.TextDisplay(title + (f"\n{intro}" if intro else ""))]
-    items.append(discord.ui.Separator())
-    items.append(discord.ui.TextDisplay("\n".join(lines)))
-    items.append(discord.ui.TextDisplay(texts.get("hunting.common.footer")))
-    view.add_item(_container(color, *items))
-    return view
-
-
-def sheet_view(
-    texts: Texts,
-    color: discord.Color,
-    sheet: HunterSheet,
-    member: discord.abc.User,
-    *,
-    headline: str | None = None,
-) -> discord.ui.LayoutView:
-    """A ficha do caçador (pública)."""
-
-    header, gear, footer = ht.sheet_blocks(texts, sheet, member.display_name)
-    if headline:
-        header = f"{headline}\n{header}"
-
-    view = discord.ui.LayoutView(timeout=None)
-    view.add_item(
-        _container(
-            color,
-            discord.ui.Section(
-                discord.ui.TextDisplay(header),
-                accessory=discord.ui.Thumbnail(member.display_avatar.url),
-            ),
-            discord.ui.Separator(),
-            discord.ui.TextDisplay(gear),
-            discord.ui.Separator(),
-            discord.ui.TextDisplay(f"{footer}\n{texts.get('hunting.common.footer')}"),
-        )
-    )
-    return view
-
-
 class OwnedLayout(discord.ui.LayoutView):
     """Tela com botões que só quem abriu pode usar."""
 
-    def __init__(self, texts: Texts, owner_id: int, *, timeout: float | None = VIEW_TIMEOUT):
+    def __init__(self, texts: Texts, owner_id: int, *, timeout: float | None = PANEL_TIMEOUT):
         super().__init__(timeout=timeout)
         self.texts = texts
         self.owner_id = owner_id
-        self.message: discord.InteractionMessage | None = None
+        self.message: discord.Message | discord.InteractionMessage | None = None
+        self.expired = False
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
         if interaction.user.id == self.owner_id:
@@ -102,8 +68,115 @@ class OwnedLayout(discord.ui.LayoutView):
         )
         return False
 
+    def _build(self) -> None:  # pragma: no cover - cada tela desenha a sua
+        raise NotImplementedError
 
-# --- /hunter profile create ------------------------------------------------------------------
+    async def on_timeout(self) -> None:
+        """Desliga os botões quando o tempo acaba (a mensagem fica como estava)."""
+
+        if self.message is None:
+            return
+        self.expired = True
+        self._build()
+        try:
+            await self.message.edit(view=self)
+        except discord.HTTPException:
+            pass
+
+
+# --- ficha -------------------------------------------------------------------------------------
+
+Opener = Callable[[discord.Interaction], Awaitable[None]]
+
+
+class SheetView(OwnedLayout):
+    """A ficha do caçador (pública). Na própria ficha, botões de Inventário e Bolsa."""
+
+    def __init__(
+        self,
+        texts: Texts,
+        color: discord.Color,
+        sheet: HunterSheet,
+        member: discord.abc.User,
+        *,
+        headline: str | None = None,
+        on_inventory: Opener | None = None,
+        on_bag: Opener | None = None,
+    ):
+        has_buttons = on_inventory is not None or on_bag is not None
+        super().__init__(texts, member.id, timeout=SHEET_TIMEOUT if has_buttons else None)
+        self.color = color
+        self.sheet = sheet
+        self.member = member
+        self.headline = headline
+        self.on_inventory = on_inventory
+        self.on_bag = on_bag
+        self._build()
+
+    def _build(self) -> None:
+        texts = self.texts
+        self.clear_items()
+        header, gear, footer = ht.sheet_blocks(texts, self.sheet, self.member.display_name)
+        if self.headline:
+            header = f"{self.headline}\n{header}"
+
+        items: list[discord.ui.Item] = [
+            discord.ui.Section(
+                discord.ui.TextDisplay(header),
+                accessory=discord.ui.Thumbnail(self.member.display_avatar.url),
+            ),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay(gear),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay(f"{footer}\n{texts.get('hunting.common.footer')}"),
+        ]
+
+        buttons = []
+        for label_key, opener in (
+            ("hunting.sheet.button_inventory", self.on_inventory),
+            ("hunting.sheet.button_bag", self.on_bag),
+        ):
+            if opener is None or self.expired:
+                continue
+            button = discord.ui.Button(label=texts.get(label_key), style=discord.ButtonStyle.secondary)
+            button.callback = opener  # type: ignore[method-assign]
+            buttons.append(button)
+        if buttons:
+            items.append(discord.ui.ActionRow(*buttons))
+
+        self.add_item(_container(self.color, *items))
+
+
+# --- sem ficha ---------------------------------------------------------------------------------
+
+
+class NoHunterView(OwnedLayout):
+    """Aviso de "você ainda não é caçador" com o botão que abre a criação da ficha."""
+
+    def __init__(self, texts: Texts, owner_id: int, color: discord.Color, on_create: Opener):
+        super().__init__(texts, owner_id)
+        self.color = color
+        self.on_create = on_create
+        self._build()
+
+    def _build(self) -> None:
+        self.clear_items()
+        items: list[discord.ui.Item] = [discord.ui.TextDisplay(self.texts.get("hunting.errors.no_hunter"))]
+        if not self.expired:
+            button = discord.ui.Button(
+                label=self.texts.get("hunting.errors.no_hunter_button"),
+                style=discord.ButtonStyle.success,
+            )
+            button.callback = self._create  # type: ignore[method-assign]
+            items.append(discord.ui.ActionRow(button))
+        self.add_item(_container(self.color, *items))
+
+    async def _create(self, interaction: discord.Interaction) -> None:
+        self.stop()
+        await self.on_create(interaction)
+
+
+# --- /hunter profile create --------------------------------------------------------------------
 
 CreateCallback = Callable[[discord.Interaction, str], Awaitable[None]]
 
@@ -142,20 +215,23 @@ class CreateHunterView(OwnedLayout):
                 )
                 for weapon_type in self.catalog.weapon_types.values()
             ],
+            disabled=self.expired,
         )
         select.callback = self._on_select  # type: ignore[method-assign]
+        self._select = select
 
         confirm = discord.ui.Button(
             label=texts.get("hunting.create.confirm"),
             style=discord.ButtonStyle.success,
-            disabled=self.selected is None,
+            disabled=self.expired or self.selected is None,
         )
         confirm.callback = self._on_confirm  # type: ignore[method-assign]
         cancel = discord.ui.Button(
-            label=texts.get("hunting.create.cancel"), style=discord.ButtonStyle.secondary
+            label=texts.get("hunting.create.cancel"),
+            style=discord.ButtonStyle.secondary,
+            disabled=self.expired,
         )
         cancel.callback = self._on_cancel  # type: ignore[method-assign]
-        self._select = select
 
         chosen = (
             ht.chosen_weapon(texts, self.catalog, self.selected)
@@ -208,27 +284,35 @@ class CreateHunterView(OwnedLayout):
             pass
 
 
-# --- /hunter inventory -----------------------------------------------------------------------
+# --- /hunter inventory -------------------------------------------------------------------------
 
 TABS = ("equipment", "materials", "items")
 
+InventoryData = tuple[dict[str, list[ht.InventoryEntry]], dict[str, int]]
+InventoryLoader = Callable[[], Awaitable[InventoryData]]
+EquipAction = Callable[[int], Awaitable[str]]
+
 
 class InventoryView(OwnedLayout):
-    """Inventário em abas (equipamentos, materiais, itens), 10 linhas por página."""
+    """Inventário em abas, 10 linhas por página, com o menu "Equipar…" na aba de equipamentos."""
 
     def __init__(
         self,
         texts: Texts,
         owner_id: int,
         color: discord.Color,
-        tabs: dict[str, list[str]],
+        data: InventoryData,
+        load: InventoryLoader,
+        equip: EquipAction,
     ):
         super().__init__(texts, owner_id)
         self.color = color
-        self.tabs = tabs
+        self.tabs, self.counts = data
+        self.load = load
+        self.equip = equip
         self.tab = "equipment"
         self.page = 0
-        self.expired = False
+        self.notice = ""
         self._build()
 
     @property
@@ -238,54 +322,72 @@ class InventoryView(OwnedLayout):
     def _build(self) -> None:
         texts = self.texts
         self.clear_items()
+        self.page = max(0, min(self.page, self.pages - 1))
 
-        lines = self.tabs[self.tab]
-        start = self.page * ht.PAGE_SIZE
-        body = "\n".join(lines[start : start + ht.PAGE_SIZE]) or texts.get(
+        entries = self.tabs[self.tab][self.page * ht.PAGE_SIZE : (self.page + 1) * ht.PAGE_SIZE]
+        body = "\n".join(entry.text for entry in entries) or texts.get(
             f"hunting.inventory.empty_{self.tab}"
         )
 
         tab_buttons = []
         for tab in TABS:
             button = discord.ui.Button(
-                label=texts.get(f"hunting.inventory.tab_{tab}"),
+                label=ht.tab_label(texts, tab, self.counts.get(tab, 0)),
                 style=discord.ButtonStyle.primary if tab == self.tab else discord.ButtonStyle.secondary,
                 disabled=self.expired or tab == self.tab,
             )
             button.callback = self._tab_callback(tab)  # type: ignore[method-assign]
             tab_buttons.append(button)
 
-        previous = discord.ui.Button(
-            emoji="◀️", style=discord.ButtonStyle.secondary, disabled=self.expired or self.page <= 0
-        )
-        previous.callback = self._page_callback(-1)  # type: ignore[method-assign]
-        following = discord.ui.Button(
-            emoji="▶️",
-            style=discord.ButtonStyle.secondary,
-            disabled=self.expired or self.page >= self.pages - 1,
-        )
-        following.callback = self._page_callback(1)  # type: ignore[method-assign]
+        items: list[discord.ui.Item] = [discord.ui.TextDisplay(texts.get("hunting.inventory.title"))]
+        if self.notice:
+            items.append(discord.ui.TextDisplay(self.notice))
+        items += [
+            discord.ui.ActionRow(*tab_buttons),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay(body),
+        ]
 
-        footer = [texts.get("hunting.inventory.page", pagina=self.page + 1, paginas=self.pages)]
-        if self.tab == "equipment":
-            footer.append(texts.get("hunting.inventory.hint"))
-
-        self.add_item(
-            _container(
-                self.color,
-                discord.ui.TextDisplay(texts.get("hunting.inventory.title")),
-                discord.ui.ActionRow(*tab_buttons),
-                discord.ui.Separator(),
-                discord.ui.TextDisplay(body),
-                discord.ui.TextDisplay("\n".join(footer)),
-                discord.ui.ActionRow(previous, following),
+        options = [entry.option for entry in entries if entry.option is not None]
+        if options and not self.expired:
+            select = discord.ui.Select(
+                placeholder=texts.get("hunting.inventory.equip_placeholder"),
+                options=[
+                    discord.SelectOption(
+                        label=option.label,
+                        value=option.value,
+                        description=option.description,
+                        emoji=_emoji(option.emoji),
+                    )
+                    for option in options
+                ],
             )
+            select.callback = self._equip_callback(select)  # type: ignore[method-assign]
+            items.append(discord.ui.ActionRow(select))
+
+        items.append(
+            discord.ui.TextDisplay(texts.get("hunting.inventory.page", pagina=self.page + 1, paginas=self.pages))
         )
+        if self.pages > 1:
+            previous = discord.ui.Button(
+                emoji="◀️", style=discord.ButtonStyle.secondary, disabled=self.expired or self.page <= 0
+            )
+            previous.callback = self._page_callback(-1)  # type: ignore[method-assign]
+            following = discord.ui.Button(
+                emoji="▶️",
+                style=discord.ButtonStyle.secondary,
+                disabled=self.expired or self.page >= self.pages - 1,
+            )
+            following.callback = self._page_callback(1)  # type: ignore[method-assign]
+            items.append(discord.ui.ActionRow(previous, following))
+
+        self.add_item(_container(self.color, *items))
 
     def _tab_callback(self, tab: str):
         async def callback(interaction: discord.Interaction) -> None:
             self.tab = tab
             self.page = 0
+            self.notice = ""
             self._build()
             await interaction.response.edit_message(view=self)
 
@@ -293,18 +395,137 @@ class InventoryView(OwnedLayout):
 
     def _page_callback(self, step: int):
         async def callback(interaction: discord.Interaction) -> None:
-            self.page = max(0, min(self.page + step, self.pages - 1))
+            self.page += step
+            self.notice = ""
             self._build()
             await interaction.response.edit_message(view=self)
 
         return callback
 
-    async def on_timeout(self) -> None:
-        if self.message is None:
-            return
-        self.expired = True
+    def _equip_callback(self, select: discord.ui.Select):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.notice = await self.equip(int(select.values[0]))
+            self.tabs, self.counts = await self.load()
+            self._build()
+            await interaction.response.edit_message(view=self)
+
+        return callback
+
+
+# --- /hunter bag -------------------------------------------------------------------------------
+
+BagLoader = Callable[[], Awaitable[list[BagLine]]]
+BagSetter = Callable[[str, int], Awaitable[str]]  # devolve um erro, ou "" se deu certo
+
+
+class BagView(OwnedLayout):
+    """Painel da bolsa: o que está nela, um menu para escolher o item e botões −1, +1, Máximo, Tirar."""
+
+    def __init__(
+        self,
+        texts: Texts,
+        owner_id: int,
+        color: discord.Color,
+        lines: list[BagLine],
+        load: BagLoader,
+        set_quantity: BagSetter,
+    ):
+        super().__init__(texts, owner_id)
+        self.color = color
+        self.lines = lines
+        self.load = load
+        self.set_quantity = set_quantity
+        self.selected: str | None = None
+        self.notice = ""
         self._build()
-        try:
-            await self.message.edit(view=self)
-        except discord.HTTPException:
-            pass
+
+    def _line(self, key: str | None) -> BagLine | None:
+        return next((line for line in self.lines if line.key == key), None)
+
+    def _build(self) -> None:
+        texts = self.texts
+        self.clear_items()
+
+        items: list[discord.ui.Item] = [
+            discord.ui.TextDisplay(f"{texts.get('hunting.bag.title')}\n{texts.get('hunting.bag.description')}"),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay(ht.bag_body(texts, self.lines)),
+        ]
+        if self.notice:
+            items.append(discord.ui.TextDisplay(self.notice))
+
+        if not self.expired and self.lines:
+            select = discord.ui.Select(
+                placeholder=texts.get("hunting.bag.select_placeholder"),
+                options=[
+                    discord.SelectOption(
+                        label=line.name[:100],
+                        value=line.key,
+                        description=texts.get("hunting.bag.option_description", **ht.bag_fields(line))[:100],
+                        default=line.key == self.selected,
+                    )
+                    for line in self.lines[:25]
+                ],
+            )
+            select.callback = self._select_callback(select)  # type: ignore[method-assign]
+            items.append(discord.ui.ActionRow(select))
+
+            current = self._line(self.selected)
+            if current is not None:
+                items.append(
+                    discord.ui.TextDisplay(texts.get("hunting.bag.selected", **ht.bag_fields(current)))
+                )
+                buttons = []
+                for label_key, target, disabled in (
+                    ("hunting.bag.button_minus", current.wanted - 1, current.wanted <= 0),
+                    ("hunting.bag.button_plus", current.wanted + 1, current.wanted >= current.limit),
+                    ("hunting.bag.button_max", current.limit, current.wanted >= current.limit),
+                    ("hunting.bag.button_clear", 0, current.wanted <= 0),
+                ):
+                    button = discord.ui.Button(
+                        label=texts.get(label_key),
+                        style=discord.ButtonStyle.secondary,
+                        disabled=disabled,
+                    )
+                    button.callback = self._set_callback(current.key, target)  # type: ignore[method-assign]
+                    buttons.append(button)
+                items.append(discord.ui.ActionRow(*buttons))
+
+        items.append(discord.ui.TextDisplay(texts.get("hunting.common.footer")))
+        self.add_item(_container(self.color, *items))
+
+    def _select_callback(self, select: discord.ui.Select):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.selected = select.values[0]
+            self.notice = ""
+            self._build()
+            await interaction.response.edit_message(view=self)
+
+        return callback
+
+    def _set_callback(self, key: str, quantity: int):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.notice = await self.set_quantity(key, quantity)
+            self.lines = await self.load()
+            self._build()
+            await interaction.response.edit_message(view=self)
+
+        return callback
+
+
+def lines_view(
+    texts: Texts, color: discord.Color, title: str, lines: Sequence[str], *, intro: str = ""
+) -> discord.ui.LayoutView:
+    """Lista simples num container (sem botões)."""
+
+    view = discord.ui.LayoutView(timeout=None)
+    view.add_item(
+        _container(
+            color,
+            discord.ui.TextDisplay(title + (f"\n{intro}" if intro else "")),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay("\n".join(lines)),
+            discord.ui.TextDisplay(texts.get("hunting.common.footer")),
+        )
+    )
+    return view

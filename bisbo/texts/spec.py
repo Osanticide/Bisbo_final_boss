@@ -461,18 +461,23 @@ SPEC: dict[str, frozenset[str]] = {
 
 # --- hunting.toml: Monster Hunting --------------------------------------------------------
 _HUNT_TIER = frozenset({"tier"})
+_HUNT_NAME = frozenset({"nome", "monstro"})
 _HUNT_DETAIL = frozenset({"tipo", "tier", "rank"})
 _HUNT_CHOSEN = frozenset({"arma", "tipo", "nome_pt", "estilo", "vida", "dano"})
-_HUNT_LINE_EQUIP = frozenset({"id", "nome", "detalhe"})
+_HUNT_LINE_EQUIP = frozenset(
+    {"nome", "quantidade", "detalhe", "dano", "atributo", "vida", "defesa", "equipado"}
+)
 _HUNT_LINE_MATERIAL = frozenset({"nome", "quantidade", "monstro", "rank", "nivel"})
+_HUNT_OPTION = frozenset({"detalhe", "dano", "vida", "defesa"})
+_HUNT_COMPARE = frozenset({"antes", "depois"})
 _HUNT_BAG = frozenset({"nome", "quantidade", "limite", "estoque"})
-_HUNT_CHOICE = frozenset({"nome", "monstro", "rank", "nivel", "tipo", "tier"})
+_HUNT_CHOICE = frozenset({"nome", "monstro", "rank", "nivel", "tipo", "tier", "quantidade"})
 _HUNT_STYLES = ("Bloqueio", "Esquiva", "Equilibrado")
 _HUNT_ERRORS_FIELDS = frozenset({"nome", "limite"})
 _HUNT_ERRORS = (
     "no_hunter", "member_no_hunter", "already_hunter", "unknown_weapon_type",
     "unknown_equipment", "already_equipped", "unknown_item", "inactive_item", "bag_full",
-    "not_in_bag", "invalid_quantity", "invalid_level", "not_yours",
+    "not_in_bag", "not_in_stock", "invalid_quantity", "invalid_level", "not_yours",
 )
 
 SPEC.update(
@@ -484,6 +489,9 @@ SPEC.update(
         "hunting.common.tier_tempered": _NONE,
         "hunting.common.region_wilds": _NONE,
         "hunting.common.list_and": _NONE,
+        "hunting.common.name": _HUNT_NAME,
+        "hunting.common.name_monster": _HUNT_NAME,
+        "hunting.common.name_plain_monster": _HUNT_NAME,
         "hunting.channel.wrong": frozenset({"canal"}),
         "hunting.channel.unset": _NONE,
         "hunting.detail.weapon": _HUNT_DETAIL,
@@ -515,38 +523,60 @@ SPEC.update(
         "hunting.sheet.no_resists": _NONE,
         "hunting.sheet.stats": frozenset({"vida", "reducao"}),
         "hunting.sheet.counts": frozenset({"equipamentos", "materiais"}),
+        "hunting.sheet.button_inventory": _NONE,
+        "hunting.sheet.button_bag": _NONE,
         "hunting.inventory.title": _NONE,
-        "hunting.inventory.tab_equipment": _NONE,
-        "hunting.inventory.tab_materials": _NONE,
-        "hunting.inventory.tab_items": _NONE,
-        "hunting.inventory.line_equipment": _HUNT_LINE_EQUIP,
-        "hunting.inventory.line_equipped": _HUNT_LINE_EQUIP,
+        "hunting.inventory.tab_equipment": frozenset({"quantidade"}),
+        "hunting.inventory.tab_materials": frozenset({"quantidade"}),
+        "hunting.inventory.tab_items": frozenset({"quantidade"}),
+        "hunting.inventory.line_weapon": _HUNT_LINE_EQUIP,
+        "hunting.inventory.line_armor": _HUNT_LINE_EQUIP,
+        "hunting.inventory.count": frozenset({"quantidade"}),
+        "hunting.inventory.equipped_mark": _NONE,
+        "hunting.inventory.attribute": frozenset({"atributo"}),
         "hunting.inventory.line_material": _HUNT_LINE_MATERIAL,
         "hunting.inventory.line_item": frozenset({"nome", "quantidade"}),
         "hunting.inventory.empty_equipment": _NONE,
         "hunting.inventory.empty_materials": _NONE,
         "hunting.inventory.empty_items": _NONE,
         "hunting.inventory.page": _PAGES,
-        "hunting.inventory.hint": _NONE,
+        "hunting.inventory.equip_placeholder": _NONE,
+        "hunting.inventory.option_weapon": _HUNT_OPTION,
+        "hunting.inventory.option_armor": _HUNT_OPTION,
         "hunting.equip.done": frozenset({"nome", "detalhe"}),
+        "hunting.equip.compare_damage": _HUNT_COMPARE,
+        "hunting.equip.compare_hp": _HUNT_COMPARE,
+        "hunting.equip.compare_defense": _HUNT_COMPARE,
         "hunting.bag.title": _NONE,
         "hunting.bag.description": _NONE,
+        "hunting.bag.empty": _NONE,
         "hunting.bag.line": _HUNT_BAG,
         "hunting.bag.line_short": _HUNT_BAG,
         "hunting.bag.added": _HUNT_BAG,
         "hunting.bag.removed": _HUNT_BAG,
         "hunting.bag.choice": frozenset({"nome", "limite"}),
+        "hunting.bag.select_placeholder": _NONE,
+        "hunting.bag.option_description": _HUNT_BAG,
+        "hunting.bag.selected": _HUNT_BAG,
+        "hunting.bag.button_minus": _NONE,
+        "hunting.bag.button_plus": _NONE,
+        "hunting.bag.button_max": _NONE,
+        "hunting.bag.button_clear": _NONE,
         "hunting.test.not_owner": _NONE,
         "hunting.test.cp": frozenset({"membro", "nome", "valor"}),
         "hunting.test.item": frozenset({"membro", "nome", "quantidade", "item", "total"}),
+        "hunting.test.item_removed": frozenset({"membro", "nome", "quantidade", "item", "total"}),
         "hunting.test.equipment": frozenset({"membro", "nome", "equipamento"}),
+        "hunting.test.equipment_removed": frozenset({"membro", "nome", "equipamento"}),
         "hunting.test.level": frozenset({"membro", "nome", "nivel"}),
         "hunting.test.reset": frozenset({"membro", "nome"}),
         "hunting.test.choice_item": _HUNT_CHOICE,
         "hunting.test.choice_material": _HUNT_CHOICE,
         "hunting.test.choice_weapon": _HUNT_CHOICE,
         "hunting.test.choice_armor": _HUNT_CHOICE,
+        "hunting.test.choice_owned": _HUNT_CHOICE,
         "hunting.errors.title": _NONE,
+        "hunting.errors.no_hunter_button": _NONE,
         **{f"hunting.errors.{key}": _HUNT_ERRORS_FIELDS for key in _HUNT_ERRORS},
     }
 )
@@ -590,7 +620,13 @@ LIMITS: dict[str, int] = {
     "hunting.create.option_description": 100,
     "hunting.create.confirm": 80,
     "hunting.create.cancel": 80,
-    "hunting.inventory.tab_equipment": 80,
-    "hunting.inventory.tab_materials": 80,
-    "hunting.inventory.tab_items": 80,
+    "hunting.sheet.button_inventory": 80,
+    "hunting.sheet.button_bag": 80,
+    "hunting.inventory.equip_placeholder": 150,
+    "hunting.bag.select_placeholder": 150,
+    "hunting.bag.button_minus": 80,
+    "hunting.bag.button_plus": 80,
+    "hunting.bag.button_max": 80,
+    "hunting.bag.button_clear": 80,
+    "hunting.errors.no_hunter_button": 80,
 }

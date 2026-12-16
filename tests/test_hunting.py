@@ -204,12 +204,28 @@ class FakeRepository:
         )
         return equipment_id
 
-    async def get_equipment(self, user_id, equipment_id):
+    async def get_equipment(self, user_id, equipment_id, connection=None):
         equipment = self.equipment.get(equipment_id)
         return equipment if equipment and equipment.user_id == user_id else None
 
     async def list_equipment(self, user_id):
         return [e for e in self.equipment.values() if e.user_id == user_id]
+
+    async def delete_equipment(self, connection, user_id, equipment_id):
+        self.equipment.pop(equipment_id, None)
+        for column in ("weapon_id", "armor_id"):
+            if self.hunters[user_id][column] == equipment_id:
+                self.hunters[user_id][column] = None
+
+    async def stock_quantity(self, connection, user_id, item_key):
+        return self.stocks.get(user_id, {}).get(item_key, 0)
+
+    async def set_stock(self, connection, user_id, item_key, quantity):
+        stock = self.stocks.setdefault(user_id, {})
+        if quantity <= 0:
+            stock.pop(item_key, None)
+        else:
+            stock[item_key] = quantity
 
     async def equip(self, connection, user_id, equipment):
         column = "weapon_id" if equipment.kind == "weapon" else "armor_id"
@@ -272,13 +288,19 @@ def test_tipo_de_arma_invalido(service):
 
 def test_equipar(service):
     run(service.create(1, "bow"))
-    name = run(service.give_equipment(1, "weapon:chatacabra_baixo_sword_and_shield", 2))
-    assert name == CATALOG.weapons["chatacabra_baixo_sword_and_shield"].names[1]
+    line = run(service.give_equipment(1, "weapon:chatacabra_baixo_sword_and_shield", 2))
+    name = CATALOG.weapons["chatacabra_baixo_sword_and_shield"].names[1]
+    assert line.name == name and line.monster == "Chatacabra"
 
     choices = run(service.equip_choices(1))
     assert [c.name for c in choices] == [name]
-    line = run(service.equip(1, choices[0].equipment.id))
-    assert line.equipped and line.rank == 2
+    result = run(service.equip(1, choices[0].equipment.id))
+    assert result.line.equipped and result.line.rank == 2
+    assert result.before.weapon.damage == 210 and result.after.weapon.damage == rules.weapon_damage(1, 2)
+
+    message = ht.equip_message(TEXTS, result.line, result.before, result.after)
+    assert "(Chatacabra)" in message and "Dano 210 → **360**" in message
+    assert "Vida" in message  # o Arco tira 15% da vida; a Espada e Escudo, 5%
 
     sheet = run(service.sheet(1))
     assert sheet.weapon.name == name and sheet.weapon.damage == rules.weapon_damage(1, 2)
@@ -291,10 +313,53 @@ def test_equipar(service):
     assert error.value.key == "unknown_equipment"
 
 
+def test_nome_do_monstro_entre_parenteses(service):
+    assert service.weapon_monster_label("rathalos") == "Rathalos"
+    assert service.armor_monster_label("congalala", "Conga") == "Congalala"
+    assert service.armor_monster_label("rathalos", "Rathalos α") == ""
+    assert service.armor_monster_label("yian_kut_ku", "Kut-Ku") == "Yian Kut-Ku"
+    assert ht.display_name(TEXTS, "Red Wing I", "Rathalos") == "**Red Wing I** (Rathalos)"
+    assert ht.display_name(TEXTS, "Hope", "") == "**Hope**"
+    assert ht.display_name(TEXTS, "X", "Y", "<:mh_y:1>") == "<:mh_y:1> **X** (Y)"
+    assert ht.plain_name(TEXTS, "Red Wing I", "Rathalos") == "Red Wing I (Rathalos)"
+
+
+def test_emoji_aparece_nas_telas(service):
+    service.monster_emojis = {"chatacabra": "<:mh_chatacabra:1>"}
+    run(service.create(1, "lance"))
+    line = run(service.give_equipment(1, "weapon:chatacabra_baixo_hammer", 1))
+    assert line.emoji == "<:mh_chatacabra:1>"
+    run(service.give_stock(1, "chatacabra_baixo_1", 2))
+    entry = ht.stock_entries(TEXTS, run(service.stock_lines(1, materials=True)), materials=True)[0]
+    assert entry.text.startswith("<:mh_chatacabra:1> **")
+    option = ht.equip_option(TEXTS, line)
+    assert option.emoji == "<:mh_chatacabra:1>" and "<:" not in option.label
+
+
+def test_inventario_agrupa_e_ordena(service):
+    run(service.create(1, "great_sword"))
+    for _ in range(2):
+        run(service.give_equipment(1, "weapon:chatacabra_baixo_hammer", 1))
+    run(service.give_equipment(1, "weapon:rathalos_alto_great_sword", 3))
+    run(service.give_equipment(1, "armor:chatacabra_baixo", 2))
+
+    lines = run(service.equipment_lines(1))
+    # Equipados primeiro (arma, armadura), depois armas do mais forte para o mais fraco, depois armaduras.
+    assert [line.equipped for line in lines[:2]] == [True, True]
+    rest = lines[2:]
+    assert [line.is_weapon for line in rest] == [True, True, False]
+    assert rest[0].damage > rest[1].damage and rest[1].count == 2
+
+    entries = ht.equipment_entries(TEXTS, lines)
+    assert entries[0].option is None and "✅ equipado" in entries[0].text
+    assert " ×2 " in entries[3].text and "⚔️ 300" in entries[3].text
+    assert "❤️" in entries[4].text and entries[4].option is not None
+
+
 def test_armadura_de_monstro_mostra_resistencias(service):
     run(service.create(1, "lance"))
     run(service.give_equipment(1, "armor:chatacabra_baixo", 3))
-    armor_id = [c for c in run(service.equip_choices(1))][0].equipment.id
+    armor_id = run(service.equip_choices(1))[0].equipment.id
     run(service.equip(1, armor_id))
     sheet = run(service.sheet(1))
     assert (sheet.armor.hp, sheet.armor.defense) == (605, 30)
@@ -313,6 +378,8 @@ def test_bolsa_respeita_o_limite(service):
 
     run(service.give_stock(1, "potion", 2))
     lines = {l.key: l for l in run(service.bag_lines(1))}
+    assert set(lines) == {"potion"}  # a bolsa mostra só o que está nela
+    assert len(run(service.bag_lines(1, only_filled=False))) == 5
     assert lines["potion"].in_stock == 2
     assert "não cobre" in ht.bag_line(TEXTS, lines["potion"])
 
@@ -338,7 +405,7 @@ def test_comandos_de_teste(service):
 
     materials = run(service.stock_lines(1, materials=True))
     assert [m.quantity for m in materials] == [5]
-    text = ht.stock_lines(TEXTS, materials, materials=True)[0]
+    text = ht.stock_entries(TEXTS, materials, materials=True)[0].text
     assert "Rank Baixo" in text and "material 1" in text
 
     run(service.set_level(1, 30))
@@ -355,8 +422,79 @@ def test_comandos_de_teste(service):
 def test_rotulos_de_sugestao_cabem_no_discord(service):
     for choice in service.stock_choices():
         assert len(ht.stock_choice_label(TEXTS, choice)) <= 100
-    for _value, name, type_short, tier in service.equipment_catalog():
-        assert len(ht.equipment_choice_label(TEXTS, name, type_short, tier)) <= 100
+    for _value, name, monster, type_short, tier in service.equipment_catalog():
+        assert len(ht.equipment_choice_label(TEXTS, name, monster, type_short, tier)) <= 100
+
+
+def test_bolsa_pelo_painel(service):
+    run(service.create(1, "bow"))
+    assert ht.bag_body(TEXTS, run(service.bag_lines(1, only_filled=False))).startswith("A bolsa está vazia")
+    assert run(service.bag_set(1, "potion", 99)).wanted == 4  # nunca passa do limite
+    assert run(service.bag_set(1, "potion", -3)).wanted == 0
+    run(service.bag_set(1, "antidote", 1))
+    body = ht.bag_body(TEXTS, run(service.bag_lines(1, only_filled=False)))
+    assert "Antidote" in body and "Potion" not in body
+
+
+def test_comandos_de_remover(service):
+    run(service.create(1, "hammer"))
+    run(service.give_stock(1, "chatacabra_baixo_1", 5))
+    assert run(service.take_stock(1, "chatacabra_baixo_1", 2))[1:] == (2, 3)
+    assert run(service.take_stock(1, "chatacabra_baixo_1", None))[1:] == (3, 0)
+    with pytest.raises(HuntingError) as error:
+        run(service.take_stock(1, "chatacabra_baixo_1", 1))
+    assert error.value.key == "not_in_stock"
+
+    owned = run(service.owned_equipment(1))
+    weapon = next(line for line in owned if line.is_weapon)
+    removed = run(service.take_equipment(1, weapon.equipment.id))
+    assert removed.name == weapon.name
+    assert run(service.sheet(1)).weapon is None  # estava equipada: a ficha fica sem arma
+
+
+# --- emojis --------------------------------------------------------------------------------------
+
+
+def test_todos_os_monstros_tem_icone():
+    import struct
+
+    from bisbo.hunting.emojis import emoji_name, icon_path
+
+    for key in CATALOG.monsters:
+        path = icon_path(key)
+        assert path.exists(), key
+        data = path.read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
+        assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
+        assert len(emoji_name(key)) <= 32
+
+
+def test_sincroniza_emojis(tmp_path):
+    from bisbo.hunting.emojis import sync_monster_emojis
+
+    (tmp_path / "rathalos.png").write_bytes(b"png")
+
+    class Emoji:
+        def __init__(self, name, emoji_id):
+            self.name, self.id = name, emoji_id
+
+        def __str__(self):
+            return f"<:{self.name}:{self.id}>"
+
+    class Client:
+        created = []
+
+        async def fetch_application_emojis(self):
+            return [Emoji("mh_chatacabra", 1)]
+
+        async def create_application_emoji(self, *, name, image):
+            self.created.append(name)
+            return Emoji(name, 2)
+
+    client = Client()
+    result = run(sync_monster_emojis(client, ["chatacabra", "rathalos", "gypceros"], tmp_path))
+    assert result == {"chatacabra": "<:mh_chatacabra:1>", "rathalos": "<:mh_rathalos:2>"}
+    assert client.created == ["mh_rathalos"]  # o que já existe não é recriado; sem ícone, fica sem
 
 
 def test_canal_de_cacada_no_env(monkeypatch, tmp_path):

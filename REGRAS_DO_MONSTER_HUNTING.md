@@ -21,6 +21,7 @@ respostas que já demos, para servir de modelo.
 | Dados brutos, regras de adaptação e base provisória | `ferramentas/mhdados/` e a pasta `mh_dados/` | Claude escreve o código; Henrique roda |
 | Dados que o bot usa | catálogos TOML em `bisbo/catalog/monster_hunting/` | **gerados** por `python -m mhdados catalogo`, nunca editados à mão |
 | Decisões fixas do gerador (tipos de arma, itens da bolsa) | `ferramentas/mhdados/catalogo.py` | Claude, depois que o Henrique decide |
+| Ícones dos monstros (viram emojis do bot ao ligar) | `bisbo/assets/monster_icons/<chave>.png`, 128×128, menos de 256 KB | Claude, a partir dos ícones do Estúdio |
 | Regras escondidas | `REGRAS_DA_CASA.txt` | Claude, junto com o código |
 
 Regras:

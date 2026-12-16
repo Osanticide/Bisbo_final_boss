@@ -10,11 +10,13 @@ import logging
 from dataclasses import dataclass
 
 from bisbo.hunting import rules
-from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.catalog import HuntingCatalog, Item
 from bisbo.hunting.models import (
     ArmorInfo,
     BagLine,
     Equipment,
+    EquipmentLine,
+    EquipResult,
     Hunter,
     HunterSheet,
     StockLine,
@@ -35,19 +37,6 @@ class HuntingError(Exception):
 
 
 @dataclass(frozen=True, slots=True)
-class EquipmentLine:
-    """Um equipamento com o que as listas precisam (o texto é montado na interface)."""
-
-    equipment: Equipment
-    name: str
-    type_name: str | None  # tipo da arma; None para armadura
-    tier: int
-    rank: int
-    starter: bool
-    equipped: bool = False
-
-
-@dataclass(frozen=True, slots=True)
 class StockChoice:
     key: str
     name: str
@@ -61,6 +50,29 @@ class HuntingService:
     def __init__(self, catalog: HuntingCatalog, repository: HuntingRepository):
         self.catalog = catalog
         self._repository = repository
+        # Emoji de cada monstro no Discord (chave do monstro -> "<:mh_x:123>").
+        # Preenchido pelo bot ao ligar; vazio, as telas simplesmente não mostram emoji.
+        self.monster_emojis: dict[str, str] = {}
+
+    # --- nomes -----------------------------------------------------------------------------------
+
+    def _monster_name(self, key: str) -> str:
+        monster = self.catalog.monsters.get(key)
+        return monster.name if monster else ""
+
+    def weapon_monster_label(self, monster_key: str) -> str:
+        """Armas de monstro sempre mostram o monstro entre parênteses."""
+
+        return self._monster_name(monster_key)
+
+    def armor_monster_label(self, monster_key: str, armor_name: str) -> str:
+        """Armaduras só mostram o monstro quando o nome não traz o nome inteiro dele."""
+
+        name = self._monster_name(monster_key)
+        return "" if not name or name.lower() in armor_name.lower() else name
+
+    def emoji_for(self, monster_key: str) -> str:
+        return self.monster_emojis.get(monster_key, "")
 
     # --- ficha -----------------------------------------------------------------------------------
 
@@ -125,6 +137,8 @@ class HuntingService:
         return WeaponInfo(
             equipment_id=equipment.id,
             name=line.name_for(equipment.rank),
+            monster=self.weapon_monster_label(line.monster),
+            emoji=self.emoji_for(line.monster),
             type_key=line.type_key,
             type_name=weapon_type.name,
             type_short=weapon_type.short,
@@ -145,6 +159,8 @@ class HuntingService:
         return ArmorInfo(
             equipment_id=equipment.id,
             name=line.name,
+            monster=self.armor_monster_label(line.monster, line.name),
+            emoji=self.emoji_for(line.monster),
             tier=line.tier,
             rank=equipment.rank,
             hp=stats.hp,
@@ -156,31 +172,61 @@ class HuntingService:
 
     # --- inventário ------------------------------------------------------------------------------
 
-    def describe_equipment(self, equipment: Equipment, *, equipped: bool = False) -> EquipmentLine:
+    def describe_equipment(
+        self, equipment: Equipment, *, equipped: bool = False, count: int = 1
+    ) -> EquipmentLine:
         if equipment.kind == "weapon":
-            line = self.catalog.weapons.get(equipment.item_key)
-            if line is not None:
+            info = self.weapon_info(equipment)
+            if info is not None:
                 return EquipmentLine(
-                    equipment, line.name_for(equipment.rank),
-                    self.catalog.weapon_types[line.type_key].name,
-                    line.tier, equipment.rank, line.is_starter, equipped,
+                    equipment=equipment, count=count, name=info.name, monster=info.monster,
+                    emoji=info.emoji, type_name=info.type_name, type_short=info.type_short,
+                    tier=info.tier, rank=info.rank, starter=info.starter, equipped=equipped,
+                    damage=info.damage, attribute=info.attribute,
                 )
         else:
-            line = self.catalog.armors.get(equipment.item_key)
-            if line is not None:
+            info = self.armor_info(equipment)
+            if info is not None:
                 return EquipmentLine(
-                    equipment, line.name, None, line.tier, equipment.rank, line.is_starter, equipped
+                    equipment=equipment, count=count, name=info.name, monster=info.monster,
+                    emoji=info.emoji, type_name=None, type_short="", tier=info.tier,
+                    rank=info.rank, starter=info.starter, equipped=equipped, hp=info.hp,
+                    defense=info.defense,
                 )
         # Item que saiu do catálogo (não deveria acontecer: identificadores não somem).
-        return EquipmentLine(equipment, equipment.item_key, None, 1, equipment.rank, False, equipped)
+        return EquipmentLine(
+            equipment=equipment, count=count, name=equipment.item_key, monster="", emoji="",
+            type_name=None, type_short="", tier=1, rank=equipment.rank, starter=False,
+            equipped=equipped,
+        )
+
+    def _grouped(self, equipment: list[Equipment], equipped_ids: set[int | None]) -> list[EquipmentLine]:
+        """Agrupa iguais (mesmo item e rank) e ordena: equipados, depois armas e armaduras
+        do mais forte para o mais fraco. O equipado nunca entra num grupo."""
+
+        equipped: list[EquipmentLine] = []
+        groups: dict[tuple[str, str, int], list[Equipment]] = {}
+        for item in sorted(equipment, key=lambda e: e.id):
+            if item.id in equipped_ids:
+                equipped.append(self.describe_equipment(item, equipped=True))
+            else:
+                groups.setdefault((item.kind, item.item_key, item.rank), []).append(item)
+
+        rest = [self.describe_equipment(items[0], count=len(items)) for items in groups.values()]
+        equipped.sort(key=lambda line: not line.is_weapon)
+        rest.sort(
+            key=lambda line: (
+                not line.is_weapon,
+                -(line.damage if line.is_weapon else line.hp),
+                line.name,
+            )
+        )
+        return equipped + rest
 
     async def equipment_lines(self, user_id: int) -> list[EquipmentLine]:
         hunter = await self.require_hunter(user_id)
-        equipped = {hunter.weapon_id, hunter.armor_id}
-        return [
-            self.describe_equipment(equipment, equipped=equipment.id in equipped)
-            for equipment in await self._repository.list_equipment(user_id)
-        ]
+        equipment = await self._repository.list_equipment(user_id)
+        return self._grouped(equipment, {hunter.weapon_id, hunter.armor_id})
 
     async def stock_lines(self, user_id: int, *, materials: bool) -> list[StockLine]:
         await self.require_hunter(user_id)
@@ -191,12 +237,10 @@ class HuntingService:
                 material = self.catalog.materials.get(key)
                 if material is None:
                     continue
-                monster = self.catalog.monsters.get(material.monster)
                 lines.append(
                     StockLine(
-                        key, material.name, quantity,
-                        monster.name if monster else material.monster,
-                        material.game_rank, material.level,
+                        key, material.name, quantity, self._monster_name(material.monster),
+                        material.game_rank, material.level, self.emoji_for(material.monster),
                     )
                 )
             order = list(self.catalog.materials)
@@ -211,7 +255,8 @@ class HuntingService:
 
     # --- equipar ---------------------------------------------------------------------------------
 
-    async def equip(self, user_id: int, equipment_id: int) -> EquipmentLine:
+    async def equip(self, user_id: int, equipment_id: int) -> EquipResult:
+        before = await self.sheet(user_id)
         async with self._repository.transaction() as connection:
             hunter = await self._repository.lock_hunter(connection, user_id)
             if hunter is None:
@@ -223,30 +268,30 @@ class HuntingService:
             if equipment.id in (hunter.weapon_id, hunter.armor_id):
                 raise HuntingError("already_equipped", nome=line.name)
             await self._repository.equip(connection, user_id, equipment)
-        return line
+        return EquipResult(line=line, before=before, after=await self.sheet(user_id))
 
     async def equip_choices(self, user_id: int) -> list[EquipmentLine]:
-        """O que a pessoa tem e ainda não está equipado (para as sugestões do /hunter equip)."""
+        """O que a pessoa tem e ainda não está equipado, agrupado e ordenado."""
 
         hunter = await self._repository.get_hunter(user_id)
         if hunter is None:
             return []
-        return [
-            self.describe_equipment(equipment)
-            for equipment in await self._repository.list_equipment(user_id)
-            if equipment.id not in (hunter.weapon_id, hunter.armor_id)
-        ]
+        equipped = {hunter.weapon_id, hunter.armor_id}
+        equipment = [e for e in await self._repository.list_equipment(user_id) if e.id not in equipped]
+        return self._grouped(equipment, set())
 
     # --- bolsa -----------------------------------------------------------------------------------
 
-    async def bag_lines(self, user_id: int) -> list[BagLine]:
+    async def bag_lines(self, user_id: int, *, only_filled: bool = True) -> list[BagLine]:
+        """A bolsa. only_filled=True: só o que está nela; False: todos os itens da bolsa."""
+
         await self.require_hunter(user_id)
         bag = await self._repository.bag(user_id)
         stock = await self._repository.stock(user_id)
         return [
             BagLine(item.key, item.name, bag.get(item.key, 0), item.bag_limit, stock.get(item.key, 0))
             for item in self.catalog.items.values()
-            if item.active or bag.get(item.key)
+            if (bag.get(item.key) if only_filled else (item.active or bag.get(item.key)))
         ]
 
     async def bag_add(self, user_id: int, item_key: str, amount: int) -> BagLine:
@@ -263,8 +308,7 @@ class HuntingService:
             new = rules.bag_add(current, amount, item.bag_limit)
             await self._repository.set_bag(connection, user_id, item.key, new)
 
-        stock = await self._repository.stock(user_id)
-        return BagLine(item.key, item.name, new, item.bag_limit, stock.get(item.key, 0))
+        return await self._bag_line(user_id, item, new)
 
     async def bag_remove(self, user_id: int, item_key: str, amount: int | None) -> BagLine:
         item = self._bag_item(item_key)
@@ -280,10 +324,24 @@ class HuntingService:
             new = rules.bag_remove(current, amount)
             await self._repository.set_bag(connection, user_id, item.key, new)
 
-        stock = await self._repository.stock(user_id)
-        return BagLine(item.key, item.name, new, item.bag_limit, stock.get(item.key, 0))
+        return await self._bag_line(user_id, item, new)
 
-    def _bag_item(self, item_key: str):
+    async def bag_set(self, user_id: int, item_key: str, quantity: int) -> BagLine:
+        """Define a quantidade na bolsa de uma vez (painel da bolsa), entre 0 e o limite."""
+
+        item = self._bag_item(item_key)
+        new = max(0, min(quantity, item.bag_limit))
+        async with self._repository.transaction() as connection:
+            if await self._repository.lock_hunter(connection, user_id) is None:
+                raise HuntingError("no_hunter")
+            await self._repository.set_bag(connection, user_id, item.key, new)
+        return await self._bag_line(user_id, item, new)
+
+    async def _bag_line(self, user_id: int, item: Item, quantity: int) -> BagLine:
+        stock = await self._repository.stock(user_id)
+        return BagLine(item.key, item.name, quantity, item.bag_limit, stock.get(item.key, 0))
+
+    def _bag_item(self, item_key: str) -> Item:
         item = self.catalog.items.get(item_key)
         if item is None:
             raise HuntingError("unknown_item")
@@ -291,7 +349,7 @@ class HuntingService:
             raise HuntingError("inactive_item", nome=item.name)
         return item
 
-    def bag_items(self):
+    def bag_items(self) -> list[Item]:
         return [item for item in self.catalog.items.values() if item.active]
 
     # --- comandos de teste (só o dono do bot) ----------------------------------------------------
@@ -301,28 +359,44 @@ class HuntingService:
 
         choices = [StockChoice(item.key, item.name, True) for item in self.catalog.items.values()]
         for material in self.catalog.materials.values():
-            monster = self.catalog.monsters.get(material.monster)
             choices.append(
                 StockChoice(
                     material.key, material.name, False,
-                    monster.name if monster else material.monster,
-                    material.game_rank, material.level,
+                    self._monster_name(material.monster), material.game_rank, material.level,
                 )
             )
         return choices
 
-    def equipment_catalog(self) -> list[tuple[str, str, str | None, int]]:
-        """(escolha, nome, tipo da arma ou None, tier) de toda arma e armadura do catálogo."""
+    async def owned_stock_choices(self, user_id: int) -> list[tuple[StockChoice, int]]:
+        """Materiais e itens que a pessoa tem (para o /hunter test remove-item)."""
 
-        out: list[tuple[str, str, str | None, int]] = []
+        stock = await self._repository.stock(user_id)
+        return [(choice, stock[choice.key]) for choice in self.stock_choices() if choice.key in stock]
+
+    def equipment_catalog(self) -> list[tuple[str, str, str, str | None, int]]:
+        """(escolha, nome, monstro, tipo da arma ou None, tier) de toda arma e armadura."""
+
+        out: list[tuple[str, str, str, str | None, int]] = []
         for weapon in self.catalog.weapons.values():
             out.append(
-                (f"weapon:{weapon.key}", weapon.names[0],
+                (f"weapon:{weapon.key}", weapon.names[0], self.weapon_monster_label(weapon.monster),
                  self.catalog.weapon_types[weapon.type_key].short, weapon.tier)
             )
         for armor in self.catalog.armors.values():
-            out.append((f"armor:{armor.key}", armor.name, None, armor.tier))
+            out.append(
+                (f"armor:{armor.key}", armor.name,
+                 self.armor_monster_label(armor.monster, armor.name), None, armor.tier)
+            )
         return out
+
+    async def owned_equipment(self, user_id: int) -> list[EquipmentLine]:
+        """Tudo o que a pessoa tem, agrupado (para o /hunter test remove-equipment)."""
+
+        hunter = await self._repository.get_hunter(user_id)
+        if hunter is None:
+            return []
+        equipment = await self._repository.list_equipment(user_id)
+        return self._grouped(equipment, {hunter.weapon_id, hunter.armor_id})
 
     async def give_stock(self, user_id: int, item_key: str, amount: int) -> tuple[str, int]:
         if not self.catalog.is_stock_key(item_key):
@@ -335,7 +409,27 @@ class HuntingService:
             total = await self._repository.add_stock(connection, user_id, item_key, amount)
         return self.catalog.stock_name(item_key), total
 
-    async def give_equipment(self, user_id: int, choice: str, rank: int) -> str:
+    async def take_stock(
+        self, user_id: int, item_key: str, amount: int | None
+    ) -> tuple[str, int, int]:
+        """Tira do estoque (None tira tudo). Devolve (nome, quanto saiu, quanto sobrou)."""
+
+        if not self.catalog.is_stock_key(item_key):
+            raise HuntingError("unknown_item")
+        if amount is not None and amount < 1:
+            raise HuntingError("invalid_quantity")
+        name = self.catalog.stock_name(item_key)
+        async with self._repository.transaction() as connection:
+            if await self._repository.lock_hunter(connection, user_id) is None:
+                raise HuntingError("member_no_hunter")
+            current = await self._repository.stock_quantity(connection, user_id, item_key)
+            if current <= 0:
+                raise HuntingError("not_in_stock", nome=name)
+            removed = current if amount is None else min(amount, current)
+            await self._repository.set_stock(connection, user_id, item_key, current - removed)
+        return name, removed, current - removed
+
+    async def give_equipment(self, user_id: int, choice: str, rank: int) -> EquipmentLine:
         kind, _, key = choice.partition(":")
         if kind == "weapon" and key in self.catalog.weapons:
             line = self.catalog.weapons[key]
@@ -348,8 +442,24 @@ class HuntingService:
         async with self._repository.transaction() as connection:
             if await self._repository.lock_hunter(connection, user_id) is None:
                 raise HuntingError("member_no_hunter")
-            await self._repository.add_equipment(connection, user_id, kind, key, rank)
-        return self.catalog.equipment_name(kind, key, rank)
+            equipment_id = await self._repository.add_equipment(connection, user_id, kind, key, rank)
+            equipment = await self._repository.get_equipment(user_id, equipment_id, connection)
+        if equipment is None:
+            raise HuntingError("unknown_equipment")
+        return self.describe_equipment(equipment)
+
+    async def take_equipment(self, user_id: int, equipment_id: int) -> EquipmentLine:
+        """Apaga um equipamento. Se estava equipado, a pessoa fica sem ele."""
+
+        async with self._repository.transaction() as connection:
+            if await self._repository.lock_hunter(connection, user_id) is None:
+                raise HuntingError("member_no_hunter")
+            equipment = await self._repository.get_equipment(user_id, equipment_id)
+            if equipment is None:
+                raise HuntingError("unknown_equipment")
+            line = self.describe_equipment(equipment)
+            await self._repository.delete_equipment(connection, user_id, equipment_id)
+        return line
 
     async def set_level(self, user_id: int, level: int) -> None:
         if level < 1:

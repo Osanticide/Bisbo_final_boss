@@ -154,14 +154,26 @@ sobre um núcleo comum.
 - Tudo funciona só no canal de caçada (`HUNT_CHANNEL_ID` no `.env`) e nas threads dele.
 - `/hunter profile create`: tela de seleção da arma inicial (14 tipos); a ficha
   começa com a arma Hope do tipo escolhido e a armadura Hope (70% do tier 1 rank 1).
+  Quem ainda não tem ficha e usa qualquer `/hunter` recebe o botão "Criar ficha agora".
 - `/hunter profile view [membro]`: ficha pública com nível de caçador, tier por
-  região, arma, armadura, vida total e defesa.
-- `/hunter inventory`: abas Equipamentos, Materiais e Itens, 10 por página (só quem usou vê).
-- `/hunter equip`: equipa uma arma ou armadura que você tem (sugestões enquanto digita).
-- `/hunter bag add | remove | view`: monta a bolsa da caçada, até o limite de cada
-  item (4 Potion, 1 Mega Potion, 2 Antidote, 2 Deodorant, 2 Wild Jerky).
-- `/hunter test give-cp | give-item | give-equipment | give-level | reset`: só o dono do bot.
-- Interface em Components V2 (discord.py 2.6+), com a cor de perfil da pessoa.
+  região, arma, armadura, vida total e defesa. Na sua ficha, botões 🎒 Inventário e
+  👜 Bolsa (só você usa; o que abrem aparece só para você).
+- `/hunter inventory`: abas com contagem (Equipamentos, Materiais, Itens), 10 por
+  página. Repetidos agrupados (×2), equipados primeiro, depois do mais forte para o
+  mais fraco, cada um com dano ou vida e defesa. O menu "Equipar…" troca o equipamento
+  e mostra o antes e depois.
+- `/hunter equip`: o mesmo pelo comando, com sugestões enquanto digita.
+- `/hunter bag view`: painel da bolsa (só o que está nela; menu + botões −1, +1,
+  Máximo, Tirar). `/hunter bag add | remove` continuam para quem prefere digitar.
+  Limites: 4 Potion, 1 Mega Potion, 2 Antidote, 2 Deodorant, 2 Wild Jerky.
+- Armas de monstro mostram o monstro entre parênteses ("Red Wing II (Rathalos)");
+  armaduras também, quando o nome não traz o monstro inteiro ("Conga (Congalala)").
+- Emojis dos monstros: criados sozinhos como emojis do aplicativo do bot, ao ligar,
+  a partir de `bisbo/assets/monster_icons/` (um PNG 128×128 por monstro).
+- `/hunter test give-cp | give-item | remove-item | give-equipment | remove-equipment |
+  give-level | reset`: só o dono do bot.
+- Interface em Components V2 (discord.py 2.6+), com a cor de perfil da pessoa; telas
+  com botões duram 5 minutos.
 - Catálogos gerados em `bisbo/catalog/monster_hunting/` pelo app de dados
   (`python -m mhdados catalogo`, ver abaixo). A caçada (`/hunt`) vem na MH2.
 
@@ -252,11 +264,14 @@ bisbo/
     afk_watcher.py          quando mandar alguém para o AFK
   catalog/                  catálogos (titles.toml, colors.toml, jobs.toml) e leitor
     monster_hunting/        catálogos GERADOS do Monster Hunting (não editar)
+  assets/
+    monster_icons/          ícones dos monstros (viram os emojis do bot)
   hunting/                  Monster Hunting (sem Discord)
     catalog.py              leitor e conferência dos catálogos gerados
     rules.py                tiers, XP do caçador, atributos, preços, bolsa
     repository.py           SQL da ficha, equipamentos, estoque e bolsa
     service.py              ponto de acesso usado pelo cog
+    emojis.py               cria os emojis dos monstros ao ligar
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos

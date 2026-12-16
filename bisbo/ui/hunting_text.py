@@ -6,15 +6,21 @@ Os modelos ficam em bisbo/texts/hunting.toml; aqui só se preenchem os campos.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from bisbo.hunting import rules
 from bisbo.hunting.catalog import HuntingCatalog, WeaponType
-from bisbo.hunting.models import BagLine, HunterSheet, StockLine
-from bisbo.hunting.service import EquipmentLine, StockChoice
+from bisbo.hunting.models import BagLine, EquipmentLine, HunterSheet, StockLine
+from bisbo.hunting.service import StockChoice
 from bisbo.texts import Texts
 from bisbo.ui.formatting import progress_bar
 
 PAGE_SIZE = 10  # linhas por página no inventário
+LABEL_LIMIT = 100  # rótulo de opção de menu e de sugestão
+
+
+def _cut(text: str, limit: int = LABEL_LIMIT) -> str:
+    return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
 def tier_text(texts: Texts, tier: int) -> str:
@@ -46,6 +52,25 @@ def style_text(texts: Texts, style: str) -> str:
     return texts.get(f"hunting.create.style_{style}")
 
 
+# --- nomes -------------------------------------------------------------------------------------
+
+
+def display_name(texts: Texts, name: str, monster: str = "", emoji: str = "") -> str:
+    """Nome para o texto das telas: emoji, nome em negrito e o monstro entre parênteses."""
+
+    key = "hunting.common.name_monster" if monster else "hunting.common.name"
+    text = texts.get(key, nome=name, monstro=monster)
+    return f"{emoji} {text}" if emoji else text
+
+
+def plain_name(texts: Texts, name: str, monster: str = "") -> str:
+    """Nome para menus e sugestões (sem negrito e sem emoji)."""
+
+    if not monster:
+        return name
+    return texts.get("hunting.common.name_plain_monster", nome=name, monstro=monster)
+
+
 def detail_text(texts: Texts, type_name: str | None, tier: int, rank: int, starter: bool) -> str:
     """Detalhe de um equipamento; type_name None = armadura."""
 
@@ -59,7 +84,11 @@ def equipment_detail(texts: Texts, line: EquipmentLine) -> str:
     return detail_text(texts, line.type_name, line.tier, line.rank, line.starter)
 
 
-# --- criação ---------------------------------------------------------------------------------
+def equipment_name(texts: Texts, line: EquipmentLine) -> str:
+    return display_name(texts, line.name, line.monster, line.emoji)
+
+
+# --- criação -----------------------------------------------------------------------------------
 
 
 def weapon_option_description(texts: Texts, weapon_type: WeaponType) -> str:
@@ -85,7 +114,7 @@ def chosen_weapon(texts: Texts, catalog: HuntingCatalog, type_key: str) -> str:
     )
 
 
-# --- ficha -----------------------------------------------------------------------------------
+# --- ficha -------------------------------------------------------------------------------------
 
 
 def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
@@ -117,7 +146,7 @@ def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
         w = sheet.weapon
         weapon = texts.get(
             "hunting.sheet.weapon",
-            arma=w.name,
+            arma=display_name(texts, w.name, w.monster, w.emoji),
             detalhe=detail_text(texts, w.type_name, w.tier, w.rank, w.starter),
             dano=w.damage,
             atributo=texts.get("hunting.sheet.attribute", atributo=w.attribute) if w.attribute else "",
@@ -134,7 +163,7 @@ def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
             resist_parts.append(texts.get("hunting.sheet.weak", lista=join_list(texts, a.weak)))
         armor = texts.get(
             "hunting.sheet.armor",
-            armadura=a.name,
+            armadura=display_name(texts, a.name, a.monster, a.emoji),
             detalhe=detail_text(texts, None, a.tier, a.rank, a.starter),
             vida=a.hp,
             defesa=a.defense,
@@ -156,89 +185,192 @@ def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
     return [header, f"{weapon}\n\n{armor}", footer]
 
 
-# --- inventário ------------------------------------------------------------------------------
+# --- inventário --------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class EquipOption:
+    """Uma opção do menu "Equipar…" do inventário."""
+
+    label: str
+    description: str
+    value: str  # id do equipamento
+    emoji: str
+
+
+@dataclass(frozen=True, slots=True)
+class InventoryEntry:
+    """Uma linha do inventário e, se der para equipar, a opção do menu."""
+
+    text: str
+    option: EquipOption | None = None
 
 
 def page_count(total: int) -> int:
     return max(1, -(-total // PAGE_SIZE))
 
 
-def equipment_lines(texts: Texts, lines: Sequence[EquipmentLine]) -> list[str]:
-    out = []
-    for line in lines:
-        key = "line_equipped" if line.equipped else "line_equipment"
-        out.append(
-            texts.get(
-                f"hunting.inventory.{key}",
-                id=line.equipment.id,
-                nome=line.name,
-                detalhe=equipment_detail(texts, line),
-            )
-        )
-    return out
+def equipment_line(texts: Texts, line: EquipmentLine) -> str:
+    fields = {
+        "nome": equipment_name(texts, line),
+        "quantidade": texts.get("hunting.inventory.count", quantidade=line.count) if line.count > 1 else "",
+        "detalhe": equipment_detail(texts, line),
+        "dano": line.damage,
+        "atributo": texts.get("hunting.inventory.attribute", atributo=line.attribute) if line.attribute else "",
+        "vida": line.hp,
+        "defesa": line.defense,
+        "equipado": texts.get("hunting.inventory.equipped_mark") if line.equipped else "",
+    }
+    key = "line_weapon" if line.is_weapon else "line_armor"
+    return texts.get(f"hunting.inventory.{key}", **fields)
 
 
-def stock_lines(texts: Texts, lines: Sequence[StockLine], *, materials: bool) -> list[str]:
-    if materials:
-        return [
-            texts.get(
-                "hunting.inventory.line_material",
-                nome=line.name,
-                quantidade=line.quantity,
-                monstro=line.monster,
-                rank=rank_text(texts, line.game_rank),
-                nivel=line.level,
-            )
-            for line in lines
-        ]
+def equip_option(texts: Texts, line: EquipmentLine) -> EquipOption:
+    label = plain_name(texts, line.name, line.monster)
+    if line.count > 1:
+        label += texts.get("hunting.inventory.count", quantidade=line.count)
+    key = "option_weapon" if line.is_weapon else "option_armor"
+    description = texts.get(
+        f"hunting.inventory.{key}",
+        detalhe=equipment_detail(texts, line),
+        dano=line.damage,
+        vida=line.hp,
+        defesa=line.defense,
+    )
+    return EquipOption(_cut(label), _cut(description), str(line.equipment.id), line.emoji)
+
+
+def equipment_entries(texts: Texts, lines: Sequence[EquipmentLine]) -> list[InventoryEntry]:
     return [
-        texts.get("hunting.inventory.line_item", nome=line.name, quantidade=line.quantity)
+        InventoryEntry(equipment_line(texts, line), None if line.equipped else equip_option(texts, line))
         for line in lines
     ]
 
 
-def bag_line(texts: Texts, line: BagLine) -> str:
-    key = "line_short" if line.in_stock < line.wanted else "line"
-    return texts.get(
-        f"hunting.bag.{key}",
-        nome=line.name,
-        quantidade=line.wanted,
-        limite=line.limit,
-        estoque=line.in_stock,
-    )
+def stock_entries(texts: Texts, lines: Sequence[StockLine], *, materials: bool) -> list[InventoryEntry]:
+    if materials:
+        return [
+            InventoryEntry(
+                texts.get(
+                    "hunting.inventory.line_material",
+                    nome=display_name(texts, line.name, emoji=line.emoji),
+                    quantidade=line.quantity,
+                    monstro=line.monster,
+                    rank=rank_text(texts, line.game_rank),
+                    nivel=line.level,
+                )
+            )
+            for line in lines
+        ]
+    return [
+        InventoryEntry(texts.get("hunting.inventory.line_item", nome=line.name, quantidade=line.quantity))
+        for line in lines
+    ]
+
+
+def tab_label(texts: Texts, tab: str, quantity: int) -> str:
+    return texts.get(f"hunting.inventory.tab_{tab}", quantidade=quantity)
+
+
+# --- equipar -----------------------------------------------------------------------------------
+
+
+def equip_message(texts: Texts, line: EquipmentLine, before: HunterSheet, after: HunterSheet) -> str:
+    """Confirmação de equipar com o antes e depois (só o que mudou)."""
+
+    lines = [
+        texts.get(
+            "hunting.equip.done", nome=equipment_name(texts, line), detalhe=equipment_detail(texts, line)
+        )
+    ]
+    old_damage = before.weapon.damage if before.weapon else 0
+    new_damage = after.weapon.damage if after.weapon else 0
+    if old_damage != new_damage:
+        lines.append(texts.get("hunting.equip.compare_damage", antes=old_damage, depois=new_damage))
+    if before.max_hp != after.max_hp:
+        lines.append(texts.get("hunting.equip.compare_hp", antes=before.max_hp, depois=after.max_hp))
+    if before.defense_percent != after.defense_percent:
+        lines.append(
+            texts.get(
+                "hunting.equip.compare_defense",
+                antes=before.defense_percent,
+                depois=after.defense_percent,
+            )
+        )
+    return "\n".join(lines)
+
+
+# --- bolsa -------------------------------------------------------------------------------------
 
 
 def bag_fields(line: BagLine) -> dict[str, object]:
     return {"nome": line.name, "quantidade": line.wanted, "limite": line.limit, "estoque": line.in_stock}
 
 
-# --- sugestões (autocomplete) ----------------------------------------------------------------
+def bag_line(texts: Texts, line: BagLine) -> str:
+    key = "line_short" if line.in_stock < line.wanted else "line"
+    return texts.get(f"hunting.bag.{key}", **bag_fields(line))
 
 
-def stock_choice_label(texts: Texts, choice: StockChoice) -> str:
+def bag_body(texts: Texts, lines: Sequence[BagLine]) -> str:
+    """O que está na bolsa (só os itens com quantidade), ou o aviso de bolsa vazia."""
+
+    filled = [line for line in lines if line.wanted > 0]
+    if not filled:
+        return texts.get("hunting.bag.empty")
+    return "\n".join(bag_line(texts, line) for line in filled)
+
+
+# --- sugestões (autocomplete) ------------------------------------------------------------------
+
+
+def stock_choice_label(texts: Texts, choice: StockChoice, quantity: int | None = None) -> str:
     if choice.is_item:
-        return texts.get(
-            "hunting.test.choice_item", nome=choice.name, monstro="", rank="", nivel="", tipo="", tier=""
+        label = texts.get(
+            "hunting.test.choice_item", nome=choice.name, monstro="", rank="", nivel="", tipo="",
+            tier="", quantidade="",
         )
-    return texts.get(
-        "hunting.test.choice_material",
-        nome=choice.name,
-        monstro=choice.monster,
-        rank=rank_text(texts, choice.game_rank),
-        nivel=choice.level,
-        tipo="",
-        tier="",
-    )
+    else:
+        label = texts.get(
+            "hunting.test.choice_material",
+            nome=choice.name,
+            monstro=choice.monster,
+            rank=rank_text(texts, choice.game_rank),
+            nivel=choice.level,
+            tipo="",
+            tier="",
+            quantidade="",
+        )
+    if quantity is not None:
+        label = texts.get(
+            "hunting.test.choice_owned", nome=label, quantidade=quantity, monstro="", rank="",
+            nivel="", tipo="", tier="",
+        )
+    return _cut(label)
 
 
-def equipment_choice_label(texts: Texts, name: str, type_short: str | None, tier: int) -> str:
+def equipment_choice_label(
+    texts: Texts, name: str, monster: str, type_short: str | None, tier: int
+) -> str:
     key = "choice_weapon" if type_short is not None else "choice_armor"
-    return texts.get(
-        f"hunting.test.{key}",
-        nome=name,
-        tipo=type_short or "",
-        tier=tier_text(texts, tier),
-        monstro="",
-        rank="",
-        nivel="",
+    return _cut(
+        texts.get(
+            f"hunting.test.{key}",
+            nome=plain_name(texts, name, monster),
+            tipo=type_short or "",
+            tier=tier_text(texts, tier),
+            monstro=monster,
+            rank="",
+            nivel="",
+            quantidade="",
+        )
     )
+
+
+def owned_equipment_label(texts: Texts, line: EquipmentLine) -> str:
+    """Sugestão com o que a pessoa tem (equipar, remover)."""
+
+    label = plain_name(texts, line.name, line.monster)
+    if line.count > 1:
+        label += texts.get("hunting.inventory.count", quantidade=line.count)
+    return _cut(f"{label} · {equipment_detail(texts, line)}")

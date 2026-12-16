@@ -1,10 +1,10 @@
 """Monster Hunting — entrega MH1: o caçador.
 
 /hunter profile create         cria a ficha (tela de seleção da arma inicial)
-/hunter profile view [membro]  mostra a ficha (pública)
-/hunter inventory              equipamentos, materiais e itens (só quem usou vê)
+/hunter profile view [membro]  mostra a ficha (pública; na sua, botões de inventário e bolsa)
+/hunter inventory              equipamentos, materiais e itens, com o menu de equipar
 /hunter equip                  equipa uma arma ou armadura que você tem
-/hunter bag add|remove|view    monta a bolsa da caçada
+/hunter bag add|remove|view    monta a bolsa da caçada (o view é um painel com botões)
 /hunter test ...               comandos de teste, só o dono do bot
 
 Tudo funciona só no canal de caçada (HUNT_CHANNEL_ID) e nas threads dele.
@@ -27,11 +27,12 @@ from bisbo.ui import hunting_text as ht
 from bisbo.ui.economy_embed import build_economy_error_embed
 from bisbo.ui.embeds import error_embed, warning_embed
 from bisbo.ui.hunting_views import (
+    BagView,
     CreateHunterView,
     InventoryView,
-    lines_view,
+    NoHunterView,
+    SheetView,
     notice_view,
-    sheet_view,
 )
 
 if TYPE_CHECKING:
@@ -88,24 +89,31 @@ class HuntingCog(commands.Cog):
             ephemeral=True,
         )
 
-    def _error_embed(self, error: HuntingError) -> discord.Embed:
+    def _error_text(self, error: HuntingError) -> str:
         fields = {"nome": "", "limite": ""}
         fields.update({key: value for key, value in error.fields.items() if key in fields})
-        return error_embed(
-            self.texts,
-            self.texts.get(f"hunting.errors.{error.key}", **fields),
-            title=self.texts.get("hunting.errors.title"),
-        )
+        return self.texts.get(f"hunting.errors.{error.key}", **fields)
 
     async def _error(self, interaction: discord.Interaction, error: HuntingError) -> None:
-        await interaction.response.send_message(embed=self._error_embed(error), ephemeral=True)
+        """Erro só para quem usou. Sem ficha, o aviso já traz o botão de criar."""
 
-    async def _notice(
-        self, interaction: discord.Interaction, text: str, *, ephemeral: bool = True
-    ) -> None:
+        if error.key == "no_hunter":
+            color = await self.bot.person_color(interaction.user.id)
+            view = NoHunterView(self.texts, interaction.user.id, color, self._open_create_from_button)
+            await interaction.response.send_message(view=view, ephemeral=True)
+            view.message = await interaction.original_response()
+            return
+        await interaction.response.send_message(
+            embed=error_embed(self.texts, self._error_text(error), title=self.texts.get("hunting.errors.title")),
+            ephemeral=True,
+        )
+
+    async def _notice(self, interaction: discord.Interaction, text: str, *, ephemeral: bool = True) -> None:
         color = await self.bot.person_color(interaction.user.id)
         await interaction.response.send_message(
-            view=notice_view(self.texts, color, text), ephemeral=ephemeral
+            view=notice_view(self.texts, color, text),
+            ephemeral=ephemeral,
+            allowed_mentions=discord.AllowedMentions.none(),
         )
 
     async def _owner_only(self, interaction: discord.Interaction) -> bool:
@@ -114,17 +122,25 @@ class HuntingCog(commands.Cog):
         await self._warn(interaction, self.texts.get("hunting.test.not_owner"))
         return False
 
-    # --- /hunter profile -----------------------------------------------------------------------
+    # --- telas reaproveitadas (comandos e botões) ----------------------------------------------
 
-    @profile.command(name="create", description="Cria a sua ficha de caçador e escolhe a arma inicial.")
-    async def profile_create(self, interaction: discord.Interaction) -> None:
-        if not await self._guard(interaction):
-            return
+    async def _sheet_view(
+        self, member: discord.abc.User, *, own: bool, headline: str | None = None
+    ) -> SheetView:
+        sheet = await self.hunting.sheet(member.id)
+        color = await self.bot.person_color(member.id)
+        return SheetView(
+            self.texts,
+            color,
+            sheet,
+            member,
+            headline=headline,
+            on_inventory=self._open_inventory if own else None,
+            on_bag=self._open_bag if own else None,
+        )
+
+    async def _create_view(self, interaction: discord.Interaction) -> CreateHunterView:
         user = interaction.user
-        if await self.hunting.get_hunter(user.id) is not None:
-            await self._error(interaction, HuntingError("already_hunter"))
-            return
-
         color = await self.bot.person_color(user.id)
 
         async def confirm(component: discord.Interaction, type_key: str) -> None:
@@ -132,10 +148,11 @@ class HuntingCog(commands.Cog):
                 sheet = await self.hunting.create(user.id, type_key)
             except HuntingError as error:
                 await component.response.edit_message(
-                    view=notice_view(self.texts, color, self._error_embed(error).description or "")
+                    view=notice_view(self.texts, color, self._error_text(error))
                 )
                 return
 
+            # Some a tela só sua e entra a ficha pública, com o anúncio.
             await component.response.defer()
             try:
                 await component.delete_original_response()
@@ -147,36 +164,119 @@ class HuntingCog(commands.Cog):
                 nome=user.display_name,
                 arma=sheet.weapon.name if sheet.weapon else "",
             )
-            await component.followup.send(
-                view=sheet_view(self.texts, color, sheet, user, headline=headline),
-                allowed_mentions=discord.AllowedMentions.none(),
+            view = await self._sheet_view(user, own=True, headline=headline)
+            view.message = await component.followup.send(
+                view=view, allowed_mentions=discord.AllowedMentions.none(), wait=True
             )
 
-        view = CreateHunterView(self.texts, self.hunting.catalog, user.id, color, confirm)
+        return CreateHunterView(self.texts, self.hunting.catalog, user.id, color, confirm)
+
+    async def _open_create_from_button(self, interaction: discord.Interaction) -> None:
+        """Botão "Criar ficha agora": troca o aviso pela tela de escolher a arma."""
+
+        if await self.hunting.get_hunter(interaction.user.id) is not None:
+            color = await self.bot.person_color(interaction.user.id)
+            await interaction.response.edit_message(
+                view=notice_view(self.texts, color, self.texts.get("hunting.errors.already_hunter"))
+            )
+            return
+        view = await self._create_view(interaction)
+        await interaction.response.edit_message(view=view)
+        view.message = await interaction.original_response()
+
+    async def _inventory_data(self, user_id: int):
+        equipment = await self.hunting.equipment_lines(user_id)
+        materials = await self.hunting.stock_lines(user_id, materials=True)
+        items = await self.hunting.stock_lines(user_id, materials=False)
+        tabs = {
+            "equipment": ht.equipment_entries(self.texts, equipment),
+            "materials": ht.stock_entries(self.texts, materials, materials=True),
+            "items": ht.stock_entries(self.texts, items, materials=False),
+        }
+        counts = {
+            "equipment": sum(line.count for line in equipment),
+            "materials": sum(line.quantity for line in materials),
+            "items": sum(line.quantity for line in items),
+        }
+        return tabs, counts
+
+    async def _open_inventory(self, interaction: discord.Interaction) -> None:
+        user_id = interaction.user.id
+        try:
+            data = await self._inventory_data(user_id)
+        except HuntingError as error:
+            await self._error(interaction, error)
+            return
+
+        async def load():
+            return await self._inventory_data(user_id)
+
+        async def equip(equipment_id: int) -> str:
+            try:
+                result = await self.hunting.equip(user_id, equipment_id)
+            except HuntingError as error:
+                return self._error_text(error)
+            return ht.equip_message(self.texts, result.line, result.before, result.after)
+
+        color = await self.bot.person_color(user_id)
+        view = InventoryView(self.texts, user_id, color, data, load, equip)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    async def _open_bag(self, interaction: discord.Interaction) -> None:
+        user_id = interaction.user.id
+        try:
+            lines = await self.hunting.bag_lines(user_id, only_filled=False)
+        except HuntingError as error:
+            await self._error(interaction, error)
+            return
+
+        async def load():
+            return await self.hunting.bag_lines(user_id, only_filled=False)
+
+        async def set_quantity(key: str, quantity: int) -> str:
+            try:
+                await self.hunting.bag_set(user_id, key, quantity)
+            except HuntingError as error:
+                return self._error_text(error)
+            return ""
+
+        color = await self.bot.person_color(user_id)
+        view = BagView(self.texts, user_id, color, lines, load, set_quantity)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    # --- /hunter profile -----------------------------------------------------------------------
+
+    @profile.command(name="create", description="Cria a sua ficha de caçador e escolhe a arma inicial.")
+    async def profile_create(self, interaction: discord.Interaction) -> None:
+        if not await self._guard(interaction):
+            return
+        if await self.hunting.get_hunter(interaction.user.id) is not None:
+            await self._error(interaction, HuntingError("already_hunter"))
+            return
+        view = await self._create_view(interaction)
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
     @profile.command(name="view", description="Mostra a ficha de caçador (sua ou de outro membro).")
     @app_commands.describe(membro="De quem é a ficha (deixe vazio para ver a sua).")
-    async def profile_view(
-        self, interaction: discord.Interaction, membro: discord.Member | None = None
-    ) -> None:
+    async def profile_view(self, interaction: discord.Interaction, membro: discord.Member | None = None) -> None:
         if not await self._guard(interaction):
             return
         target = membro or interaction.user
+        own = target.id == interaction.user.id
         try:
-            sheet = await self.hunting.sheet(target.id)
+            view = await self._sheet_view(target, own=own)
         except HuntingError as error:
-            if target.id != interaction.user.id:
+            if not own:
                 error = HuntingError("member_no_hunter", nome=target.display_name)
             await self._error(interaction, error)
             return
 
-        color = await self.bot.person_color(target.id)
-        await interaction.response.send_message(
-            view=sheet_view(self.texts, color, sheet, target),
-            allowed_mentions=discord.AllowedMentions.none(),
-        )
+        await interaction.response.send_message(view=view, allowed_mentions=discord.AllowedMentions.none())
+        if own:
+            view.message = await interaction.original_response()
 
     # --- /hunter inventory e equip -------------------------------------------------------------
 
@@ -184,24 +284,7 @@ class HuntingCog(commands.Cog):
     async def inventory(self, interaction: discord.Interaction) -> None:
         if not await self._guard(interaction):
             return
-        user_id = interaction.user.id
-        try:
-            equipment = await self.hunting.equipment_lines(user_id)
-            materials = await self.hunting.stock_lines(user_id, materials=True)
-            items = await self.hunting.stock_lines(user_id, materials=False)
-        except HuntingError as error:
-            await self._error(interaction, error)
-            return
-
-        tabs = {
-            "equipment": ht.equipment_lines(self.texts, equipment),
-            "materials": ht.stock_lines(self.texts, materials, materials=True),
-            "items": ht.stock_lines(self.texts, items, materials=False),
-        }
-        color = await self.bot.person_color(user_id)
-        view = InventoryView(self.texts, user_id, color, tabs)
-        await interaction.response.send_message(view=view, ephemeral=True)
-        view.message = await interaction.original_response()
+        await self._open_inventory(interaction)
 
     @hunter.command(name="equip", description="Equipa uma arma ou armadura que você tem.")
     @app_commands.describe(equipamento="Comece a digitar o nome; as sugestões mostram o que você tem.")
@@ -209,42 +292,34 @@ class HuntingCog(commands.Cog):
         if not await self._guard(interaction):
             return
         try:
-            equipment_id = int(equipamento)
+            result = await self.hunting.equip(interaction.user.id, int(equipamento))
         except ValueError:
             await self._error(interaction, HuntingError("unknown_equipment"))
             return
-        try:
-            line = await self.hunting.equip(interaction.user.id, equipment_id)
         except HuntingError as error:
             await self._error(interaction, error)
             return
-        await self._notice(
-            interaction,
-            self.texts.get(
-                "hunting.equip.done", nome=line.name, detalhe=ht.equipment_detail(self.texts, line)
-            ),
-        )
+        await self._notice(interaction, ht.equip_message(self.texts, result.line, result.before, result.after))
 
     @equip.autocomplete("equipamento")
-    async def equip_autocomplete(
-        self, interaction: discord.Interaction, current: str
-    ) -> list[app_commands.Choice[str]]:
+    async def equip_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        return self._equipment_choices(await self.hunting.equip_choices(interaction.user.id), current)
+
+    def _equipment_choices(self, lines, current: str) -> list[app_commands.Choice[str]]:
         query = current.strip().lower()
         choices = []
-        for line in await self.hunting.equip_choices(interaction.user.id):
-            label = f"{line.name} · {ht.equipment_detail(self.texts, line)}"
+        for line in lines:
+            label = ht.owned_equipment_label(self.texts, line)
             if query and query not in label.lower():
                 continue
-            choices.append(app_commands.Choice(name=label[:100], value=str(line.equipment.id)))
+            choices.append(app_commands.Choice(name=label, value=str(line.equipment.id)))
             if len(choices) >= AUTOCOMPLETE_LIMIT:
                 break
         return choices
 
     # --- /hunter bag ---------------------------------------------------------------------------
 
-    async def _item_autocomplete(
-        self, interaction: discord.Interaction, current: str
-    ) -> list[app_commands.Choice[str]]:
+    async def _item_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
         query = current.strip().lower()
         return [
             app_commands.Choice(
@@ -258,12 +333,7 @@ class HuntingCog(commands.Cog):
     @bag.command(name="add", description="Põe um item na bolsa (até o limite por caçada).")
     @app_commands.describe(item="Qual item.", quantidade="Quantos (padrão: 1).")
     @app_commands.autocomplete(item=_item_autocomplete)
-    async def bag_add(
-        self,
-        interaction: discord.Interaction,
-        item: str,
-        quantidade: app_commands.Range[int, 1, 10] = 1,
-    ) -> None:
+    async def bag_add(self, interaction: discord.Interaction, item: str, quantidade: app_commands.Range[int, 1, 10] = 1) -> None:
         if not await self._guard(interaction):
             return
         try:
@@ -291,38 +361,29 @@ class HuntingCog(commands.Cog):
             return
         await self._notice(interaction, self.texts.get("hunting.bag.removed", **ht.bag_fields(line)))
 
-    @bag.command(name="view", description="Mostra a sua bolsa e o estoque de cada item.")
+    @bag.command(name="view", description="Abre a bolsa: veja o que leva e mude pelos botões.")
     async def bag_view(self, interaction: discord.Interaction) -> None:
         if not await self._guard(interaction):
             return
-        try:
-            lines = await self.hunting.bag_lines(interaction.user.id)
-        except HuntingError as error:
-            await self._error(interaction, error)
-            return
-        color = await self.bot.person_color(interaction.user.id)
-        await interaction.response.send_message(
-            view=lines_view(
-                self.texts,
-                color,
-                self.texts.get("hunting.bag.title"),
-                [ht.bag_line(self.texts, line) for line in lines],
-                intro=self.texts.get("hunting.bag.description"),
-            ),
-            ephemeral=True,
-        )
+        await self._open_bag(interaction)
 
     # --- /hunter test (só o dono do bot) -------------------------------------------------------
 
     def _who(self, member: discord.Member) -> dict[str, str]:
         return {"membro": member.mention, "nome": member.display_name}
 
+    async def _test_ready(self, interaction: discord.Interaction) -> bool:
+        return await self._guard(interaction) and await self._owner_only(interaction)
+
+    async def _test_error(self, interaction: discord.Interaction, error: HuntingError, member: discord.Member) -> None:
+        if error.key == "member_no_hunter":
+            error = HuntingError("member_no_hunter", nome=member.display_name)
+        await self._error(interaction, error)
+
     @test.command(name="give-cp", description="[Testes] Dá CP na carteira de um membro.")
     @app_commands.describe(membro="Quem recebe.", valor="Quanto CP (ex.: 1000 ou 1000,50).")
-    async def test_give_cp(
-        self, interaction: discord.Interaction, membro: discord.Member, valor: str
-    ) -> None:
-        if not await self._guard(interaction) or not await self._owner_only(interaction):
+    async def test_give_cp(self, interaction: discord.Interaction, membro: discord.Member, valor: str) -> None:
+        if not await self._test_ready(interaction):
             return
         if not self.bot.profiles.can_have_profile(user_id=membro.id, is_bot=membro.bot):
             await self._warn(interaction, self.texts.get("profile.no_profile.description"))
@@ -330,24 +391,18 @@ class HuntingCog(commands.Cog):
         try:
             amount = await self.bot.economy.grant(membro.id, valor)
         except EconomyError as error:
-            await interaction.response.send_message(
-                embed=build_economy_error_embed(self.texts, error), ephemeral=True
-            )
+            await interaction.response.send_message(embed=build_economy_error_embed(self.texts, error), ephemeral=True)
             return
-        await self._notice(
-            interaction, self.texts.get("hunting.test.cp", **self._who(membro), valor=format_money(amount))
-        )
+        await self._notice(interaction, self.texts.get("hunting.test.cp", **self._who(membro), valor=format_money(amount)))
 
-    async def _stock_autocomplete(
-        self, interaction: discord.Interaction, current: str
-    ) -> list[app_commands.Choice[str]]:
+    async def _stock_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
         query = current.strip().lower()
         choices = []
         for choice in self.hunting.stock_choices():
             label = ht.stock_choice_label(self.texts, choice)
             if query and query not in label.lower():
                 continue
-            choices.append(app_commands.Choice(name=label[:100], value=choice.key))
+            choices.append(app_commands.Choice(name=label, value=choice.key))
             if len(choices) >= AUTOCOMPLETE_LIMIT:
                 break
         return choices
@@ -362,30 +417,63 @@ class HuntingCog(commands.Cog):
         item: str,
         quantidade: app_commands.Range[int, 1, 999] = 1,
     ) -> None:
-        if not await self._guard(interaction) or not await self._owner_only(interaction):
+        if not await self._test_ready(interaction):
             return
         try:
             name, total = await self.hunting.give_stock(membro.id, item, quantidade)
         except HuntingError as error:
-            await self._error(interaction, _with_name(error, membro))
+            await self._test_error(interaction, error, membro)
             return
         await self._notice(
             interaction,
-            self.texts.get(
-                "hunting.test.item", **self._who(membro), quantidade=quantidade, item=name, total=total
-            ),
+            self.texts.get("hunting.test.item", **self._who(membro), quantidade=quantidade, item=name, total=total),
         )
 
-    async def _equipment_autocomplete(
-        self, interaction: discord.Interaction, current: str
-    ) -> list[app_commands.Choice[str]]:
+    async def _owned_stock_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        member = getattr(interaction.namespace, "membro", None)
+        if member is None:
+            return []
         query = current.strip().lower()
         choices = []
-        for value, name, type_short, tier in self.hunting.equipment_catalog():
-            label = ht.equipment_choice_label(self.texts, name, type_short, tier)
+        for choice, quantity in await self.hunting.owned_stock_choices(member.id):
+            label = ht.stock_choice_label(self.texts, choice, quantity)
             if query and query not in label.lower():
                 continue
-            choices.append(app_commands.Choice(name=label[:100], value=value))
+            choices.append(app_commands.Choice(name=label, value=choice.key))
+            if len(choices) >= AUTOCOMPLETE_LIMIT:
+                break
+        return choices
+
+    @test.command(name="remove-item", description="[Testes] Tira materiais ou itens do estoque de um caçador.")
+    @app_commands.describe(membro="De quem.", item="Material ou item (as sugestões mostram o que ele tem).", quantidade="Quantos (vazio: tudo).")
+    @app_commands.autocomplete(item=_owned_stock_autocomplete)
+    async def test_remove_item(
+        self,
+        interaction: discord.Interaction,
+        membro: discord.Member,
+        item: str,
+        quantidade: Optional[app_commands.Range[int, 1, 9999]] = None,
+    ) -> None:
+        if not await self._test_ready(interaction):
+            return
+        try:
+            name, removed, left = await self.hunting.take_stock(membro.id, item, quantidade)
+        except HuntingError as error:
+            await self._test_error(interaction, error, membro)
+            return
+        await self._notice(
+            interaction,
+            self.texts.get("hunting.test.item_removed", **self._who(membro), quantidade=removed, item=name, total=left),
+        )
+
+    async def _equipment_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        query = current.strip().lower()
+        choices = []
+        for value, name, monster, type_short, tier in self.hunting.equipment_catalog():
+            label = ht.equipment_choice_label(self.texts, name, monster, type_short, tier)
+            if query and query not in label.lower():
+                continue
+            choices.append(app_commands.Choice(name=label, value=value))
             if len(choices) >= AUTOCOMPLETE_LIMIT:
                 break
         return choices
@@ -400,51 +488,68 @@ class HuntingCog(commands.Cog):
         equipamento: str,
         rank: app_commands.Range[int, 1, 3] = 1,
     ) -> None:
-        if not await self._guard(interaction) or not await self._owner_only(interaction):
+        if not await self._test_ready(interaction):
             return
         try:
-            name = await self.hunting.give_equipment(membro.id, equipamento, rank)
+            line = await self.hunting.give_equipment(membro.id, equipamento, rank)
         except HuntingError as error:
-            await self._error(interaction, _with_name(error, membro))
+            await self._test_error(interaction, error, membro)
             return
         await self._notice(
-            interaction, self.texts.get("hunting.test.equipment", **self._who(membro), equipamento=name)
+            interaction,
+            self.texts.get("hunting.test.equipment", **self._who(membro), equipamento=ht.equipment_name(self.texts, line)),
+        )
+
+    async def _owned_equipment_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:
+        member = getattr(interaction.namespace, "membro", None)
+        if member is None:
+            return []
+        return self._equipment_choices(await self.hunting.owned_equipment(member.id), current)
+
+    @test.command(name="remove-equipment", description="[Testes] Apaga uma arma ou armadura de um caçador.")
+    @app_commands.describe(membro="De quem.", equipamento="O que apagar (as sugestões mostram o que ele tem).")
+    @app_commands.autocomplete(equipamento=_owned_equipment_autocomplete)
+    async def test_remove_equipment(self, interaction: discord.Interaction, membro: discord.Member, equipamento: str) -> None:
+        if not await self._test_ready(interaction):
+            return
+        try:
+            line = await self.hunting.take_equipment(membro.id, int(equipamento))
+        except ValueError:
+            await self._error(interaction, HuntingError("unknown_equipment"))
+            return
+        except HuntingError as error:
+            await self._test_error(interaction, error, membro)
+            return
+        await self._notice(
+            interaction,
+            self.texts.get("hunting.test.equipment_removed", **self._who(membro), equipamento=ht.equipment_name(self.texts, line)),
         )
 
     @test.command(name="give-level", description="[Testes] Define o nível de caçador de alguém.")
     @app_commands.describe(membro="Quem.", nivel="Novo nível (o XP volta a zero).")
     async def test_give_level(
-        self,
-        interaction: discord.Interaction,
-        membro: discord.Member,
-        nivel: app_commands.Range[int, 1, 1000],
+        self, interaction: discord.Interaction, membro: discord.Member, nivel: app_commands.Range[int, 1, 1000]
     ) -> None:
-        if not await self._guard(interaction) or not await self._owner_only(interaction):
+        if not await self._test_ready(interaction):
             return
         try:
             await self.hunting.set_level(membro.id, nivel)
         except HuntingError as error:
-            await self._error(interaction, _with_name(error, membro))
+            await self._test_error(interaction, error, membro)
             return
         await self._notice(interaction, self.texts.get("hunting.test.level", **self._who(membro), nivel=nivel))
 
     @test.command(name="reset", description="[Testes] Apaga a ficha de caçador de alguém.")
     @app_commands.describe(membro="De quem.")
     async def test_reset(self, interaction: discord.Interaction, membro: discord.Member) -> None:
-        if not await self._guard(interaction) or not await self._owner_only(interaction):
+        if not await self._test_ready(interaction):
             return
         try:
             await self.hunting.reset(membro.id)
         except HuntingError as error:
-            await self._error(interaction, _with_name(error, membro))
+            await self._test_error(interaction, error, membro)
             return
         await self._notice(interaction, self.texts.get("hunting.test.reset", **self._who(membro)))
-
-
-def _with_name(error: HuntingError, member: discord.Member) -> HuntingError:
-    if error.key == "member_no_hunter":
-        return HuntingError("member_no_hunter", nome=member.display_name)
-    return error
 
 
 async def setup(bot: BisboBot) -> None:
