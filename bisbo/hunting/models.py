@@ -72,10 +72,11 @@ class WeaponInfo:
     type_key: str
     type_name: str
     type_short: str
+    style: str  # Bloqueio, Esquiva ou Equilibrado
     tier: int
     rank: int
     attribute: str
-    damage: int
+    damage: int  # o "Poder" da ficha: dano de um golpe de 100%, antes do fator da arma
     starter: bool
 
 
@@ -107,6 +108,7 @@ class HunterSheet:
     region_tiers: dict[str, int]
     equipment_count: int
     material_count: int
+    bag: tuple["BagLine", ...] = ()  # só os itens que estão na bolsa
 
 
 @dataclass(frozen=True, slots=True)

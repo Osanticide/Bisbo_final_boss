@@ -32,6 +32,7 @@ from bisbo.ui.hunting_views import (
     InventoryView,
     NoHunterView,
     SheetView,
+    WeaponGuideView,
     notice_view,
 )
 
@@ -53,6 +54,12 @@ class HuntingCog(commands.Cog):
     bag = app_commands.Group(name="bag", description="O que você leva em cada caçada.", parent=hunter)
     test = app_commands.Group(
         name="test", description="[Testes] Só o dono do bot pode usar.", parent=hunter
+    )
+
+    weapon = app_commands.Group(
+        name="weapon",
+        description="Monster Hunting: como cada tipo de arma funciona.",
+        guild_only=True,
     )
 
     def __init__(self, bot: BisboBot):
@@ -137,6 +144,7 @@ class HuntingCog(commands.Cog):
             headline=headline,
             on_inventory=self._open_inventory if own else None,
             on_bag=self._open_bag if own else None,
+            on_guide=self._open_guide_from_sheet if own else None,
         )
 
     async def _create_view(self, interaction: discord.Interaction) -> CreateHunterView:
@@ -245,6 +253,25 @@ class HuntingCog(commands.Cog):
         view = BagView(self.texts, user_id, color, lines, load, set_quantity)
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
+
+    async def _open_guide(self, interaction: discord.Interaction, type_key: str) -> None:
+        color = await self.bot.person_color(interaction.user.id)
+        view = WeaponGuideView(self.texts, self.hunting.catalog, interaction.user.id, color, type_key)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    async def _equipped_type(self, user_id: int) -> str | None:
+        hunter = await self.hunting.get_hunter(user_id)
+        if hunter is None:
+            return None
+        sheet = await self.hunting.sheet(user_id)
+        return sheet.weapon.type_key if sheet.weapon else None
+
+    async def _open_guide_from_sheet(self, interaction: discord.Interaction) -> None:
+        """Botão "Guia da arma": abre o guia do tipo da arma equipada (ou o primeiro)."""
+
+        type_key = await self._equipped_type(interaction.user.id)
+        await self._open_guide(interaction, type_key or next(iter(self.hunting.catalog.weapon_types)))
 
     # --- /hunter profile -----------------------------------------------------------------------
 
@@ -366,6 +393,43 @@ class HuntingCog(commands.Cog):
         if not await self._guard(interaction):
             return
         await self._open_bag(interaction)
+
+    # --- /weapon guide --------------------------------------------------------------------------
+
+    @weapon.command(name="guide", description="Mostra como um tipo de arma funciona: passivas, golpes e especial.")
+    @app_commands.describe(arma="Tipo de arma (deixe vazio para ver o da arma que você usa).")
+    async def weapon_guide(self, interaction: discord.Interaction, arma: Optional[str] = None) -> None:
+        if not await self._guard(interaction):
+            return
+        types = self.hunting.catalog.weapon_types
+        if arma is None:
+            arma = await self._equipped_type(interaction.user.id) or next(iter(types))
+        elif arma not in types:
+            # Aceita o nome digitado sem escolher na lista ("charge blade", "CB", "Lâmina Carregada").
+            wanted = arma.strip().casefold()
+            arma = next(
+                (
+                    key
+                    for key, kind in types.items()
+                    if wanted in {key, kind.name.casefold(), kind.name_pt.casefold(), kind.short.casefold()}
+                ),
+                None,
+            )
+            if arma is None:
+                await self._error(interaction, HuntingError("unknown_weapon_type"))
+                return
+        await self._open_guide(interaction, arma)
+
+    @weapon_guide.autocomplete("arma")
+    async def weapon_guide_autocomplete(
+        self, interaction: discord.Interaction, current: str
+    ) -> list[app_commands.Choice[str]]:
+        wanted = current.casefold()
+        return [
+            app_commands.Choice(name=f"{kind.name} · {kind.name_pt}", value=key)
+            for key, kind in self.hunting.catalog.weapon_types.items()
+            if wanted in f"{kind.name} {kind.name_pt} {kind.short}".casefold()
+        ][:AUTOCOMPLETE_LIMIT]
 
     # --- /hunter test (só o dono do bot) -------------------------------------------------------
 

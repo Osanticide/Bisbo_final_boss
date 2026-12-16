@@ -155,9 +155,18 @@ sobre um núcleo comum.
 - `/hunter profile create`: tela de seleção da arma inicial (14 tipos); a ficha
   começa com a arma Hope do tipo escolhido e a armadura Hope (70% do tier 1 rank 1).
   Quem ainda não tem ficha e usa qualquer `/hunter` recebe o botão "Criar ficha agora".
-- `/hunter profile view [membro]`: ficha pública com nível de caçador, tier por
-  região, arma, armadura, vida total e defesa. Na sua ficha, botões 🎒 Inventário e
-  👜 Bolsa (só você usa; o que abrem aparece só para você).
+- `/hunter profile view [membro]`: ficha pública com nível, tier por região, barra
+  de XP e a próxima promoção; arma (Poder, estilo, elemento) e armadura (vida,
+  defesa, resistências), cada uma com o ícone do monstro; vida total e defesa; e o
+  histórico (vazio até existir caçada). Na sua ficha, também o resumo da bolsa e os
+  botões 🎒 Inventário, 👜 Bolsa e 📖 Guia da arma (só você usa; o que abrem aparece
+  só para você).
+- `/weapon guide [arma]`: como cada um dos 14 tipos de arma funciona, em abas
+  (Visão geral, Golpes, Especial), com um menu para trocar de arma. Vazio, abre o da
+  arma que você usa. Textos em `bisbo/texts/weapon_guide.toml`.
+- "Poder" é o dano de um golpe de 100% da arma: igual para todos os tipos no mesmo
+  tier e rank. O que diferencia as armas é o fator de cada tipo e as potências dos
+  golpes.
 - `/hunter inventory`: abas com contagem (Equipamentos, Materiais, Itens), 10 por
   página. Repetidos agrupados (×2), equipados primeiro, depois do mais forte para o
   mais fraco, cada um com dano ou vida e defesa. O menu "Equipar…" troca o equipamento

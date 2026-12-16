@@ -13,7 +13,6 @@ from bisbo.hunting.catalog import HuntingCatalog, WeaponType
 from bisbo.hunting.models import BagLine, EquipmentLine, HunterSheet, StockLine
 from bisbo.hunting.service import StockChoice
 from bisbo.texts import Texts
-from bisbo.ui.formatting import progress_bar
 
 PAGE_SIZE = 10  # linhas por página no inventário
 LABEL_LIMIT = 100  # rótulo de opção de menu e de sugestão
@@ -116,43 +115,84 @@ def chosen_weapon(texts: Texts, catalog: HuntingCatalog, type_key: str) -> str:
 
 # --- ficha -------------------------------------------------------------------------------------
 
+XP_BAR_SIZE = 10
 
-def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
-    """Os blocos de texto da ficha, na ordem (a interface põe separadores entre eles)."""
 
+def thousands(value: int) -> str:
+    """1050 -> "1.050"."""
+
+    return f"{value:,}".replace(",", ".")
+
+
+def xp_bar(xp: int, needed: int) -> str:
+    filled = 0 if needed <= 0 else min(XP_BAR_SIZE, xp * XP_BAR_SIZE // needed)
+    return "▰" * filled + "▱" * (XP_BAR_SIZE - filled)
+
+
+@dataclass(frozen=True, slots=True)
+class SheetParts:
+    """Os pedaços da ficha, na ordem em que aparecem. A interface monta os blocos."""
+
+    header: str
+    weapon: str
+    weapon_emoji: str  # emoji do monstro da arma ("" = sem ícone)
+    armor: str
+    armor_emoji: str
+    stats: str
+    history: str
+    bag: str  # "" quando não se mostra (ficha de outra pessoa)
+    hint: str  # aviso do guia da arma ("" sem arma)
+
+
+def sheet_parts(texts: Texts, sheet: HunterSheet, name: str, *, own: bool) -> SheetParts:
     hunter = sheet.hunter
-    header = "\n".join(
-        [
-            texts.get("hunting.sheet.title", nome=name),
+    regions = sorted(sheet.region_tiers.items())
+    header_lines = [
+        texts.get("hunting.sheet.title", nome=name),
+        texts.get(
+            "hunting.sheet.level",
+            nivel=hunter.level,
+            regioes=texts.get("hunting.sheet.region_separator").join(
+                texts.get("hunting.sheet.region", regiao=region_text(texts, region), tier=tier_text(texts, tier))
+                for region, tier in regions
+            ),
+        ),
+        texts.get(
+            "hunting.sheet.xp",
+            barra=xp_bar(hunter.xp, sheet.xp_needed),
+            xp=hunter.xp,
+            necessario=sheet.xp_needed,
+        ),
+    ]
+    for region, tier in regions:
+        following = rules.next_tier(tier)
+        if following is None:
+            continue
+        needed = rules.TIER_MIN_LEVEL[following]
+        key = "promotion_open" if hunter.level >= needed else "promotion_locked"
+        header_lines.append(
             texts.get(
-                "hunting.sheet.level",
-                nivel=hunter.level,
-                xp=hunter.xp,
-                necessario=sheet.xp_needed,
-                barra=progress_bar(hunter.xp, sheet.xp_needed),
-            ),
-            *(
-                texts.get(
-                    "hunting.sheet.region",
-                    regiao=region_text(texts, region),
-                    tier=tier_text(texts, tier),
-                )
-                for region, tier in sorted(sheet.region_tiers.items())
-            ),
-        ]
-    )
+                f"hunting.sheet.{key}",
+                regiao=region_text(texts, region),
+                tier=tier_text(texts, following),
+                nivel=needed,
+            )
+        )
 
     if sheet.weapon:
         w = sheet.weapon
         weapon = texts.get(
             "hunting.sheet.weapon",
-            arma=display_name(texts, w.name, w.monster, w.emoji),
+            arma=display_name(texts, w.name, w.monster),
             detalhe=detail_text(texts, w.type_name, w.tier, w.rank, w.starter),
-            dano=w.damage,
-            atributo=texts.get("hunting.sheet.attribute", atributo=w.attribute) if w.attribute else "",
+            poder=w.damage,
+            estilo=style_text(texts, w.style),
+            atributo=w.attribute or texts.get("hunting.sheet.no_attribute"),
         )
+        weapon_emoji = w.emoji
+        hint = texts.get("hunting.sheet.guide_hint", arma=w.type_name)
     else:
-        weapon = texts.get("hunting.sheet.weapon_none")
+        weapon, weapon_emoji, hint = texts.get("hunting.sheet.weapon_none"), "", ""
 
     if sheet.armor:
         a = sheet.armor
@@ -163,26 +203,64 @@ def sheet_blocks(texts: Texts, sheet: HunterSheet, name: str) -> list[str]:
             resist_parts.append(texts.get("hunting.sheet.weak", lista=join_list(texts, a.weak)))
         armor = texts.get(
             "hunting.sheet.armor",
-            armadura=display_name(texts, a.name, a.monster, a.emoji),
+            armadura=display_name(texts, a.name, a.monster),
             detalhe=detail_text(texts, None, a.tier, a.rank, a.starter),
             vida=a.hp,
             defesa=a.defense,
-            resistencias=" ".join(resist_parts) or texts.get("hunting.sheet.no_resists"),
+            resistencias=texts.get("hunting.sheet.resists_separator").join(resist_parts)
+            or texts.get("hunting.sheet.no_resists"),
         )
+        armor_emoji = a.emoji
     else:
-        armor = texts.get("hunting.sheet.armor_none")
+        armor, armor_emoji = texts.get("hunting.sheet.armor_none"), ""
 
-    footer = "\n".join(
+    bag = ""
+    if own:
+        if sheet.bag:
+            bag = texts.get(
+                "hunting.sheet.bag",
+                itens=texts.get("hunting.sheet.bag_separator").join(
+                    texts.get("hunting.sheet.bag_item", quantidade=line.wanted, nome=line.name)
+                    for line in sheet.bag
+                ),
+            )
+        else:
+            bag = texts.get("hunting.sheet.bag_empty")
+
+    return SheetParts(
+        header="\n".join(header_lines),
+        weapon=f"{texts.get('hunting.sheet.weapon_label')}\n{weapon}",
+        weapon_emoji=weapon_emoji,
+        armor=f"{texts.get('hunting.sheet.armor_label')}\n{armor}",
+        armor_emoji=armor_emoji,
+        stats=texts.get("hunting.sheet.stats", vida=thousands(sheet.max_hp), reducao=sheet.defense_percent),
+        history=f"{texts.get('hunting.sheet.history_label')}\n{texts.get('hunting.sheet.history_empty')}",
+        bag=bag,
+        hint=hint,
+    )
+
+
+# --- guia das armas ----------------------------------------------------------------------------
+
+GUIDE_TABS = ("overview", "moves", "special")
+
+
+def guide_page(texts: Texts, weapon_type: WeaponType, tab: str) -> tuple[str, str]:
+    """(cabeçalho, conteúdo da aba) do guia de um tipo de arma."""
+
+    header = "\n".join(
         [
-            texts.get("hunting.sheet.stats", vida=sheet.max_hp, reducao=sheet.defense_percent),
+            texts.get("hunting.guide.title", arma=weapon_type.name),
             texts.get(
-                "hunting.sheet.counts",
-                equipamentos=sheet.equipment_count,
-                materiais=sheet.material_count,
+                "hunting.guide.subtitle",
+                nome_pt=weapon_type.name_pt,
+                estilo=style_text(texts, weapon_type.style),
+                vida=percent(weapon_type.hp_percent),
+                resumo=texts.get(f"weapon_guide.{weapon_type.key}.summary"),
             ),
         ]
     )
-    return [header, f"{weapon}\n\n{armor}", footer]
+    return header, texts.get(f"weapon_guide.{weapon_type.key}.{tab}")
 
 
 # --- inventário --------------------------------------------------------------------------------

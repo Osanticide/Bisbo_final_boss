@@ -473,6 +473,12 @@ _HUNT_COMPARE = frozenset({"antes", "depois"})
 _HUNT_BAG = frozenset({"nome", "quantidade", "limite", "estoque"})
 _HUNT_CHOICE = frozenset({"nome", "monstro", "rank", "nivel", "tipo", "tier", "quantidade"})
 _HUNT_STYLES = ("Bloqueio", "Esquiva", "Equilibrado")
+# Tipos de arma com guia em weapon_guide.toml (as chaves de tipos_de_arma.toml).
+WEAPON_GUIDE_KEYS = (
+    "sword_and_shield", "great_sword", "long_sword", "dual_blades", "hammer", "hunting_horn",
+    "lance", "gunlance", "switch_axe", "charge_blade", "insect_glaive", "light_bowgun",
+    "heavy_bowgun", "bow",
+)
 _HUNT_ERRORS_FIELDS = frozenset({"nome", "limite"})
 _HUNT_ERRORS = (
     "no_hunter", "member_no_hunter", "already_hunter", "unknown_weapon_type",
@@ -511,20 +517,34 @@ SPEC.update(
         "hunting.create.created": frozenset({"membro", "nome", "arma"}),
         **{f"hunting.create.style_{style}": _NONE for style in _HUNT_STYLES},
         "hunting.sheet.title": frozenset({"nome"}),
-        "hunting.sheet.level": frozenset({"nivel", "xp", "necessario", "barra"}),
+        "hunting.sheet.level": frozenset({"nivel", "regioes"}),
         "hunting.sheet.region": frozenset({"regiao", "tier"}),
-        "hunting.sheet.weapon": frozenset({"arma", "detalhe", "dano", "atributo"}),
-        "hunting.sheet.attribute": frozenset({"atributo"}),
+        "hunting.sheet.region_separator": _NONE,
+        "hunting.sheet.xp": frozenset({"barra", "xp", "necessario"}),
+        "hunting.sheet.promotion_locked": frozenset({"regiao", "tier", "nivel"}),
+        "hunting.sheet.promotion_open": frozenset({"regiao", "tier", "nivel"}),
+        "hunting.sheet.weapon_label": _NONE,
+        "hunting.sheet.armor_label": _NONE,
+        "hunting.sheet.history_label": _NONE,
+        "hunting.sheet.weapon": frozenset({"arma", "detalhe", "poder", "estilo", "atributo"}),
+        "hunting.sheet.no_attribute": _NONE,
         "hunting.sheet.weapon_none": _NONE,
         "hunting.sheet.armor": frozenset({"armadura", "detalhe", "vida", "defesa", "resistencias"}),
         "hunting.sheet.armor_none": _NONE,
         "hunting.sheet.resists": frozenset({"lista"}),
         "hunting.sheet.weak": frozenset({"lista"}),
+        "hunting.sheet.resists_separator": _NONE,
         "hunting.sheet.no_resists": _NONE,
         "hunting.sheet.stats": frozenset({"vida", "reducao"}),
-        "hunting.sheet.counts": frozenset({"equipamentos", "materiais"}),
+        "hunting.sheet.history_empty": _NONE,
+        "hunting.sheet.bag": frozenset({"itens"}),
+        "hunting.sheet.bag_empty": _NONE,
+        "hunting.sheet.bag_item": frozenset({"quantidade", "nome"}),
+        "hunting.sheet.bag_separator": _NONE,
+        "hunting.sheet.guide_hint": frozenset({"arma"}),
         "hunting.sheet.button_inventory": _NONE,
         "hunting.sheet.button_bag": _NONE,
+        "hunting.sheet.button_guide": _NONE,
         "hunting.inventory.title": _NONE,
         "hunting.inventory.tab_equipment": frozenset({"quantidade"}),
         "hunting.inventory.tab_materials": frozenset({"quantidade"}),
@@ -562,6 +582,18 @@ SPEC.update(
         "hunting.bag.button_plus": _NONE,
         "hunting.bag.button_max": _NONE,
         "hunting.bag.button_clear": _NONE,
+        "hunting.guide.title": frozenset({"arma"}),
+        "hunting.guide.subtitle": frozenset({"nome_pt", "estilo", "vida", "resumo"}),
+        "hunting.guide.tab_overview": _NONE,
+        "hunting.guide.tab_moves": _NONE,
+        "hunting.guide.tab_special": _NONE,
+        "hunting.guide.select_placeholder": _NONE,
+        "hunting.guide.footer": _NONE,
+        **{
+            f"weapon_guide.{weapon}.{part}": _NONE
+            for weapon in WEAPON_GUIDE_KEYS
+            for part in ("summary", "overview", "moves", "special")
+        },
         "hunting.test.not_owner": _NONE,
         "hunting.test.cp": frozenset({"membro", "nome", "valor"}),
         "hunting.test.item": frozenset({"membro", "nome", "quantidade", "item", "total"}),
@@ -622,6 +654,11 @@ LIMITS: dict[str, int] = {
     "hunting.create.cancel": 80,
     "hunting.sheet.button_inventory": 80,
     "hunting.sheet.button_bag": 80,
+    "hunting.sheet.button_guide": 80,
+    "hunting.guide.tab_overview": 80,
+    "hunting.guide.tab_moves": 80,
+    "hunting.guide.tab_special": 80,
+    "hunting.guide.select_placeholder": 150,
     "hunting.inventory.equip_placeholder": 150,
     "hunting.bag.select_placeholder": 150,
     "hunting.bag.button_minus": 80,

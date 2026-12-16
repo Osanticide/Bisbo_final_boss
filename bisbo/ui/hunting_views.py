@@ -14,6 +14,7 @@ from collections.abc import Awaitable, Callable, Sequence
 import discord
 
 from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.emojis import emoji_image_url
 from bisbo.hunting.models import BagLine, HunterSheet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
@@ -90,7 +91,8 @@ Opener = Callable[[discord.Interaction], Awaitable[None]]
 
 
 class SheetView(OwnedLayout):
-    """A ficha do caçador (pública). Na própria ficha, botões de Inventário e Bolsa."""
+    """A ficha do caçador (pública). Na própria ficha: resumo da bolsa e botões de
+    Inventário, Bolsa e Guia da arma (só o dono usa)."""
 
     def __init__(
         self,
@@ -102,23 +104,33 @@ class SheetView(OwnedLayout):
         headline: str | None = None,
         on_inventory: Opener | None = None,
         on_bag: Opener | None = None,
+        on_guide: Opener | None = None,
     ):
-        has_buttons = on_inventory is not None or on_bag is not None
-        super().__init__(texts, member.id, timeout=SHEET_TIMEOUT if has_buttons else None)
+        self.own = any(x is not None for x in (on_inventory, on_bag, on_guide))
+        super().__init__(texts, member.id, timeout=SHEET_TIMEOUT if self.own else None)
         self.color = color
         self.sheet = sheet
         self.member = member
         self.headline = headline
         self.on_inventory = on_inventory
         self.on_bag = on_bag
+        self.on_guide = on_guide
         self._build()
+
+    @staticmethod
+    def _block(text: str, emoji: str) -> discord.ui.Item:
+        """Texto com o ícone do monstro à direita; sem ícone, só o texto."""
+
+        url = emoji_image_url(emoji)
+        if url is None:
+            return discord.ui.TextDisplay(text)
+        return discord.ui.Section(discord.ui.TextDisplay(text), accessory=discord.ui.Thumbnail(url))
 
     def _build(self) -> None:
         texts = self.texts
         self.clear_items()
-        header, gear, footer = ht.sheet_blocks(texts, self.sheet, self.member.display_name)
-        if self.headline:
-            header = f"{self.headline}\n{header}"
+        parts = ht.sheet_parts(texts, self.sheet, self.member.display_name, own=self.own)
+        header = f"{self.headline}\n{parts.header}" if self.headline else parts.header
 
         items: list[discord.ui.Item] = [
             discord.ui.Section(
@@ -126,15 +138,21 @@ class SheetView(OwnedLayout):
                 accessory=discord.ui.Thumbnail(self.member.display_avatar.url),
             ),
             discord.ui.Separator(),
-            discord.ui.TextDisplay(gear),
+            self._block(parts.weapon, parts.weapon_emoji),
+            self._block(parts.armor, parts.armor_emoji),
+            discord.ui.TextDisplay(parts.stats),
             discord.ui.Separator(),
-            discord.ui.TextDisplay(f"{footer}\n{texts.get('hunting.common.footer')}"),
+            discord.ui.TextDisplay(parts.history),
         ]
+        closing = [line for line in (parts.bag, parts.hint) if line]
+        if closing:
+            items += [discord.ui.Separator(), discord.ui.TextDisplay("\n".join(closing))]
 
         buttons = []
         for label_key, opener in (
             ("hunting.sheet.button_inventory", self.on_inventory),
             ("hunting.sheet.button_bag", self.on_bag),
+            ("hunting.sheet.button_guide", self.on_guide),
         ):
             if opener is None or self.expired:
                 continue
@@ -144,7 +162,87 @@ class SheetView(OwnedLayout):
         if buttons:
             items.append(discord.ui.ActionRow(*buttons))
 
+        items.append(discord.ui.TextDisplay(texts.get("hunting.common.footer")))
         self.add_item(_container(self.color, *items))
+
+
+# --- guia das armas ----------------------------------------------------------------------------
+
+
+class WeaponGuideView(OwnedLayout):
+    """Guia de um tipo de arma: abas por botão e um menu para trocar de arma."""
+
+    def __init__(
+        self,
+        texts: Texts,
+        catalog: HuntingCatalog,
+        owner_id: int,
+        color: discord.Color,
+        type_key: str,
+    ):
+        super().__init__(texts, owner_id)
+        self.catalog = catalog
+        self.color = color
+        self.type_key = type_key
+        self.tab = "overview"
+        self._build()
+
+    def _build(self) -> None:
+        texts = self.texts
+        self.clear_items()
+        weapon_type = self.catalog.weapon_types[self.type_key]
+        header, body = ht.guide_page(texts, weapon_type, self.tab)
+
+        tabs = []
+        for tab in ht.GUIDE_TABS:
+            button = discord.ui.Button(
+                label=texts.get(f"hunting.guide.tab_{tab}"),
+                style=discord.ButtonStyle.primary if tab == self.tab else discord.ButtonStyle.secondary,
+                disabled=self.expired or tab == self.tab,
+            )
+            button.callback = self._tab_callback(tab)  # type: ignore[method-assign]
+            tabs.append(button)
+
+        items: list[discord.ui.Item] = [
+            discord.ui.TextDisplay(header),
+            discord.ui.ActionRow(*tabs),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay(body),
+        ]
+        if not self.expired:
+            select = discord.ui.Select(
+                placeholder=texts.get("hunting.guide.select_placeholder"),
+                options=[
+                    discord.SelectOption(
+                        label=other.name,
+                        value=other.key,
+                        description=other.name_pt,
+                        default=other.key == self.type_key,
+                    )
+                    for other in self.catalog.weapon_types.values()
+                ],
+            )
+            select.callback = self._select_callback(select)  # type: ignore[method-assign]
+            items.append(discord.ui.ActionRow(select))
+        items.append(discord.ui.TextDisplay(texts.get("hunting.guide.footer")))
+        self.add_item(_container(self.color, *items))
+
+    def _tab_callback(self, tab: str):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.tab = tab
+            self._build()
+            await interaction.response.edit_message(view=self)
+
+        return callback
+
+    def _select_callback(self, select: discord.ui.Select):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.type_key = select.values[0]
+            self.tab = "overview"
+            self._build()
+            await interaction.response.edit_message(view=self)
+
+        return callback
 
 
 # --- sem ficha ---------------------------------------------------------------------------------

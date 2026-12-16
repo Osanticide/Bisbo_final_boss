@@ -125,7 +125,16 @@ class HuntingService:
             region_tiers=await self._repository.region_tiers(user_id),
             equipment_count=len(equipment),
             material_count=sum(q for k, q in stock.items() if k in self.catalog.materials),
+            bag=tuple(await self._bag_from(user_id, stock)),
         )
+
+    async def _bag_from(self, user_id: int, stock: dict[str, int]) -> list[BagLine]:
+        bag = await self._repository.bag(user_id)
+        return [
+            BagLine(item.key, item.name, bag[item.key], item.bag_limit, stock.get(item.key, 0))
+            for item in self.catalog.items.values()
+            if bag.get(item.key)
+        ]
 
     def weapon_info(self, equipment: Equipment | None) -> WeaponInfo | None:
         if equipment is None or equipment.kind != "weapon":
@@ -142,6 +151,7 @@ class HuntingService:
             type_key=line.type_key,
             type_name=weapon_type.name,
             type_short=weapon_type.short,
+            style=weapon_type.style,
             tier=line.tier,
             rank=equipment.rank,
             attribute=line.attribute,

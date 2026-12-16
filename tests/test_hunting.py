@@ -299,7 +299,7 @@ def test_equipar(service):
     assert result.before.weapon.damage == 210 and result.after.weapon.damage == rules.weapon_damage(1, 2)
 
     message = ht.equip_message(TEXTS, result.line, result.before, result.after)
-    assert "(Chatacabra)" in message and "Dano 210 → **360**" in message
+    assert "(Chatacabra)" in message and "Poder 210 → **360**" in message
     assert "Vida" in message  # o Arco tira 15% da vida; a Espada e Escudo, 5%
 
     sheet = run(service.sheet(1))
@@ -363,8 +363,54 @@ def test_armadura_de_monstro_mostra_resistencias(service):
     run(service.equip(1, armor_id))
     sheet = run(service.sheet(1))
     assert (sheet.armor.hp, sheet.armor.defense) == (605, 30)
-    blocks = ht.sheet_blocks(TEXTS, sheet, "Ana")
-    assert "Resiste a água" in blocks[1] and "Fraco a trovão" in blocks[1]
+    parts = ht.sheet_parts(TEXTS, sheet, "Ana", own=True)
+    assert "resiste a água" in parts.armor and "fraco a trovão" in parts.armor
+
+
+def test_ficha_completa(service):
+    run(service.create(1, "charge_blade"))
+    run(service.set_level(1, 9))
+    run(service.give_stock(1, "potion", 4))
+    run(service.bag_add(1, "potion", 4))
+    sheet = run(service.sheet(1))
+    parts = ht.sheet_parts(TEXTS, sheet, "Todo Duro Torres", own=True)
+    assert parts.header.startswith("## Todo Duro Torres")  # sem o 🏹
+    assert "🏹" not in parts.header
+    assert "Caçador nível **9**" in parts.header and "` / " not in parts.header and "XP" in parts.header
+    assert "Promoção para o tier 2 liberada" in parts.header
+    assert "**Poder 210**" in parts.weapon and "estilo Bloqueio" in parts.weapon
+    assert "dano base" not in parts.weapon.casefold()
+    assert "Ainda nenhuma caçada" in parts.history
+    assert parts.bag == "👜 Bolsa: 4 Potion"
+    assert parts.hint == "-# 📖 Como a Charge Blade funciona: `/weapon guide`"
+
+    # Ficha de outra pessoa: sem a bolsa.
+    assert ht.sheet_parts(TEXTS, sheet, "Ana", own=False).bag == ""
+
+
+def test_promocao_bloqueada_e_barra_de_xp():
+    assert ht.xp_bar(0, 100) == "▱" * 10
+    assert ht.xp_bar(160, 255) == "▰" * 6 + "▱" * 4
+    assert ht.xp_bar(999, 100) == "▰" * 10
+
+
+def test_todas_as_armas_tem_guia():
+    from bisbo.texts.spec import WEAPON_GUIDE_KEYS
+
+    assert set(WEAPON_GUIDE_KEYS) == set(CATALOG.weapon_types)
+    for key, kind in CATALOG.weapon_types.items():
+        for tab in ht.GUIDE_TABS:
+            header, body = ht.guide_page(TEXTS, kind, tab)
+            assert kind.name in header and kind.name_pt in header
+            assert body.strip() and len(header) + len(body) < 3800
+
+
+def test_endereco_da_imagem_do_emoji():
+    from bisbo.hunting.emojis import emoji_image_url
+
+    assert emoji_image_url("<:mh_rathalos:123456>") == "https://cdn.discordapp.com/emojis/123456.png"
+    assert emoji_image_url("<a:mh_x:42>") == "https://cdn.discordapp.com/emojis/42.png"
+    assert emoji_image_url("") is None and emoji_image_url("🐉") is None
 
 
 def test_bolsa_respeita_o_limite(service):

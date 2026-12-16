@@ -51,7 +51,7 @@ option_description = "{nome_pt} · estilo {estilo} · vida {vida}"
 # Arma escolhida. Campos: {arma}, {tipo}, {nome_pt}, {estilo}, {vida}, {dano}
 chosen = """
 **{arma}** ({tipo} · {nome_pt})
-Estilo **{estilo}** · vida **{vida}** · dano base **{dano}**"""
+Estilo **{estilo}** · vida **{vida}** · poder **{dano}**"""
 choose_first = "Escolha uma arma no menu para ver os detalhes."
 confirm = "Criar ficha"
 cancel = "Cancelar"
@@ -67,37 +67,56 @@ style_Equilibrado = "equilibrado"
 # /hunter profile view: a ficha.
 [sheet]
 # Campo: {nome}
-title = "## 🏹 {nome}"
-# Campos: {nivel}, {xp}, {necessario}, {barra}
-level = """
-**Nível de caçador {nivel}** · {xp} / {necessario} XP
-{barra}"""
-# Uma linha por região. Campos: {regiao}, {tier}
-region = "🗺️ **{regiao}:** {tier}"
-# Campos: {arma} (nome já formatado, com emoji e monstro), {detalhe}, {dano}, {atributo}
+title = "## {nome}"
+# Campos: {nivel}, {regioes} (cada região com o tier, já montada)
+level = "Caçador nível **{nivel}** · {regioes}"
+# Uma região na linha de cima. Campos: {regiao}, {tier}
+region = "{regiao} **{tier}**"
+# Separa as regiões quando houver mais de uma.
+region_separator = " · "
+# Barra de XP. Campos: {barra}, {xp}, {necessario}
+xp = "`{barra}` {xp} / {necessario} XP"
+# Próxima promoção (uma linha por região). Campos: {regiao}, {tier}, {nivel}
+promotion_locked = "-# Promoção para o {tier} libera no nível {nivel}"
+promotion_open = "-# Promoção para o {tier} liberada"
+# Rótulos dos blocos.
+weapon_label = "-# **ARMA**"
+armor_label = "-# **ARMADURA**"
+history_label = "-# **HISTÓRICO**"
+# Arma. Campos: {arma} (nome já formatado), {detalhe}, {poder}, {estilo}, {atributo}
 weapon = """
-⚔️ {arma}
-{detalhe} · dano base **{dano}**{atributo}"""
-# Acrescentado ao fim da linha da arma quando ela tem elemento ou status. Campo: {atributo}
-attribute = " · {atributo}"
-weapon_none = "⚔️ Nenhuma arma equipada."
-# Campos: {armadura} (nome já formatado), {detalhe}, {vida}, {defesa}, {resistencias}
+{arma}
+{detalhe}
+**Poder {poder}** · estilo {estilo} · {atributo}"""
+no_attribute = "sem elemento"
+weapon_none = "Nenhuma arma equipada."
+# Armadura. Campos: {armadura} (nome já formatado), {detalhe}, {vida}, {defesa}, {resistencias}
 armor = """
-🛡️ {armadura}
-{detalhe} · vida **{vida}** · defesa **{defesa}**
-{resistencias}"""
-armor_none = "🛡️ Nenhuma armadura equipada."
+{armadura}
+{detalhe}
+Vida **{vida}** · defesa **{defesa}** · {resistencias}"""
+armor_none = "Nenhuma armadura equipada."
 # Campo: {lista}
-resists = "Resiste a {lista}."
-weak = "Fraco a {lista}."
-no_resists = "Sem resistências."
+resists = "resiste a {lista}"
+weak = "fraco a {lista}"
+resists_separator = " · "
+no_resists = "sem resistências"
 # Campos: {vida}, {reducao}
 stats = "❤️ Vida total **{vida}** · a defesa reduz **{reducao}%** do dano físico"
-# Campos: {equipamentos}, {materiais}
-counts = "-# {equipamentos} equipamento(s) · {materiais} material(is) no estoque"
+# Enquanto não existem caçadas (o histórico chega com o /hunt).
+history_empty = "Ainda nenhuma caçada. O histórico começa na primeira."
+# Resumo da bolsa (só na própria ficha). Campo: {itens}
+bag = "👜 Bolsa: {itens}"
+bag_empty = "👜 Bolsa vazia"
+# Um item no resumo. Campos: {quantidade}, {nome}
+bag_item = "{quantidade} {nome}"
+bag_separator = " · "
+# Aviso do guia. Campo: {arma} (tipo da arma, em inglês)
+guide_hint = "-# 📖 Como a {arma} funciona: `/weapon guide`"
 # Botões da própria ficha (só o dono usa; o que abrem aparece só para ele).
 button_inventory = "🎒 Inventário"
 button_bag = "👜 Bolsa"
+button_guide = "📖 Guia da arma"
 
 # /hunter inventory (só quem usou vê). 10 linhas por página.
 [inventory]
@@ -135,7 +154,7 @@ option_armor = "{detalhe} · ❤️ {vida} · 🛡️ {defesa}"
 # Campo: {nome} (já formatado), {detalhe}
 done = "✅ Equipado: {nome} ({detalhe})."
 # Comparação antes e depois; só aparecem as linhas que mudaram. Campos: {antes}, {depois}
-compare_damage = "⚔️ Dano {antes} → **{depois}**"
+compare_damage = "⚔️ Poder {antes} → **{depois}**"
 compare_hp = "❤️ Vida {antes} → **{depois}**"
 compare_defense = "🛡️ A defesa reduz {antes}% → **{depois}%** do dano físico"
 
@@ -161,6 +180,21 @@ button_minus = "−1"
 button_plus = "+1"
 button_max = "Máximo"
 button_clear = "Tirar"
+
+# /weapon guide: guia de cada tipo de arma (só quem usou vê).
+# O conteúdo de cada arma fica em weapon_guide.toml.
+[guide]
+# Campo: {emoji}, {arma}
+title = "## 📖 {arma}"
+# Campos: {nome_pt}, {estilo}, {vida}, {resumo}
+subtitle = """
+-# {nome_pt} · estilo {estilo} · vida {vida}
+-# {resumo}"""
+tab_overview = "Visão geral"
+tab_moves = "Golpes"
+tab_special = "Especial"
+select_placeholder = "Ver outra arma…"
+footer = "-# Os números são a potência de cada golpe · Monster Hunting"
 
 # /hunter test: comandos de teste, só o dono do bot.
 [test]

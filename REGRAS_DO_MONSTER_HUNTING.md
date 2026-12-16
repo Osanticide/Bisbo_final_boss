@@ -78,7 +78,7 @@ simulação sair deles, ou se muda a coisa nova ou se decide mudar a referência
 | Duração da luta | ~16 turnos com arma rank 2 do tier do monstro; chefes ~20; Zoh Shia ~21 |
 | Cada rank de arma | +20% de dano; a luta encurta ~15% |
 | Cada rank de armadura | +10% de vida e de defesa |
-| Dano base da arma | 300 no rank 1 do tier 1 (100% de potência) |
+| Poder da arma (dano base) | 300 no rank 1 do tier 1 (100% de potência); a ficha chama de "Poder" |
 | Multiplicador do tier | 1,00 · 1,12 · 1,24 · 1,36 · 1,48 · 1,70 · 1,82 · 1,94 · 2,06 · 2,18 · Temperados 2,35 |
 | Vida do monstro | 4.000 × multiplicador do tier × classe (Comum 1,0 · Forte 1,12 · Chefe 1,2 · Final 1,3) |
 | Classe Forte | vida base no jogo de 5.200 ou mais |
@@ -169,10 +169,11 @@ thread da caçada.
 
 ## 7. Comandos e telas
 
-- Três árvores, nomes em inglês:
+- Quatro árvores, nomes em inglês:
   - `/hunt`: a caçada e o que gira em torno dela;
   - `/hunter`: o caçador (ficha, bolsa, inventário, equipamento);
-  - `/camp`: o acampamento, um menu central (forja, loja e o que vier).
+  - `/camp`: o acampamento, um menu central (forja, loja e o que vier);
+  - `/weapon`: o guia de cada tipo de arma.
 - Tudo funciona **só no canal de caçada** (`HUNT_CHANNEL_ID` no `.env`);
   cada caçada abre uma thread própria.
 - Nada no Monster Hunting funciona antes de `/hunter profile create`.
@@ -182,6 +183,9 @@ thread da caçada.
   dos outros é pública; inventário, bolsa, forja, loja e erros só para quem usou.
 - **Anúncios** no canal de caçada: promoção de tier e equipamento rank 3 fabricado.
 - **Guia:** `/hunt guide`, em páginas. Não mente, mas omite as regras escondidas.
+- **Guia das armas:** `/weapon guide [arma]`, só para quem usou: abas Visão geral,
+  Golpes e Especial, e um menu para trocar de arma. O botão 📖 Guia da arma da
+  própria ficha abre o da arma equipada.
 - Nomes de monstros, armas, armaduras, materiais e itens: os reais do jogo,
   em inglês. Textos do bot: português, em TOML, registrados no `spec.py`.
 - Limites do Discord: 40 componentes por mensagem; rótulos e títulos de

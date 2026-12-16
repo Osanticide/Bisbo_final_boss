@@ -21,6 +21,17 @@ PREFIX = "mh_"
 NAME_LIMIT = 32  # máximo do Discord para nome de emoji
 
 
+def emoji_image_url(emoji: str) -> str | None:
+    """Endereço da imagem de um emoji do Discord ("<:nome:123>" -> .../emojis/123.png)."""
+
+    if not emoji.startswith("<") or not emoji.endswith(">"):
+        return None
+    emoji_id = emoji[1:-1].rsplit(":", 1)[-1]
+    if not emoji_id.isdigit():
+        return None
+    return f"https://cdn.discordapp.com/emojis/{emoji_id}.png"
+
+
 def emoji_name(monster_key: str) -> str:
     return (PREFIX + monster_key)[:NAME_LIMIT]
 

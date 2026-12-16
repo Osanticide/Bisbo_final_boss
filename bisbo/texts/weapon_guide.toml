@@ -1,0 +1,379 @@
+# Guia das 14 armas (/weapon guide). Uma seção por tipo de arma (a chave é a do
+# catálogo, tipos_de_arma.toml). As regras de edição estão no começo do common.toml.
+#
+# A origem destes textos é o doc "Monster Hunting — Armas (decisões)": mudou lá,
+# muda aqui. As potências são antes do fator de cada arma.
+#
+# Cada seção tem:
+#   summary   uma linha que resume a arma (aparece embaixo do nome)
+#   overview  aba "Visão geral": passivas e recurso
+#   moves     aba "Golpes"
+#   special   aba "Especial"
+# Markdown do Discord: **negrito**, -# texto pequeno. Cada aba: até ~3.000 caracteres.
+
+[sword_and_shield]
+summary = "A régua do jogo: equilibrada, crítico médio, sem recurso. A força dela é a flexibilidade."
+overview = """
+**Passivas**
+✅ Usar um item conta como Bloqueio no mesmo turno (85%)
+✅ +15 de chance de status no Especial
+❌ −10% de dano
+❌ −5% de vida
+
+**Recurso:** nenhum. É a arma mais simples do jogo."""
+moves = """
+**Corte Rápido** · Físico · 2 × 50% · 95%
+-# Cada acerto rola crítico separado
+**Golpe de Escudo** · Físico · 60% · 90%
+-# Concussão (−8%)
+**Corte Elemental** · Elemental · 90% · 90%
+**Salto Cortante** · Físico · 140% · 75%"""
+special = """
+**Investida Perfeita** · 3 usos · 3 × 60% · 90% cada
+-# Cada golpe tem chance própria de aplicar o status da arma."""
+
+[great_sword]
+summary = "Força bruta: pouco crítico, o pico mais rápido e mais arriscado."
+overview = """
+**Passivas**
+✅ +20% de dano
+✅ +15% de vida
+❌ −25% de Esquiva (45%)
+❌ −10% de precisão (81%)
+
+**Recurso: Carga (0 a 3)**
+Sobe com o Corte Vertical, a Investida de Ombro e o Bloqueio bem-sucedido. O Corte Carregado e o Especial gastam as Cargas."""
+moves = """
+**Corte Vertical** · Físico · 100% · 81%
+-# +1 Carga se acertar
+**Investida de Ombro** · Físico · 50% · 86%
+-# No turno, você leva 30% menos dano; +1 Carga
+**Corte Largo** · Físico · 130% · 81%
+**Corte Carregado** · Físico · 100% + 35% por Carga · 81%
+-# Gasta as Cargas"""
+special = """
+**Corte Carregado Verdadeiro** · 2 usos · 180% + 70% por Carga (até 390%) · 81%
+-# Com 3 Cargas, +20 de crítico. Se errar, perde as Cargas.
+-# Com o buff de +20%, chega a cerca de 468% com 3 Cargas."""
+
+[long_sword]
+summary = "Técnica e crítico: alimenta a lâmina e revida no tempo certo."
+overview = """
+**Passivas**
+✅ Esquiva bem-sucedida enche 1 do Medidor
+✅ +15% de dano crítico
+❌ −35% de Bloqueio (55%)
+❌ −10% de vida
+
+**Recurso, em duas camadas**
+**Medidor Espiritual (0 a 3):** enche com acertos e esquivas, e zera se você levar dano.
+**Nível da lâmina (0 a 3, branco → amarelo → vermelho):** cada nível dá +5% de dano e +10 de crítico. Perde 1 nível a cada 5 turnos sem usar o Giro Espiritual."""
+moves = """
+**Corte Vertical** · Físico · 90% · 95%
+-# +1 Medidor
+**Estocada** · Físico · 70% · 100%
+-# +1 Medidor; +15 de crítico neste golpe
+**Corte Espiritual** · Elemental · 120% · 90%
+-# Precisa de Medidor ≥ 1 e gasta 1
+**Giro Espiritual** · Físico · 150% · 85%
+-# Precisa do Medidor cheio e gasta tudo; +1 nível da lâmina se acertar"""
+special = """
+**Corte Iai** · 3 usos · revide de 200% · Esquiva com +20% (72%)
+-# Se o monstro atacar e a esquiva der certo: 0 de dano e revide de 200%.
+-# Se o monstro não atacar: golpe de 80%. Se a esquiva falhar, você leva o dano."""
+
+[dual_blades]
+summary = "Velocidade e Modo Demônio: muitos golpes, muito crítico."
+overview = """
+**Passivas**
+✅ Todo golpe físico acerta duas vezes
+✅ +20% de Esquiva (72%)
+❌ −20% de vida
+❌ −30% de Bloqueio (60%)
+
+**Recurso, em duas camadas**
+**Modo Demônio (ligado ou desligado):** +20% de dano e mais +10% de Esquiva, mas não dá para usar itens. Dura no máximo 4 turnos; se você não sair antes, fica 1 turno sem poder fazer nada.
+**Arquidemônio (0 a 5):** +1 a cada acerto em Modo Demônio. Não zera ao sair do modo."""
+moves = """
+**Corte Duplo** · Físico · 2 × 45% · 95%
+-# Cada acerto rola crítico separado
+**Giro de Lâminas** · Elemental · 2 × 40% · 90%
+**Modo Demônio** · Físico · 2 × 30% · 95%
+-# Liga ou desliga o modo e ataca. Sair por aqui evita a penalidade
+**Dança das Lâminas** · Físico · 4 × 35% · 90% cada
+-# Só em Modo Demônio. Cada acerto rola crítico e enche o Arquidemônio"""
+special = """
+**Dança do Demônio** · 3 usos · 4 × 45% · 90% cada
+-# Cada golpe tem chance de status.
+-# Com o Arquidemônio cheio: 6 golpes, gastando o medidor."""
+
+[hammer]
+summary = "Impacto e controle: pouco crítico. Desmonta o monstro em vez de matá-lo rápido."
+overview = """
+**Passivas**
+✅ +15% de dano
+✅ Concussão: cada Físico acertado reduz em 8% a chance de sucesso do monstro no próximo turno, até 3 vezes (−24%)
+❌ −30% de Bloqueio (60%)
+❌ −10% de Esquiva (54%)
+
+**Recurso: Carga (0 a 3)**
+Sobe só com o golpe Carregar. O Golpe Carregado gasta as Cargas."""
+moves = """
+**Pancada** · Físico · 100% · 90%
+-# Concussão
+**Carregar** · sem dano
+-# +1 Carga. O turno conta como uma Esquiva com −30% (38%)
+**Golpe Carregado** · Físico · 80% + 40% por Carga (até 200%) · 85%
+-# Gasta as Cargas. Com 3 Cargas, aplica 2 acúmulos de Concussão
+**Giro do Martelo** · Físico · 3 × 40% · 85% cada
+-# Cada acerto aplica Concussão"""
+special = """
+**Big Bang** · 3 usos · 30%, 40%, 50%, 60% e 80% · 90% cada
+-# Se os 5 golpes acertarem, o monstro perde a próxima ação."""
+
+[hunting_horn]
+summary = "Suporte com partitura: pouco crítico, toca melodias que fortalecem e curam."
+overview = """
+**Passivas**
+✅ +10% de vida
+✅ Os golpes têm 30% de chance de uma Concussão leve (−5%)
+❌ −15% de dano
+❌ −30% de Bloqueio (60%)
+
+**Recurso: Partitura**
+Guarda até 3 notas: Branca, Vermelha e Azul. Cada golpe toca uma delas, e a mais antiga sai quando entra uma nova. As notas viram melodias no Especial."""
+moves = """
+**Golpe Esquerdo** · Físico · 90% · 90% · nota Branca
+**Golpe Direito** · Físico · 90% · 90% · nota Vermelha
+**Batida Dupla** · Elemental · 110% · 80% · nota Azul
+**Bolha de Eco** · Físico · 40% · 95% · sem nota
+-# +15% de Esquiva por 3 turnos para quem está na bolha"""
+special = """
+**Recital** · 4 usos · 60% de dano
+-# Abre um menu com as melodias que a partitura permite. Tocar uma melodia gasta as notas dela.
+**Ataque** (Vermelha + Branca): +20% de dano por 3 turnos
+**Defesa** (Azul + Branca): −20% de dano recebido por 3 turnos
+**Cura** (Vermelha + Azul): cura 25% da vida
+**Tríplice** (as 3 notas): os três efeitos pela metade
+-# Bis: repetir a mesma melodia no turno seguinte dá +2 turnos de duração; na Cura, cura mais 10%."""
+
+[lance]
+summary = "A muralha: o Bloqueio mais forte do jogo, pouco crítico. Transforma a pancada do monstro em força."
+overview = """
+**Passivas**
+✅ +10% de Bloqueio (94%)
+✅ O Bloqueio reduz 70% em vez de 60%
+❌ −30% de Esquiva (42%)
+❌ −10% de dano
+
+**Recurso: Guarda (0 a 3)**
+Sobe com Bloqueio bem-sucedido e com a Guarda Poderosa. A Investida e o Especial gastam a Guarda."""
+moves = """
+**Estocada Tripla** · Físico · 3 × 30% · 95% cada
+-# Se o monstro atacar no turno, você leva 15% menos dano
+**Estocada Elemental** · Elemental · 100% · 90%
+**Guarda Poderosa** · sem dano
+-# Bloqueio que nunca falha, mas reduz 50% e não dá o bônus de +15%. +1 Guarda
+**Investida** · Físico · 50% + 90% · 85%
+-# Gasta toda a Guarda: +20% de potência por Guarda"""
+special = """
+**Estocada de Contra-ataque** · 3 usos · 3 × 45% · 90% cada
+-# Bloqueio e 3 estocadas no mesmo turno. Cada Guarda gasta dá +10% de potência em cada estocada."""
+
+[gunlance]
+summary = "Dano fixo e explosões: os disparos não critam, mas ignoram defesa e resistência."
+overview = """
+**Passivas**
+✅ Os disparos causam dano fixo, que ignora defesa e resistência
+✅ +5% de Bloqueio (89%)
+❌ −25% de Esquiva (45%)
+❌ −10% de vida
+
+**Recurso: Cartuchos**
+1 disparo vale 35% de dano fixo. A caçada começa com o pente cheio, e cada Bloqueio bem-sucedido recarrega 1. A quantidade depende do tipo de disparo da arma:
+**Normal:** 5 cartuchos · 1,0× · **Longo:** 3 · 1,4× · **Amplo:** 2 · 1,8×"""
+moves = """
+**Estocada com Disparo** · Físico · 60% + 1 disparo · 90%
+-# Gasta 1 cartucho. Sem cartucho, é só a estocada
+**Disparo Carregado** · Físico · 2 disparos · 95%
+-# Gasta 1 cartucho
+**Rajada Total** · Físico · 1 disparo por cartucho (× 0,9 cada) · 90%
+-# Gasta todos os cartuchos
+**Recarga com Guarda** · sem dano
+-# Enche o pente. O turno conta como Bloqueio com −20% (71%)"""
+special = """
+**Fogo de Wyvern** · 2 usos · 10 disparos (350% fixo) · 90%
+-# Ignora defesa e resistência e não gasta cartuchos. No turno seguinte, os golpes com disparo ficam indisponíveis.
+-# Contra um monstro com 30% de redução, equivale a cerca de 450% de dano comum."""
+
+[switch_axe]
+summary = "Duas armas em uma: crítico médio. Os 4 golpes mudam conforme o modo."
+overview = """
+**Modos:** Machado e Espada. O botão Trocar modo fica fixo no menu e gasta o turno; os golpes de transformação trocam e atacam juntos.
+
+**Modo Machado**
+✅ +10% de Esquiva (66%) · cada golpe acertado enche o Medidor
+❌ −10% de dano · −30% de Bloqueio (60%)
+**Modo Espada**
+✅ +25% de dano · frasco ativo
+❌ −15% de Esquiva (51%) · −30% de Bloqueio (60%) · cada golpe gasta Medidor; vazio, volta sozinha para Machado
+
+**Recurso, em três camadas**
+**Medidor de troca (0 a 5):** enche no Machado e é gasto na Espada.
+**Amplificação (0 a 3):** enche com golpes de espada. Cheia, a arma fica Amplificada por 4 turnos: +15% de dano e uma explosão extra do frasco nos golpes de espada.
+**Frasco (da arma):** Poder dá +10% de dano bruto na Espada; Elemento faz os golpes de espada causarem elemento."""
+moves = """
+**Modo Machado**
+**Corte Vertical** · Físico · 100% · 90% · +1 Medidor
+**Golpe Largo** · Físico · 2 × 50% · 90% cada · +1 Medidor por acerto
+**Giro Selvagem** · Físico · 3 × 40% · 85% cada · +1 Medidor por acerto
+**Transformação em Espada** · Físico · 90% · 90%
+-# Troca para Espada e ataca no mesmo turno. Precisa de Medidor ≥ 3
+
+**Modo Espada**
+**Corte Duplo** · Físico · 2 × 55% · 90% cada · gasta 1 Medidor; +1 Amplificação
+**Corte do Frasco** · Elemental · 110% · 90% · gasta 1 Medidor; +1 Amplificação
+**Corte Ascendente** · Físico · 130% · 85% · gasta 2 Medidores; +1 Amplificação
+**Transformação em Machado** · Físico · 80% · 90%
+-# Troca para Machado e ataca no mesmo turno. Não gasta Medidor"""
+special = """
+**Descarga** · 2 usos · só no modo Espada
+-# Três explosões de 60%, 80% e 120%, cada uma gastando 1 Medidor.
+-# Com a arma Amplificada, termina numa Explosão Final de 150%, que encerra a Amplificação.
+-# Depois da Descarga, a arma volta para Machado."""
+
+[charge_blade]
+summary = "Espada que carrega frascos e machado que os explode: crítico baixo a médio, uma das duas armas mais técnicas."
+overview = """
+**Como funciona**
+Toda luta começa no modo **Espada e Escudo**. Os golpes de espada enchem os **frascos** (0 a 5). No modo **Machado**, cada golpe gasta 1 frasco e soma uma explosão.
+• Espada → Machado **gasta o turno**. Machado → Espada é grátis: você troca e ainda age.
+• Só a Espada bloqueia. **30%** dos bloqueios são **perfeitos** e liberam uma troca grátis no turno seguinte.
+• Com os 5 frascos cheios, cada acerto de espada vira um **frasco duplo**, que explode 1,4× mais forte.
+
+**Espada e Escudo**
+✅ +10% de Bloqueio (94%) · Bloqueio perfeito
+❌ −15% de dano · −20% de Esquiva (48%)
+**Machado**
+✅ +25% de dano · cada golpe com frasco soma uma explosão de 35%
+❌ não bloqueia · −25% de Esquiva (45%)
+
+**Tipo de frasco (da arma):** Impacto ignora a resistência elemental e aplica Concussão (−8%); Elemento deixa a explosão elemental, e a fraqueza do monstro conta."""
+moves = """
+**Modo Espada e Escudo**
+**Corte Rápido** · Físico · 2 × 45% · 95% cada · +1 frasco por acerto
+**Corte Elemental** · Elemental · 100% · 90% · +1 frasco
+**Golpe de Escudo** · Físico · 60% · 90%
+-# Concussão (−8%). Não carrega frasco
+**Corte Descendente** · Físico · 120% · 85% · +2 frascos
+
+**Modo Machado**
+**Golpe de Machado** · Físico · 110% + explosão · 85% · gasta 1 frasco
+**Golpe Duplo** · Físico · 2 × 60% + explosão · 85% cada · gasta 1 frasco
+**Golpe Elemental** · Elemental · 120% + explosão · 85% · gasta 1 frasco
+**Investida de Machado** · Físico · 150% + 2 explosões · 75% · gasta 2 frascos
+-# Sem frasco, os golpes funcionam normalmente, só sem a explosão."""
+special = """
+**Especial da Espada** · 3 usos · 70% + 70% + 40% · 90% cada
+-# Dois cortes (+1 frasco cada) e um golpe de escudo. Se o escudo acertar, você leva 15% menos dano no próximo turno.
+
+**Especial do Machado** · 3 usos, separados dos da Espada
+**Descarga Amplificada** (menos de 5 frascos): 120% + 20% por frasco gasto. Gasta todos.
+**Descarga Superamplificada** (5 frascos): 120% + 50% por frasco (370%; cerca de 462% com o buff de +25%). Com frascos duplos, cerca de 587%.
+-# A Superamplificada gasta tudo e volta para a Espada e Escudo."""
+
+[insect_glaive]
+summary = "O ar e o kinsect: muito crítico, vive dos extratos."
+overview = """
+**Passivas**
+✅ Uma Esquiva bem-sucedida faz o próximo ataque acertar duas vezes
+✅ O pó do kinsect dá +10 de chance de status no Especial
+❌ O Bloqueio não dá o bônus de +15%
+❌ −10% de vida
+
+**Recurso: Extratos (cada um dura 5 turnos)**
+**Vermelho:** +10% de dano e +10 de crítico
+**Branco:** +10% de Esquiva
+**Laranja:** −15% de dano recebido
+**Verde:** cura 10% da vida na hora (não fica guardado e não conta para o Triplo)
+**Triplo** (vermelho + branco + laranja): mais +15% de dano e +10 de crítico enquanto os três durarem"""
+moves = """
+**Corte Duplo** · Físico · 2 × 45% · 95% cada
+**Lançar Kinsect** · Físico · 20% · 85%
+-# Traz um extrato sorteado: vermelho 30%, branco 30%, laranja 30%, verde 10%
+**Salto Aéreo** · Físico · 80% · 90%
+-# O turno também conta como Esquiva com −20% (48%). Se a esquiva der certo, ativa o golpe duplo do próximo ataque
+**Corte Elemental** · Elemental · 110% · 90%
+-# Com o vermelho ativo, vira 2 × 60%"""
+special = """
+**Mergulho** · 3 usos · 120% + 40% por extrato ativo (até 240%) · 90%
+-# Com o Triplo, gasta os três extratos e ganha +20 de crítico. Pode aplicar status pelo pó do kinsect."""
+
+[light_bowgun]
+summary = "Mobilidade e munições: crítico médio-alto, especialista em status."
+overview = """
+**Passivas**
+✅ +15% de Esquiva (69%)
+✅ +20% de chance de aplicar status
+❌ −15% de dano
+❌ −35% de Bloqueio (55%)
+
+**Recurso: Pente (0 a 4)**
+A caçada começa com o pente cheio, e cada disparo gasta 1. Com o pente vazio, o disparo vira recarga, sem dano. Uma Esquiva bem-sucedida recarrega 1."""
+moves = """
+**Munição Normal** · Físico · 2 × 35% · 95% cada · gasta 1
+**Munição Perfurante** · Físico · 3 × 25% · 90% cada · gasta 1
+-# Cada acerto rola crítico
+**Munição Elemental** · Elemental · 90% · 90% · gasta 1
+**Recarga Evasiva** · sem dano
+-# Enche o pente. O turno conta como Esquiva com −25% (52%)"""
+special = """
+**Rajada de Status** · 3 usos · 3 × 40% · 90% cada
+-# Cada disparo tem chance de status, com o bônus da passiva.
+-# Usa o status da arma; se ela não tiver, sorteia entre veneno, sono e paralisia."""
+
+[heavy_bowgun]
+summary = "Artilharia com escudo: pouco crítico. A arma da paciência."
+overview = """
+**Passivas**
+✅ +25% de dano
+✅ +5% de Bloqueio (89%)
+❌ −35% de Esquiva (39%)
+❌ −10% de precisão (81%)
+
+**Recurso, em duas camadas**
+**Pente (0 a 3):** recarrega com o golpe Apoiar, ou disparando com o pente vazio.
+**Mira (0 a 2):** cada ponto dá +10% de precisão e +15% de dano no próximo disparo, que gasta a Mira."""
+moves = """
+**Munição Pesada** · Físico · 110% · 81% · gasta 1
+**Munição Perfurante** · Físico · 3 × 35% · 81% cada · gasta 1
+**Munição de Fragmentação** · Físico · 160% · 75% · gasta 2
+**Apoiar** · sem dano
+-# Enche o pente e dá +1 Mira. O turno conta como Bloqueio com −10% (80%)"""
+special = """
+**Coração de Wyvern** · 1 uso · 10 × 25% · 81% cada
+-# Só com o pente cheio, e gasta o pente. A Mira vale para os 10 disparos."""
+
+[bow]
+summary = "Carga, esquiva e revestimentos: muito crítico. Quer o monstro atacando para poder esquivar."
+overview = """
+**Passivas**
+✅ Depois de uma Esquiva bem-sucedida, o próximo ataque ganha +25 de crítico
+✅ +15% de dano elemental
+❌ −35% de Bloqueio (55%)
+❌ −15% de vida
+
+**Recurso, em duas camadas**
+**Carga (1 a 3):** sobe com Esquiva bem-sucedida, Disparo Rápido e Revestir. Volta para 1 se o Arco for atingido.
+**Revestimento ativo:** vale para os próximos 3 disparos (os disponíveis são os que o arco aceita).
+**Poder:** +25% de dano · **Curto Alcance:** +40% de dano e −15% de precisão · **Veneno, Sono, Paralisia, Explosão:** o Especial passa a carregar esse status"""
+moves = """
+**Disparo Carregado** · Físico · 70% / 95% / 120% (Carga 1 / 2 / 3) · 90%
+-# Não gasta a Carga
+**Chuva de Flechas** · Elemental · 5 × 20% · 85% cada
+**Disparo Rápido** · Físico · 2 × 35% · 95% cada · +1 Carga
+**Revestir** · sem dano
+-# Menu com os revestimentos do arco. +1 Carga"""
+special = """
+**Perfurador de Dragão** · 3 usos · 6 × (20% + 5% por Carga) · 90% cada
+-# Elemental. Carrega o status do revestimento ativo. A Carga volta para 1."""
