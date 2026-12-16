@@ -122,7 +122,8 @@ button_guide = "📖 Guia da arma"
 [inventory]
 title = "## 🎒 Inventário"
 # Abas. Campo: {quantidade}
-tab_equipment = "Equipamentos ({quantidade})"
+tab_weapons = "Armas ({quantidade})"
+tab_armors = "Armaduras ({quantidade})"
 tab_materials = "Materiais ({quantidade})"
 tab_items = "Itens ({quantidade})"
 # Linhas de equipamento. Campos: {nome} (já formatado), {quantidade} (" ×2" ou vazio),
@@ -138,12 +139,13 @@ attribute = " · {atributo}"
 line_material = "{nome} ×{quantidade} · {monstro}, {rank}, material {nivel}"
 # Campos: {nome}, {quantidade}
 line_item = "**{nome}** ×{quantidade}"
-empty_equipment = "Nenhum equipamento."
+empty_weapons = "Nenhuma arma."
+empty_armors = "Nenhuma armadura."
 empty_materials = "Nenhum material ainda. Eles caem das caçadas."
 empty_items = "Nenhum item ainda. A loja do `/camp` vende."
 # Campos: {pagina}, {paginas}
 page = "-# Página {pagina} de {paginas}"
-# Menu de equipar (equipamentos da página que não estão equipados).
+# Menu de equipar (armas ou armaduras da página que não estão equipadas).
 equip_placeholder = "Equipar…"
 # Descrição de cada opção. Campos: {detalhe}, {dano}, {vida}, {defesa}
 option_weapon = "{detalhe} · ⚔️ {dano}"
@@ -227,6 +229,7 @@ no_hunter = "Você ainda não é caçador. Crie a sua ficha com `/hunter profile
 no_hunter_button = "Criar ficha agora"
 # Campo: {nome}
 member_no_hunter = "**{nome}** ainda não é caçador."
+invalid_tier = "Tier inválido."
 already_hunter = "Você já tem uma ficha de caçador. Veja com `/hunter profile view`."
 unknown_weapon_type = "Esse tipo de arma não existe."
 unknown_equipment = "Não achei esse equipamento. Escolha uma das sugestões."

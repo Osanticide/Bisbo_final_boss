@@ -1,0 +1,364 @@
+# Textos da caçada do Monster Hunting (/hunt). As regras de edição estão no
+# começo do common.toml. Markdown do Discord: **negrito**, -# texto pequeno,
+# ## título. Os nomes dos golpes de cada arma ficam em [moves.<arma>].
+
+[start]
+# Resposta (só para quem usou) quando a caçada começa. Campo: {thread}
+started = "Sua caçada começou: {thread}"
+# Nome da thread. Campos: {monstro}, {nome}
+thread = "{monstro} · {nome}"
+# Comando de teste. Campos: {membro}, {regiao}, {tier}
+tier_set = "{membro} agora tem o {regiao} liberado até o **{tier}**."
+
+[screen]
+# Primeira linha da tela. Campos: {mapa}, {regiao}, {tier}, {mencao}
+header = "-# {mapa} · {regiao} {tier} · caçada de {mencao}"
+# Campo: {monstro}
+title = "## {monstro}"
+# Campos: {estrelas}, {nivel}
+subtitle = "{estrelas} · nível {nivel}"
+# Vida (monstro e caçador). Campos: {barra}, {vida}, {maxima}
+hp = "`{barra}` **{vida}** / {maxima}"
+# Estados do monstro, numa linha pequena (só os que valem no momento).
+fury = "😡 Fúria"
+tired = "😮‍💨 Cansado"
+# Campo: {status}
+status = "{status}"
+# Campo: {n}
+concussion = "Concussão ×{n}"
+# Campo: {lista} (só as fraquezas que o caçador já descobriu)
+weak = "fraco a {lista}"
+# Linha do caçador. Campos: {nome}, {arma}, {tipo}
+hunter = "**{nome}** · {arma} ({tipo})"
+# Bolsa na linha pequena. Campo: {itens}
+bag = "bolsa: {itens}"
+bag_empty = "bolsa vazia"
+# Um item da bolsa. Campos: {quantidade}, {nome}
+bag_item = "{quantidade} {nome}"
+# Buff ativo. Campos: {nome}, {turnos}
+buff = "{nome} ({turnos})"
+log_title = "-# **ÚLTIMOS TURNOS**"
+# Campo: {turno}
+log_turn = "-# Turno {turno}"
+log_empty = "A luta começou. Escolha sua ação."
+# Rodapé. Campos: {turno}, {prazo} (contagem do Discord, "em 45 segundos")
+footer = "-# Turno {turno} · escolha {prazo} · Monster Hunting"
+attack_title = "-# **ATACAR**"
+item_title = "-# **ITENS**"
+giveup_confirm = "-# Clique de novo em **Desistir** para confirmar."
+
+[buttons]
+attack = "Atacar"
+block = "Bloqueio"
+dodge = "Esquiva"
+item = "Item"
+pause = "Pausar"
+giveup = "Desistir"
+giveup_confirm = "Confirmar desistência"
+back = "Voltar"
+# Especial com os usos que restam. Campos: {nome}, {usos}
+special = "{nome} · {usos}"
+# Item. Campos: {nome}, {quantidade}
+item_button = "{nome} · {quantidade}"
+
+[buffs]
+adrenalina = "Adrenalina"
+melodia_ataque = "Melodia de Ataque"
+melodia_defesa = "Melodia de Defesa"
+melodia_ataque_meia = "Ataque (Tríplice)"
+melodia_defesa_meia = "Defesa (Tríplice)"
+bolha_de_eco = "Bolha de Eco"
+
+[resources]
+# Recursos de cada arma, na linha pequena do caçador.
+# Campo: {n}
+carga = "Carga {n}/3"
+# Campos: {n}, {nivel}
+medidor_espiritual = "Medidor {n}/3 · lâmina nível {nivel}"
+# Campo: {turnos}
+demonio = "Modo Demônio ({turnos}/4)"
+# Campo: {n}
+arquidemonio = "Arquidemônio {n}/5"
+# Campo: {notas}
+partitura = "Partitura: {notas}"
+partitura_vazia = "Partitura vazia"
+nota_branca = "⚪"
+nota_vermelha = "🔴"
+nota_azul = "🔵"
+# Campo: {n}
+guarda = "Guarda {n}/3"
+# Campos: {n}, {maximo}, {tipo}
+cartuchos = "Cartuchos {n}/{maximo} ({tipo})"
+disparo_normal = "normal"
+disparo_longo = "longo"
+disparo_amplo = "amplo"
+machado = "Machado"
+espada = "Espada"
+# Campo: {n}
+medidor_troca = "Medidor {n}/5"
+# Campo: {n}
+amplificacao = "Amplificação {n}/3"
+# Campo: {turnos}
+amplificada = "Amplificada ({turnos})"
+espada_escudo = "Espada e Escudo"
+# Campo: {bolinhas}
+frascos = "frascos {bolinhas}"
+# Campo: {n}
+duplos = "{n} duplos"
+troca_livre = "troca grátis"
+# Campo: {lista}
+extratos = "Extratos: {lista}"
+extratos_vazio = "sem extratos"
+# Campos: {cor}, {turnos}
+extrato = "{cor} ({turnos})"
+golpe_duplo = "golpe duplo pronto"
+# Campo: {n}
+pente_leve = "Pente {n}/4"
+# Campos: {n}, {mira}
+pente_pesada = "Pente {n}/3 · Mira {mira}/2"
+# Campos: {nome}, {n}
+revestimento = "{nome} ({n})"
+critico_esquiva = "crítico pronto"
+# Cores dos extratos da Glaive Inseto.
+vermelho = "vermelho"
+branco = "branco"
+laranja = "laranja"
+verde = "verde"
+
+[log]
+# Linhas do resumo do turno. {monstro} é o nome do monstro; {golpe} o nome do golpe.
+# Campos: {golpe}, {acertos}, {dano}, {extra}
+hunter_hit = "Você usou **{golpe}**: {acertos}**{dano}** de dano{extra}."
+# Campo: {n}
+hits = "{n} acertos, "
+crit = " · crítico"
+# Campo: {n}
+crits = " · {n} críticos"
+blocked = " · bloqueado"
+weakness = " · na fraqueza!"
+# Campo: {golpe}
+hunter_miss = "Você usou **{golpe}** e errou."
+# Campos: {monstro}, {golpe}
+monster_dodged = "{monstro} esquivou de **{golpe}**."
+# Campos: {monstro}, {golpe}, {dano}, {extra}
+monster_hit = "{monstro} usou **{golpe}**: você levou **{dano}**{extra}."
+# Campos: {monstro}, {golpe}
+monster_miss = "{monstro} usou **{golpe}** e errou."
+monster_effect_only = "{monstro} usou **{golpe}**."
+# Campo: {golpe}
+hunter_dodged = "Você esquivou de **{golpe}**."
+iai = "Corte Iai! Você esquivou e revidou."
+dodge_fail = "Sua esquiva falhou."
+block_fail = "Seu bloqueio falhou."
+# Campo: {monstro}
+monster_defend = "{monstro} ficou na defensiva."
+concussion = "Você ficou atordoado (Concussão)."
+lose_action = "Você vai perder a próxima ação."
+# Campos: {status}
+status_on_hunter = "Você ficou com **{status}**."
+# Campos: {monstro}, {status}
+status_on_monster = "{monstro} ficou com **{status}**."
+# Campo: {status}
+status_end_hunter = "Seu {status} passou."
+# Campos: {monstro}, {status}
+status_end_monster = "{monstro} se livrou de {status}."
+# Campo: {dano}
+poison_hunter = "O veneno tirou **{dano}** de você."
+# Campos: {monstro}, {dano}
+poison_monster = "O veneno tirou **{dano}** de {monstro}."
+# Campo: {dano}
+blast_hunter = "Explosão! Você levou **{dano}**."
+# Campos: {monstro}, {dano}
+blast_monster = "Explosão! {monstro} levou **{dano}**."
+# Campo: {status}
+cure = "Você se curou de {status}."
+# Campos: {item}, {cura}
+item_heal = "Você usou **{item}** e recuperou **{cura}**."
+# Campo: {item}
+item = "Você usou **{item}**."
+cannot_sono = "Você está dormindo."
+cannot_paralisia = "Você está paralisado."
+cannot_perder_acao = "Você perdeu a ação."
+cannot_exausto = "Você está exausto do Modo Demônio."
+# Campo: {monstro}
+monster_cannot = "{monstro} não pôde agir."
+wake_hunter = "Você acordou."
+# Campo: {monstro}
+wake_monster = "{monstro} acordou."
+# Campo: {monstro}
+knockout = "Big Bang completo: {monstro} perde a próxima ação."
+last_stand = "**Por um fio!** Você ficou com 1 de vida, e a Adrenalina deu +20% de dano por 3 turnos."
+# Campo: {monstro}
+tired = "{monstro} está cansado."
+# Campo: {monstro}
+fury = "**{monstro} entrou em Fúria!**"
+reload = "Você recarregou."
+exausto = "O Modo Demônio acabou: você fica exausto no próximo turno."
+# Campo: {cura}
+heal = "Você recuperou **{cura}**."
+# Campos: {melodia}
+melody = "Melodia de {melodia}."
+melody_bis = "Melodia de {melodia}: bis!"
+melodia_ataque = "Ataque"
+melodia_defesa = "Defesa"
+melodia_cura = "Cura"
+melodia_triplice = "Tríplice"
+amplified = "A arma ficou Amplificada!"
+forced_axe = "O Medidor acabou: de volta ao Machado."
+free_switch = "Troca grátis para o Machado!"
+perfect_block = "Bloqueio perfeito! A troca para o Machado sai de graça no próximo turno."
+# Campo: {cor}
+extract = "Extrato {cor}!"
+# Campo: {cura}
+extract_green = "Extrato verde: +{cura} de vida."
+
+[end]
+# Campos: {monstro}, {turnos}
+victory = "## Vitória!\n{monstro} caiu em {turnos} turnos."
+# Campos: {monstro}, {turnos}
+defeat = "## Derrota\n{monstro} venceu desta vez. Tente de novo daqui a pouco."
+# Campo: {monstro}
+gave_up = "## Você desistiu\nA caçada de {monstro} terminou."
+# Campo: {monstro}
+paused = "## Caçada pausada\nA luta com {monstro} está guardada. Use `/hunt continue` para voltar."
+
+[errors]
+hunt_active = "Você já tem uma caçada em andamento. Termine-a ou use `/hunt continue`."
+# Campo: {tier}
+tier_locked = "Você ainda não liberou o tier {tier} nesta região."
+# Campo: {nivel}
+level_low = "Esse tier pede nível {nivel} de caçador."
+no_monsters = "Não há monstros nesse tier ainda."
+no_gear = "Equipe uma arma e uma armadura antes de caçar (`/hunter equip`)."
+hunt_over = "Essa caçada já terminou."
+no_hunt = "Você não tem caçada pausada."
+unknown_region = "Região desconhecida."
+invalid_tier = "Tier inválido."
+not_your_hunt = "Só quem está caçando pode usar estes botões."
+action_invalid = "Essa ação não está disponível agora."
+
+[moves.sword_and_shield]
+corte_rapido = "Corte Rápido"
+golpe_de_escudo = "Golpe de Escudo"
+corte_elemental = "Corte Elemental"
+salto_cortante = "Salto Cortante"
+especial = "Investida Perfeita"
+
+[moves.great_sword]
+corte_vertical = "Corte Vertical"
+investida_de_ombro = "Investida de Ombro"
+corte_largo = "Corte Largo"
+corte_carregado = "Corte Carregado"
+especial = "Corte Carregado Verdadeiro"
+
+[moves.long_sword]
+corte_vertical = "Corte Vertical"
+estocada = "Estocada"
+corte_espiritual = "Corte Espiritual"
+giro_espiritual = "Giro Espiritual"
+especial = "Corte Iai"
+
+[moves.dual_blades]
+corte_duplo = "Corte Duplo"
+giro_de_laminas = "Giro de Lâminas"
+modo_demonio = "Modo Demônio"
+danca_das_laminas = "Dança das Lâminas"
+especial = "Dança do Demônio"
+
+[moves.hammer]
+pancada = "Pancada"
+carregar = "Carregar"
+golpe_carregado = "Golpe Carregado"
+giro_do_martelo = "Giro do Martelo"
+especial = "Big Bang"
+
+[moves.hunting_horn]
+golpe_esquerdo = "Golpe Esquerdo"
+golpe_direito = "Golpe Direito"
+batida_dupla = "Batida Dupla"
+bolha_de_eco = "Bolha de Eco"
+recital_ataque = "Recital: Ataque"
+recital_defesa = "Recital: Defesa"
+recital_cura = "Recital: Cura"
+recital_triplice = "Recital: Tríplice"
+
+[moves.lance]
+estocada_tripla = "Estocada Tripla"
+estocada_elemental = "Estocada Elemental"
+guarda_poderosa = "Guarda Poderosa"
+investida = "Investida"
+especial = "Estocada de Contra-ataque"
+
+[moves.gunlance]
+estocada_com_disparo = "Estocada com Disparo"
+disparo_carregado = "Disparo Carregado"
+rajada_total = "Rajada Total"
+recarga_com_guarda = "Recarga com Guarda"
+especial = "Fogo de Wyvern"
+
+[moves.switch_axe]
+corte_vertical = "Corte Vertical"
+golpe_largo = "Golpe Largo"
+giro_selvagem = "Giro Selvagem"
+transformacao_espada = "Transformação em Espada"
+corte_duplo = "Corte Duplo"
+corte_do_frasco = "Corte do Frasco"
+corte_ascendente = "Corte Ascendente"
+transformacao_machado = "Transformação em Machado"
+trocar_modo = "Trocar modo"
+especial = "Descarga"
+
+[moves.charge_blade]
+corte_rapido = "Corte Rápido"
+corte_elemental = "Corte Elemental"
+golpe_de_escudo = "Golpe de Escudo"
+corte_descendente = "Corte Descendente"
+golpe_de_machado = "Golpe de Machado"
+golpe_duplo = "Golpe Duplo"
+golpe_elemental = "Golpe Elemental"
+investida_de_machado = "Investida de Machado"
+trocar_modo = "Trocar modo"
+especial_espada = "Especial da Espada"
+especial_machado = "Descarga"
+
+[moves.insect_glaive]
+corte_duplo = "Corte Duplo"
+lancar_kinsect = "Lançar Kinsect"
+salto_aereo = "Salto Aéreo"
+corte_elemental = "Corte Elemental"
+especial = "Mergulho"
+
+[moves.light_bowgun]
+municao_normal = "Munição Normal"
+municao_perfurante = "Munição Perfurante"
+municao_elemental = "Munição Elemental"
+recarga_evasiva = "Recarga Evasiva"
+especial = "Rajada de Status"
+
+[moves.heavy_bowgun]
+municao_pesada = "Munição Pesada"
+municao_perfurante = "Munição Perfurante"
+municao_fragmentacao = "Munição de Fragmentação"
+apoiar = "Apoiar"
+especial = "Coração de Wyvern"
+
+[moves.bow]
+disparo_carregado = "Disparo Carregado"
+chuva_de_flechas = "Chuva de Flechas"
+disparo_rapido = "Disparo Rápido"
+revestir_poder = "Revestir: Poder"
+revestir_curto_alcance = "Revestir: Curto Alcance"
+revestir_veneno = "Revestir: Veneno"
+revestir_paralisia = "Revestir: Paralisia"
+revestir_sono = "Revestir: Sono"
+"revestir_explosão" = "Revestir: Explosão"
+especial = "Perfurador de Dragão"
+
+[coatings]
+# Nomes dos revestimentos do Arco na linha de recursos.
+poder = "Poder"
+curto_alcance = "Curto Alcance"
+veneno = "Veneno"
+paralisia = "Paralisia"
+sono = "Sono"
+"explosão" = "Explosão"

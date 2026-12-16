@@ -66,7 +66,7 @@ overview = """
 ❌ −10% de vida
 
 **Recurso, em duas camadas**
-**Medidor Espiritual (0 a 3):** enche com acertos e esquivas, e zera se você levar dano.
+**Medidor Espiritual (0 a 3):** enche com acertos e esquivas, e perde 1 se você levar dano.
 **Nível da lâmina (0 a 3, branco → amarelo → vermelho):** cada nível dá +5% de dano e +10 de crítico. Perde 1 nível a cada 5 turnos sem usar o Giro Espiritual."""
 moves = """
 **Corte Vertical** · Físico · 90% · 95%
@@ -88,6 +88,7 @@ overview = """
 **Passivas**
 ✅ Todo golpe físico acerta duas vezes
 ✅ +20% de Esquiva (72%)
+✅ Dança no limite: abaixo de 30% de vida, +15% de dano
 ❌ −20% de vida
 ❌ −30% de Bloqueio (60%)
 
@@ -117,16 +118,16 @@ overview = """
 ❌ −10% de Esquiva (54%)
 
 **Recurso: Carga (0 a 3)**
-Sobe só com o golpe Carregar. O Golpe Carregado gasta as Cargas."""
+Sobe com a Pancada e o Giro do Martelo (+1 se acertar) e com o Carregar (+2). O Golpe Carregado gasta as Cargas."""
 moves = """
 **Pancada** · Físico · 100% · 90%
--# Concussão
+-# Concussão; +1 Carga
 **Carregar** · sem dano
--# +1 Carga. O turno conta como uma Esquiva com −30% (38%)
+-# +2 Cargas. O turno conta como uma Esquiva com −30% (38%)
 **Golpe Carregado** · Físico · 80% + 40% por Carga (até 200%) · 85%
 -# Gasta as Cargas. Com 3 Cargas, aplica 2 acúmulos de Concussão
 **Giro do Martelo** · Físico · 3 × 40% · 85% cada
--# Cada acerto aplica Concussão"""
+-# Cada acerto aplica Concussão; +1 Carga se acertar"""
 special = """
 **Big Bang** · 3 usos · 30%, 40%, 50%, 60% e 80% · 90% cada
 -# Se os 5 golpes acertarem, o monstro perde a próxima ação."""
@@ -239,7 +240,7 @@ moves = """
 special = """
 **Descarga** · 2 usos · só no modo Espada
 -# Três explosões de 60%, 80% e 120%, cada uma gastando 1 Medidor.
--# Com a arma Amplificada, termina numa Explosão Final de 150%, que encerra a Amplificação.
+-# Com a arma Amplificada, sai completa sem gastar Medidor e termina numa Explosão Final de 150%, que encerra a Amplificação.
 -# Depois da Descarga, a arma volta para Machado."""
 
 [charge_blade]
@@ -300,7 +301,7 @@ overview = """
 moves = """
 **Corte Duplo** · Físico · 2 × 45% · 95% cada
 **Lançar Kinsect** · Físico · 20% · 85%
--# Traz um extrato sorteado: vermelho 30%, branco 30%, laranja 30%, verde 10%
+-# Traz um extrato que você ainda não tem ativo, sorteado entre os que faltam. O verde (cura) tem 10% de chance. Com os três ativos, renova o que está mais perto de acabar
 **Salto Aéreo** · Físico · 80% · 90%
 -# O turno também conta como Esquiva com −20% (48%). Se a esquiva der certo, ativa o golpe duplo do próximo ataque
 **Corte Elemental** · Elemental · 110% · 90%

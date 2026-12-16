@@ -194,15 +194,19 @@ class HuntingCog(commands.Cog):
 
     async def _inventory_data(self, user_id: int):
         equipment = await self.hunting.equipment_lines(user_id)
+        weapons = [line for line in equipment if line.is_weapon]
+        armors = [line for line in equipment if not line.is_weapon]
         materials = await self.hunting.stock_lines(user_id, materials=True)
         items = await self.hunting.stock_lines(user_id, materials=False)
         tabs = {
-            "equipment": ht.equipment_entries(self.texts, equipment),
+            "weapons": ht.equipment_entries(self.texts, weapons),
+            "armors": ht.equipment_entries(self.texts, armors),
             "materials": ht.stock_entries(self.texts, materials, materials=True),
             "items": ht.stock_entries(self.texts, items, materials=False),
         }
         counts = {
-            "equipment": sum(line.count for line in equipment),
+            "weapons": sum(line.count for line in weapons),
+            "armors": sum(line.count for line in armors),
             "materials": sum(line.quantity for line in materials),
             "items": sum(line.quantity for line in items),
         }
@@ -602,6 +606,25 @@ class HuntingCog(commands.Cog):
             await self._test_error(interaction, error, membro)
             return
         await self._notice(interaction, self.texts.get("hunting.test.level", **self._who(membro), nivel=nivel))
+
+    @test.command(name="give-tier", description="[Testes] Libera um tier de caçada (a promoção chega no MH4).")
+    @app_commands.describe(membro="Quem.", tier="Até qual tier liberar.")
+    @app_commands.choices(regiao=[app_commands.Choice(name="Wilds", value="wilds")])
+    async def test_give_tier(
+        self, interaction: discord.Interaction, membro: discord.Member, regiao: str,
+        tier: app_commands.Range[int, 1, 11],
+    ) -> None:
+        if not await self._test_ready(interaction):
+            return
+        try:
+            await self.hunting.set_tier(membro.id, regiao, tier)
+        except HuntingError as error:
+            await self._test_error(interaction, error, membro)
+            return
+        await self._notice(interaction, self.texts.get(
+            "hunt.start.tier_set", membro=membro.mention, regiao=ht.region_text(self.texts, regiao),
+            tier=ht.tier_text(self.texts, tier),
+        ))
 
     @test.command(name="reset", description="[Testes] Apaga a ficha de caçador de alguém.")
     @app_commands.describe(membro="De quem.")

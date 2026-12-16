@@ -21,6 +21,7 @@ from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.emojis import sync_monster_emojis
 from bisbo.hunting.repository import HuntingRepository
 from bisbo.hunting.service import HuntingService
+from bisbo.hunting.hunts import HuntManager
 from bisbo.jobs.repository import JobRepository
 from bisbo.jobs.service import JobService
 from bisbo.profiles.leveling import LevelProgress
@@ -45,6 +46,7 @@ EXTENSIONS = (
     "bisbo.cogs.rewards",
     "bisbo.cogs.casino",
     "bisbo.cogs.hunting",
+    "bisbo.cogs.hunt",
     "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
 )
 
@@ -131,6 +133,7 @@ class BisboBot(commands.Bot):
         self._rewards: RewardService | None = None
         self._casino: CasinoService | None = None
         self._hunting: HuntingService | None = None
+        self._hunts: HuntManager | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -182,6 +185,12 @@ class BisboBot(commands.Bot):
         if self._hunting is None:
             raise RuntimeError("O serviço do Monster Hunting ainda não foi iniciado.")
         return self._hunting
+
+    @property
+    def hunts(self) -> HuntManager:
+        if self._hunts is None:
+            raise RuntimeError("As caçadas do Monster Hunting ainda não foram iniciadas.")
+        return self._hunts
 
     async def _sync_monster_emojis(self) -> None:
         """Cria os emojis dos monstros que faltam (emojis do próprio aplicativo do bot).
@@ -345,6 +354,7 @@ class BisboBot(commands.Bot):
             bot_user_id=self.user.id,
         )
         self._hunting = HuntingService(self.hunting_catalog, HuntingRepository(self.db.pool))
+        self._hunts = HuntManager(self.hunting_catalog, self._hunting)
         await self._sync_monster_emojis()
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()

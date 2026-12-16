@@ -87,7 +87,7 @@ simulação sair deles, ou se muda a coisa nova ou se decide mudar a referência
 | Golpe do monstro | um golpe de 100% tira 9,5% da vida total do caçador com armadura rank 2 do tier |
 | Dano médio do kit | o kit fica como o Henrique montou; só os alvos fixos são ajustados (Zoh Shia 131%; Arkveld, Lagiacrus, Seregios e Gore Magala 125%; Rey Dau e Mizutsune 120%) |
 | Resultado esperado | 97% a 99% de vitória com rank 2; a dificuldade aparece no consumo de itens (0,9 a 2,3 poções por luta) antes das estrelas |
-| Fator de potência das armas | calibrado para todas matarem no mesmo número de turnos (tabela no doc de Armas) |
+| Fator de potência das armas | calibrado no motor (`bisbo/hunting/engine`) para todas matarem no mesmo número de turnos: monstros do tier 1, arma rank 2 sem atributo, alvo de 16 turnos, jogador automático "mediano" (tabela no doc de Armas e em `ferramentas/mhdados/catalogo.py`) |
 
 ### Ao criar uma arma nova
 

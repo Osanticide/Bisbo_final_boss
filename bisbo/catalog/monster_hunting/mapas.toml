@@ -1,0 +1,22 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[mapas.planicies_ventosas]
+nome = "Planícies Ventosas"
+regiao = "wilds"
+
+[mapas.floresta_escarlate]
+nome = "Floresta Escarlate"
+regiao = "wilds"
+
+[mapas.bacia_petrolifera]
+nome = "Bacia Petrolífera"
+regiao = "wilds"
+
+[mapas.penhascos_gelidos]
+nome = "Penhascos Gélidos"
+regiao = "wilds"
+
+[mapas.ruinas_de_wyveria]
+nome = "Ruínas de Wyveria"
+regiao = "wilds"

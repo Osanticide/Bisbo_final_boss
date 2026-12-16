@@ -11,8 +11,13 @@ elemento = ""
 especie = "Anfíbio"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["trovão"]
+fraco_forte = []
+resiste = ["dragão"]
+mapas = ["planicies_ventosas"]
 
 [monstros.quematrice]
 nome = "Quematrice"
@@ -24,8 +29,13 @@ elemento = "fogo"
 especie = "Wyvern bruto"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["planicies_ventosas", "ruinas_de_wyveria"]
 
 [monstros.lala_barina]
 nome = "Lala Barina"
@@ -37,8 +47,13 @@ elemento = ""
 especie = "Temnocerano"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["água", "dragão"]
+mapas = ["floresta_escarlate", "ruinas_de_wyveria"]
 
 [monstros.congalala]
 nome = "Congalala"
@@ -50,8 +65,13 @@ elemento = ""
 especie = "Fera com presas"
 tendencia = "Bloqueio"
 chefe_do_tier = 1
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = []
+mapas = ["floresta_escarlate", "ruinas_de_wyveria"]
 
 [monstros.balahara]
 nome = "Balahara"
@@ -63,8 +83,13 @@ elemento = "água"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["trovão"]
+fraco_forte = []
+resiste = ["água"]
+mapas = ["planicies_ventosas"]
 
 [monstros.doshaguma]
 nome = "Doshaguma"
@@ -76,8 +101,13 @@ elemento = ""
 especie = "Fera com presas"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = []
+mapas = ["planicies_ventosas", "floresta_escarlate", "ruinas_de_wyveria"]
 
 [monstros.rompopolo]
 nome = "Rompopolo"
@@ -89,8 +119,13 @@ elemento = ""
 especie = "Wyvern bruto"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água"]
+fraco_forte = []
+resiste = []
+mapas = ["bacia_petrolifera"]
 
 [monstros.uth_duna]
 nome = "Uth Duna"
@@ -102,8 +137,13 @@ elemento = "água"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 2
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["trovão"]
+fraco_forte = []
+resiste = ["água"]
+mapas = ["floresta_escarlate"]
 
 [monstros.nerscylla]
 nome = "Nerscylla"
@@ -115,8 +155,13 @@ elemento = ""
 especie = "Temnocerano"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["água", "dragão"]
+mapas = ["bacia_petrolifera", "ruinas_de_wyveria", "penhascos_gelidos"]
 
 [monstros.hirabami]
 nome = "Hirabami"
@@ -128,8 +173,13 @@ elemento = "gelo"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["gelo"]
+mapas = ["ruinas_de_wyveria", "penhascos_gelidos"]
 
 [monstros.ajarakan]
 nome = "Ajarakan"
@@ -141,8 +191,13 @@ elemento = "fogo"
 especie = "Fera com presas"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["bacia_petrolifera", "ruinas_de_wyveria"]
 
 [monstros.rey_dau]
 nome = "Rey Dau"
@@ -154,8 +209,13 @@ elemento = "trovão"
 especie = "Wyvern voador"
 tendencia = "Esquiva"
 chefe_do_tier = 3
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 120
+fraco = ["gelo"]
+fraco_forte = []
+resiste = ["trovão"]
+mapas = ["planicies_ventosas"]
 
 [monstros.nu_udra]
 nome = "Nu Udra"
@@ -167,8 +227,13 @@ elemento = "fogo"
 especie = "Cefalópode"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["bacia_petrolifera"]
 
 [monstros.guardian_doshaguma]
 nome = "Guardian Doshaguma"
@@ -180,8 +245,13 @@ elemento = ""
 especie = "Guardião"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = []
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.guardian_rathalos]
 nome = "Guardian Rathalos"
@@ -193,8 +263,13 @@ elemento = "fogo"
 especie = "Guardião"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["dragão"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.guardian_ebony_odogaron]
 nome = "Guardian Ebony Odogaron"
@@ -206,8 +281,13 @@ elemento = "dragão"
 especie = "Guardião"
 tendencia = "Esquiva"
 chefe_do_tier = 4
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água"]
+fraco_forte = []
+resiste = []
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.xu_wu]
 nome = "Xu Wu"
@@ -219,8 +299,13 @@ elemento = ""
 especie = "Cefalópode"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["gelo"]
+fraco_forte = []
+resiste = ["dragão"]
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.jin_dahaad]
 nome = "Jin Dahaad"
@@ -232,8 +317,13 @@ elemento = "gelo"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["gelo"]
+mapas = ["penhascos_gelidos"]
 
 [monstros.guardian_arkveld]
 nome = "Guardian Arkveld"
@@ -245,8 +335,13 @@ elemento = "dragão"
 especie = "Guardião"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["dragão"]
+fraco_forte = []
+resiste = []
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.zoh_shia]
 nome = "Zoh Shia"
@@ -258,8 +353,13 @@ elemento = "fogo"
 especie = "Guardião"
 tendencia = "Bloqueio"
 chefe_do_tier = 5
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 131
+fraco = ["dragão"]
+fraco_forte = []
+resiste = []
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.yian_kut_ku]
 nome = "Yian Kut-Ku"
@@ -271,8 +371,13 @@ elemento = "fogo"
 especie = "Wyvern-pássaro"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["gelo"]
+fraco_forte = []
+resiste = []
+mapas = ["floresta_escarlate", "penhascos_gelidos"]
 
 [monstros.gypceros]
 nome = "Gypceros"
@@ -284,8 +389,13 @@ elemento = ""
 especie = "Wyvern-pássaro"
 tendencia = "Esquiva"
 chefe_do_tier = 6
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["trovão"]
+mapas = ["bacia_petrolifera", "planicies_ventosas", "ruinas_de_wyveria", "penhascos_gelidos"]
 
 [monstros.rathian]
 nome = "Rathian"
@@ -297,8 +407,13 @@ elemento = "fogo"
 especie = "Wyvern voador"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["dragão"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["bacia_petrolifera", "planicies_ventosas", "floresta_escarlate"]
 
 [monstros.guardian_fulgur_anjanath]
 nome = "Guardian Fulgur Anjanath"
@@ -310,8 +425,13 @@ elemento = "trovão"
 especie = "Guardião"
 tendencia = "Bloqueio"
 chefe_do_tier = 7
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["gelo"]
+fraco_forte = []
+resiste = ["trovão"]
+mapas = ["ruinas_de_wyveria"]
 
 [monstros.rathalos]
 nome = "Rathalos"
@@ -323,8 +443,13 @@ elemento = "fogo"
 especie = "Wyvern voador"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["dragão"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["bacia_petrolifera", "floresta_escarlate", "ruinas_de_wyveria"]
 
 [monstros.gravios]
 nome = "Gravios"
@@ -336,8 +461,13 @@ elemento = "fogo"
 especie = "Wyvern voador"
 tendencia = "Bloqueio"
 chefe_do_tier = 8
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["água", "dragão"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["bacia_petrolifera", "ruinas_de_wyveria"]
 
 [monstros.blangonga]
 nome = "Blangonga"
@@ -349,8 +479,13 @@ elemento = "gelo"
 especie = "Fera com presas"
 tendencia = "Bloqueio"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 0
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["gelo", "dragão"]
+mapas = ["penhascos_gelidos"]
 
 [monstros.mizutsune]
 nome = "Mizutsune"
@@ -362,8 +497,13 @@ elemento = "água"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 120
+fraco = ["trovão"]
+fraco_forte = []
+resiste = ["água"]
+mapas = ["floresta_escarlate", "ruinas_de_wyveria"]
 
 [monstros.gore_magala]
 nome = "Gore Magala"
@@ -375,8 +515,13 @@ elemento = ""
 especie = "Semi-ancião"
 tendencia = "Esquiva"
 chefe_do_tier = 9
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 125
+fraco = ["fogo", "dragão"]
+fraco_forte = []
+resiste = ["água"]
+mapas = ["ruinas_de_wyveria", "penhascos_gelidos"]
 
 [monstros.arkveld]
 nome = "Arkveld"
@@ -388,8 +533,13 @@ elemento = "dragão"
 especie = "Wyvern voador"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 125
+fraco = ["dragão"]
+fraco_forte = []
+resiste = []
+mapas = ["bacia_petrolifera", "planicies_ventosas", "floresta_escarlate", "ruinas_de_wyveria", "penhascos_gelidos"]
 
 [monstros.lagiacrus]
 nome = "Lagiacrus"
@@ -401,8 +551,13 @@ elemento = "trovão"
 especie = "Leviatã"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 125
+fraco = ["fogo"]
+fraco_forte = []
+resiste = ["água", "trovão"]
+mapas = ["floresta_escarlate"]
 
 [monstros.seregios]
 nome = "Seregios"
@@ -414,5 +569,10 @@ elemento = ""
 especie = "Wyvern voador"
 tendencia = "Esquiva"
 chefe_do_tier = 0
-nomes_revisados = false
+nomes_revisados = true
 ativo = true
+alvo_dano = 125
+fraco = ["trovão"]
+fraco_forte = []
+resiste = ["fogo"]
+mapas = ["planicies_ventosas", "ruinas_de_wyveria"]

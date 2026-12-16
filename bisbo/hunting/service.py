@@ -479,6 +479,48 @@ class HuntingService:
                 raise HuntingError("member_no_hunter")
             await self._repository.set_progress(connection, user_id, level=level, xp=0)
 
+    async def set_tier(self, user_id: int, region: str, tier: int) -> None:
+        """Comando de teste: libera um tier (a missão de promoção chega no MH4)."""
+
+        if await self._repository.get_hunter(user_id) is None:
+            raise HuntingError("member_no_hunter")
+        if not 1 <= tier <= rules.TEMPERED_TIER:
+            raise HuntingError("invalid_tier")
+        await self._repository.set_region_tier(user_id, region, tier)
+
+    async def region_tiers(self, user_id: int) -> dict[str, int]:
+        return await self._repository.region_tiers(user_id)
+
+    async def loadout(self, user_id: int):
+        """O que o caçador leva para a caçada: equipamento equipado e a bolsa reabastecida."""
+
+        from .engine import Loadout
+
+        hunter = await self.require_hunter(user_id)
+        equipment = {e.id: e for e in await self._repository.list_equipment(user_id)}
+        weapon_eq = equipment.get(hunter.weapon_id) if hunter.weapon_id else None
+        armor_eq = equipment.get(hunter.armor_id) if hunter.armor_id else None
+        if weapon_eq is None or armor_eq is None:
+            raise HuntingError("no_gear")
+        weapon = self.catalog.weapons[weapon_eq.item_key]
+        armor = self.catalog.armors[armor_eq.item_key]
+        stock = await self._repository.stock(user_id)
+        bag = rules.bag_loadout(await self._repository.bag(user_id), stock)
+        return Loadout(
+            weapon_type=weapon.type_key,
+            weapon_tier=weapon.tier,
+            weapon_rank=weapon_eq.rank,
+            weapon_starter=weapon.is_starter,
+            attribute=weapon.attribute,
+            armor_tier=armor.tier,
+            armor_rank=armor_eq.rank,
+            armor_starter=armor.is_starter,
+            armor_resists=armor.resists,
+            armor_weak=armor.weak,
+            bag=bag,
+            weapon_extra=weapon.extra,
+        )
+
     async def reset(self, user_id: int) -> None:
         if not await self._repository.delete_hunter(user_id):
             raise HuntingError("member_no_hunter")

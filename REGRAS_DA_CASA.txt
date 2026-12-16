@@ -253,3 +253,43 @@ o sorteio acontece assim que ele ligar.
 /admin cassino membro (só administradores, só leitura) mostra o calor,
 a maré (fase, lucro da sessão, sessões no dia), as derrotas seguidas em
 cada jogo, a ressaca ativa e os totais de uma pessoa.
+
+
+======================================================================
+MONSTER HUNTING (SEGREDO)
+======================================================================
+
+O guia do Monster Hunting (/hunt guide) não conta o que está aqui.
+Os números ficam em bisbo/hunting/engine/core.py.
+Mudou um número lá? Atualize este arquivo também.
+
+
+M1. VANTAGEM ESCONDIDA DOS TIERS BAIXOS
+---------------------------------------
+Para o começo não assustar ninguém:
+
+  tiers 1 e 2 ......... "Forte": o monstro causa 15% menos dano e não lê
+                        as ações do caçador.
+  tiers 3, 4 e 6 ...... "Leve": o monstro causa 7% menos dano; a leitura
+                        segue as estrelas.
+  demais tiers ........ nenhuma.
+
+
+M2. LEITURA DA IA (o monstro pune quem repete)
+----------------------------------------------
+O monstro olha as 3 últimas ações do caçador. Se uma delas aparece 2 vezes
+ou mais, com uma chance que depende das estrelas ele responde:
+
+  Ataque repetido ..... se defende (Bloqueio ou Esquiva, pela espécie).
+  Bloqueio repetido ... usa o golpe mais forte do kit (o Bloqueio só
+                        reduz 60%).
+  Esquiva repetida .... usa Efeitos como o Rugido (Concussão derruba a
+                        chance de esquivar).
+  Item repetido ....... ataca.
+
+Chance da resposta por estrela:
+  ★ 0% · ★★ 15% · ★★★ 30% · ★★★★ 45% · ★★★★★ 60%
+
+Golpes híbridos contam como a evasão deles (Carregar do Martelo, Salto
+Aéreo, Recarga Evasiva e Corte Iai = Esquiva; Guarda Poderosa, Apoiar,
+Recarga com Guarda e Estocada de Contra-ataque = Bloqueio).

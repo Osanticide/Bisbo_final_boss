@@ -7,7 +7,7 @@ nome_pt = "Espada Grande"
 abreviacao = "GS"
 estilo = "Bloqueio"
 vida = 15
-fator = 0.88
+fator = 0.9
 ordem = 1
 
 [tipos.long_sword]
@@ -16,7 +16,7 @@ nome_pt = "Espada Longa"
 abreviacao = "LS"
 estilo = "Esquiva"
 vida = -10
-fator = 1.38
+fator = 1.23
 ordem = 2
 
 [tipos.sword_and_shield]
@@ -25,7 +25,7 @@ nome_pt = "Espada e Escudo"
 abreviacao = "SnS"
 estilo = "Equilibrado"
 vida = -5
-fator = 1.31
+fator = 1.2
 ordem = 3
 
 [tipos.dual_blades]
@@ -34,7 +34,7 @@ nome_pt = "Lâminas Duplas"
 abreviacao = "DB"
 estilo = "Esquiva"
 vida = -20
-fator = 1.13
+fator = 1.05
 ordem = 4
 
 [tipos.hammer]
@@ -43,7 +43,7 @@ nome_pt = "Martelo"
 abreviacao = "Hammer"
 estilo = "Esquiva"
 vida = 0
-fator = 0.83
+fator = 0.75
 ordem = 5
 
 [tipos.hunting_horn]
@@ -52,7 +52,7 @@ nome_pt = "Berrante"
 abreviacao = "HH"
 estilo = "Equilibrado"
 vida = 10
-fator = 1.88
+fator = 1.7
 ordem = 6
 
 [tipos.lance]
@@ -61,7 +61,7 @@ nome_pt = "Lança"
 abreviacao = "Lance"
 estilo = "Bloqueio"
 vida = 0
-fator = 1.5
+fator = 1.57
 ordem = 7
 
 [tipos.gunlance]
@@ -70,7 +70,7 @@ nome_pt = "Lançarma"
 abreviacao = "GL"
 estilo = "Bloqueio"
 vida = -10
-fator = 1.15
+fator = 1.14
 ordem = 8
 
 [tipos.switch_axe]
@@ -79,7 +79,7 @@ nome_pt = "Machado-Espada"
 abreviacao = "SA"
 estilo = "Esquiva"
 vida = 0
-fator = 1.18
+fator = 1.11
 ordem = 9
 
 [tipos.charge_blade]
@@ -88,7 +88,7 @@ nome_pt = "Lâmina Carregada"
 abreviacao = "CB"
 estilo = "Bloqueio"
 vida = 0
-fator = 1.08
+fator = 1.24
 ordem = 10
 
 [tipos.insect_glaive]
@@ -97,7 +97,7 @@ nome_pt = "Glaive Inseto"
 abreviacao = "IG"
 estilo = "Esquiva"
 vida = -10
-fator = 2.0
+fator = 1.8
 ordem = 11
 
 [tipos.light_bowgun]
@@ -106,7 +106,7 @@ nome_pt = "Besta Leve"
 abreviacao = "LBG"
 estilo = "Esquiva"
 vida = 0
-fator = 2.02
+fator = 1.86
 ordem = 12
 
 [tipos.heavy_bowgun]
@@ -115,7 +115,7 @@ nome_pt = "Besta Pesada"
 abreviacao = "HBG"
 estilo = "Bloqueio"
 vida = 0
-fator = 1.39
+fator = 1.2
 ordem = 13
 
 [tipos.bow]
@@ -124,5 +124,5 @@ nome_pt = "Arco"
 abreviacao = "Bow"
 estilo = "Esquiva"
 vida = -15
-fator = 1.69
+fator = 1.43
 ordem = 14

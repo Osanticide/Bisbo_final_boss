@@ -196,6 +196,9 @@ class FakeRepository:
     async def region_tiers(self, user_id):
         return dict(self.regions.get(user_id, {}))
 
+    async def set_region_tier(self, user_id, region, tier):
+        self.regions.setdefault(user_id, {})[region] = tier
+
     async def add_equipment(self, connection, user_id, kind, item_key, rank):
         equipment_id = self._next_id
         self._next_id += 1

@@ -27,6 +27,7 @@ tier = 1
 atributo = ""
 nomes = ["Chata Strongarm I", "Chata Strongarm II", "Chata Strongarm III"]
 ativo = true
+frasco = "impacto"
 
 [armas.chatacabra_baixo_insect_glaive]
 monstro = "chatacabra"
@@ -72,6 +73,7 @@ tier = 6
 atributo = ""
 nomes = ["Chata Strongarm IV", "Chata Strongarm V", "Shrouded Kutharja"]
 ativo = true
+frasco = "impacto"
 
 [armas.chatacabra_alto_insect_glaive]
 monstro = "chatacabra"
@@ -144,6 +146,7 @@ tier = 1
 atributo = "fogo"
 nomes = ["Quematrice Culebrina I", "Quematrice Culebrina II", "Quematrice Culebrina III"]
 ativo = true
+disparo = "normal"
 
 [armas.quematrice_baixo_bow]
 monstro = "quematrice"
@@ -153,6 +156,7 @@ tier = 1
 atributo = "fogo"
 nomes = ["Quematrice Arco I", "Quematrice Arco II", "Quematrice Arco III"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.quematrice_alto_great_sword]
 monstro = "quematrice"
@@ -207,6 +211,7 @@ tier = 6
 atributo = "fogo"
 nomes = ["Quematrice Culebrina IV", "Quematrice Culebrina V", "Firetrail Quemador"]
 ativo = true
+disparo = "normal"
 
 [armas.quematrice_alto_bow]
 monstro = "quematrice"
@@ -216,6 +221,7 @@ tier = 6
 atributo = "fogo"
 nomes = ["Quematrice Arco IV", "Quematrice Arco V", "Firetrail Leviora"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.lala_barina_baixo_long_sword]
 monstro = "lala_barina"
@@ -261,6 +267,7 @@ tier = 1
 atributo = "paralisia"
 nomes = ["Barina Hache I", "Barina Hache II", "Barina Hache III"]
 ativo = true
+frasco = "poder"
 
 [armas.lala_barina_baixo_charge_blade]
 monstro = "lala_barina"
@@ -270,6 +277,7 @@ tier = 1
 atributo = "paralisia"
 nomes = ["Barina Bouclier I", "Barina Bouclier II", "Barina Bouclier III"]
 ativo = true
+frasco = "impacto"
 
 [armas.lala_barina_baixo_insect_glaive]
 monstro = "lala_barina"
@@ -324,6 +332,7 @@ tier = 6
 atributo = "paralisia"
 nomes = ["Barina Hache IV", "Barina Hache V", "Lala Selenocosmi"]
 ativo = true
+frasco = "poder"
 
 [armas.lala_barina_alto_charge_blade]
 monstro = "lala_barina"
@@ -333,6 +342,7 @@ tier = 6
 atributo = "paralisia"
 nomes = ["Barina Bouclier IV", "Barina Bouclier V", "Lala Eumenophor"]
 ativo = true
+frasco = "impacto"
 
 [armas.lala_barina_alto_insect_glaive]
 monstro = "lala_barina"
@@ -369,6 +379,7 @@ tier = 1
 atributo = ""
 nomes = ["Golba Vandal I", "Golba Vandal II", "Golba Vandal III"]
 ativo = true
+frasco = "elemento"
 
 [armas.congalala_baixo_light_bowgun]
 monstro = "congalala"
@@ -396,6 +407,7 @@ tier = 1
 atributo = ""
 nomes = ["Wild Power Bow I", "Wild Power Bow II", "Wild Power Bow III"]
 ativo = true
+revestimentos = ["poder", "paralisia", "veneno", "explosão"]
 
 [armas.congalala_alto_dual_blades]
 monstro = "congalala"
@@ -423,6 +435,7 @@ tier = 6
 atributo = ""
 nomes = ["Golba Vandal IV", "Golba Vandal V", "Gundava Vandal"]
 ativo = true
+frasco = "elemento"
 
 [armas.congalala_alto_light_bowgun]
 monstro = "congalala"
@@ -450,6 +463,7 @@ tier = 6
 atributo = ""
 nomes = ["Wild Power Bow IV", "Wild Power Bow V", "Wildwood Kalifa"]
 ativo = true
+revestimentos = ["poder", "paralisia", "veneno", "explosão"]
 
 [armas.balahara_baixo_sword_and_shield]
 monstro = "balahara"
@@ -495,6 +509,7 @@ tier = 2
 atributo = "água"
 nomes = ["Balahara Exploder I", "Balahara Exploder II", "Balahara Exploder III"]
 ativo = true
+disparo = "amplo"
 
 [armas.balahara_baixo_insect_glaive]
 monstro = "balahara"
@@ -549,6 +564,7 @@ tier = 6
 atributo = "água"
 nomes = ["Balahara Exploder IV", "Balahara Exploder V", "Sandsea Visponan"]
 ativo = true
+disparo = "amplo"
 
 [armas.balahara_alto_insect_glaive]
 monstro = "balahara"
@@ -612,6 +628,7 @@ tier = 2
 atributo = ""
 nomes = ["Dosha Fleshhacker I", "Dosha Fleshhacker II", "Dosha Fleshhacker III"]
 ativo = true
+frasco = "poder"
 
 [armas.doshaguma_baixo_light_bowgun]
 monstro = "doshaguma"
@@ -630,6 +647,7 @@ tier = 2
 atributo = ""
 nomes = ["Dosha Fearbringer I", "Dosha Fearbringer II", "Dosha Fearbringer III"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.doshaguma_alto_great_sword]
 monstro = "doshaguma"
@@ -684,6 +702,7 @@ tier = 7
 atributo = ""
 nomes = ["Dosha Fleshhacker IV", "Dosha Fleshhacker V", "Fleshhacker Yaogahaac"]
 ativo = true
+frasco = "poder"
 
 [armas.doshaguma_alto_light_bowgun]
 monstro = "doshaguma"
@@ -702,6 +721,7 @@ tier = 7
 atributo = ""
 nomes = ["Dosha Fearbringer IV", "Dosha Fearbringer V", "Fearbringer Callistox"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.rompopolo_baixo_long_sword]
 monstro = "rompopolo"
@@ -738,6 +758,7 @@ tier = 2
 atributo = "veneno"
 nomes = ["Rompo Shielder I", "Rompo Shielder II", "Rompo Shielder III"]
 ativo = true
+frasco = "impacto"
 
 [armas.rompopolo_baixo_heavy_bowgun]
 monstro = "rompopolo"
@@ -783,6 +804,7 @@ tier = 7
 atributo = "veneno"
 nomes = ["Rompo Shielder IV", "Rompo Shielder V", "Rompo Dendrotox"]
 ativo = true
+frasco = "impacto"
 
 [armas.rompopolo_alto_heavy_bowgun]
 monstro = "rompopolo"
@@ -819,6 +841,7 @@ tier = 2
 atributo = "água"
 nomes = ["Uth Falarmata I", "Uth Falarmata II", "Uth Falarmata III"]
 ativo = true
+disparo = "normal"
 
 [armas.uth_duna_baixo_switch_axe]
 monstro = "uth_duna"
@@ -828,6 +851,7 @@ tier = 2
 atributo = "água"
 nomes = ["Uth Olacha I", "Uth Olacha II", "Uth Olacha III"]
 ativo = true
+frasco = "elemento"
 
 [armas.uth_duna_baixo_charge_blade]
 monstro = "uth_duna"
@@ -837,6 +861,7 @@ tier = 2
 atributo = "água"
 nomes = ["Uth Valeroje I", "Uth Valeroje II", "Uth Valeroje III"]
 ativo = true
+frasco = "elemento"
 
 [armas.uth_duna_baixo_heavy_bowgun]
 monstro = "uth_duna"
@@ -855,6 +880,7 @@ tier = 2
 atributo = "água"
 nomes = ["Uth Khviluk I", "Uth Khviluk II", "Uth Khviluk III"]
 ativo = true
+revestimentos = ["poder", "curto_alcance"]
 
 [armas.uth_duna_alto_long_sword]
 monstro = "uth_duna"
@@ -882,6 +908,7 @@ tier = 7
 atributo = "água"
 nomes = ["Uth Falarmata IV", "Uth Falarmata V", "Falarmata-of-the-Waves"]
 ativo = true
+disparo = "normal"
 
 [armas.uth_duna_alto_switch_axe]
 monstro = "uth_duna"
@@ -891,6 +918,7 @@ tier = 7
 atributo = "água"
 nomes = ["Uth Olacha IV", "Uth Olacha V", "Olacha-of-the-Waves"]
 ativo = true
+frasco = "elemento"
 
 [armas.uth_duna_alto_charge_blade]
 monstro = "uth_duna"
@@ -900,6 +928,7 @@ tier = 7
 atributo = "água"
 nomes = ["Uth Valeroje IV", "Uth Valeroje V", "Valeroje-of-the-Waves"]
 ativo = true
+frasco = "elemento"
 
 [armas.uth_duna_alto_heavy_bowgun]
 monstro = "uth_duna"
@@ -918,6 +947,7 @@ tier = 7
 atributo = "água"
 nomes = ["Uth Khviluk IV", "Uth Khviluk V", "Khviluk-of-the-Waves"]
 ativo = true
+revestimentos = ["poder", "curto_alcance"]
 
 [armas.nerscylla_baixo_great_sword]
 monstro = "nerscylla"
@@ -963,6 +993,7 @@ tier = 3
 atributo = "sono"
 nomes = ["Shell Gunberd I", "Shell Gunberd II", "Shell Gunberd III"]
 ativo = true
+disparo = "longo"
 
 [armas.nerscylla_baixo_charge_blade]
 monstro = "nerscylla"
@@ -972,6 +1003,7 @@ tier = 3
 atributo = "sono"
 nomes = ["Arachnoscale I", "Arachnoscale II", "Arachnoscale III"]
 ativo = true
+frasco = "impacto"
 
 [armas.nerscylla_baixo_insect_glaive]
 monstro = "nerscylla"
@@ -999,6 +1031,7 @@ tier = 3
 atributo = ""
 nomes = ["Scylla Fist I", "Scylla Fist II", "Scylla Fist III"]
 ativo = true
+revestimentos = ["paralisia", "sono"]
 
 [armas.nerscylla_alto_great_sword]
 monstro = "nerscylla"
@@ -1044,6 +1077,7 @@ tier = 7
 atributo = "sono"
 nomes = ["Shell Gunberd IV", "Shell Gunberd V", "Solid Gunberd"]
 ativo = true
+disparo = "longo"
 
 [armas.nerscylla_alto_charge_blade]
 monstro = "nerscylla"
@@ -1053,6 +1087,7 @@ tier = 7
 atributo = "sono"
 nomes = ["Arachnoscale IV", "Arachnoscale V", "Arachnoscythe"]
 ativo = true
+frasco = "impacto"
 
 [armas.nerscylla_alto_insect_glaive]
 monstro = "nerscylla"
@@ -1080,6 +1115,7 @@ tier = 7
 atributo = ""
 nomes = ["Scylla Fist IV", "Scylla Fist V", "Nershock"]
 ativo = true
+revestimentos = ["paralisia", "sono"]
 
 [armas.hirabami_baixo_long_sword]
 monstro = "hirabami"
@@ -1107,6 +1143,7 @@ tier = 3
 atributo = "gelo"
 nomes = ["Windsunder Axe I", "Windsunder Axe II", "Windsunder Axe III"]
 ativo = true
+frasco = "elemento"
 
 [armas.hirabami_baixo_charge_blade]
 monstro = "hirabami"
@@ -1116,6 +1153,7 @@ tier = 3
 atributo = "gelo"
 nomes = ["Windthrash Charger I", "Windthrash Charger II", "Windthrash Charger III"]
 ativo = true
+frasco = "elemento"
 
 [armas.hirabami_baixo_light_bowgun]
 monstro = "hirabami"
@@ -1134,6 +1172,7 @@ tier = 3
 atributo = "gelo"
 nomes = ["Windbrace Bow I", "Windbrace Bow II", "Windbrace Bow III"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.hirabami_alto_long_sword]
 monstro = "hirabami"
@@ -1161,6 +1200,7 @@ tier = 7
 atributo = "gelo"
 nomes = ["Windsunder Axe IV", "Windsunder Axe V", "Windsunder Sakibami"]
 ativo = true
+frasco = "elemento"
 
 [armas.hirabami_alto_charge_blade]
 monstro = "hirabami"
@@ -1170,6 +1210,7 @@ tier = 7
 atributo = "gelo"
 nomes = ["Windthrash Charger IV", "Windthrash Charger V", "Windthrash Tamebami"]
 ativo = true
+frasco = "elemento"
 
 [armas.hirabami_alto_light_bowgun]
 monstro = "hirabami"
@@ -1188,6 +1229,7 @@ tier = 7
 atributo = "gelo"
 nomes = ["Windbrace Bow IV", "Windbrace Bow V", "Windbrace Ibami"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.ajarakan_baixo_sword_and_shield]
 monstro = "ajarakan"
@@ -1224,6 +1266,7 @@ tier = 3
 atributo = "explosão"
 nomes = ["Ajara Gunpike I", "Ajara Gunpike II", "Ajara Gunpike III"]
 ativo = true
+disparo = "amplo"
 
 [armas.ajarakan_baixo_insect_glaive]
 monstro = "ajarakan"
@@ -1278,6 +1321,7 @@ tier = 8
 atributo = "explosão"
 nomes = ["Ajara Gunpike IV", "Ajara Gunpike V", "Ajara-Kalika"]
 ativo = true
+disparo = "amplo"
 
 [armas.ajarakan_alto_insect_glaive]
 monstro = "ajarakan"
@@ -1341,6 +1385,7 @@ tier = 3
 atributo = "trovão"
 nomes = ["Rey Astrapi I", "Rey Astrapi II", "Rey Astrapi III"]
 ativo = true
+frasco = "elemento"
 
 [armas.rey_dau_baixo_insect_glaive]
 monstro = "rey_dau"
@@ -1368,6 +1413,7 @@ tier = 3
 atributo = "trovão"
 nomes = ["Rey Perkonis I", "Rey Perkonis II", "Rey Perkonis III"]
 ativo = true
+revestimentos = ["explosão"]
 
 [armas.rey_dau_alto_long_sword]
 monstro = "rey_dau"
@@ -1413,6 +1459,7 @@ tier = 8
 atributo = "trovão"
 nomes = ["Rey Astrapi IV", "Rey Astrapi V", "Astrapi Clairaxe"]
 ativo = true
+frasco = "elemento"
 
 [armas.rey_dau_alto_insect_glaive]
 monstro = "rey_dau"
@@ -1440,6 +1487,7 @@ tier = 8
 atributo = "trovão"
 nomes = ["Rey Perkonis IV", "Rey Perkonis V", "Perkonis Clairbow"]
 ativo = true
+revestimentos = ["explosão"]
 
 [armas.nu_udra_baixo_great_sword]
 monstro = "nu_udra"
@@ -1476,6 +1524,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Nu Zhangyu I", "Nu Zhangyu II", "Nu Zhangyu III"]
 ativo = true
+frasco = "poder"
 
 [armas.nu_udra_baixo_charge_blade]
 monstro = "nu_udra"
@@ -1485,6 +1534,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Nu Pweza I", "Nu Pweza II", "Nu Pweza III"]
 ativo = true
+frasco = "elemento"
 
 [armas.nu_udra_baixo_light_bowgun]
 monstro = "nu_udra"
@@ -1539,6 +1589,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Nu Zhangyu IV", "Nu Zhangyu V", "Abaddonian Zhangyu"]
 ativo = true
+frasco = "poder"
 
 [armas.nu_udra_alto_charge_blade]
 monstro = "nu_udra"
@@ -1548,6 +1599,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Nu Pweza IV", "Nu Pweza V", "Abaddonian Pweza"]
 ativo = true
+frasco = "elemento"
 
 [armas.nu_udra_alto_light_bowgun]
 monstro = "nu_udra"
@@ -1620,6 +1672,7 @@ tier = 4
 atributo = ""
 nomes = ["Dosha Gorehacker I", "Dosha Gorehacker II", "Dosha Gorehacker III"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_doshaguma_baixo_light_bowgun]
 monstro = "guardian_doshaguma"
@@ -1638,6 +1691,7 @@ tier = 4
 atributo = ""
 nomes = ["Dosha Griefbringer I", "Dosha Griefbringer II", "Dosha Griefbringer III"]
 ativo = true
+revestimentos = ["curto_alcance", "explosão"]
 
 [armas.guardian_doshaguma_alto_great_sword]
 monstro = "guardian_doshaguma"
@@ -1692,6 +1746,7 @@ tier = 8
 atributo = ""
 nomes = ["Dosha Gorehacker IV", "Dosha Gorehacker V", "Gorehacker Urgahaac"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_doshaguma_alto_light_bowgun]
 monstro = "guardian_doshaguma"
@@ -1710,6 +1765,7 @@ tier = 8
 atributo = ""
 nomes = ["Dosha Griefbringer IV", "Dosha Griefbringer V", "Griefbringer Urstox"]
 ativo = true
+revestimentos = ["curto_alcance", "explosão"]
 
 [armas.guardian_rathalos_baixo_great_sword]
 monstro = "guardian_rathalos"
@@ -1782,6 +1838,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Albirath Rook I", "Albirath Rook II", "Albirath Rook III"]
 ativo = true
+disparo = "amplo"
 
 [armas.guardian_rathalos_baixo_switch_axe]
 monstro = "guardian_rathalos"
@@ -1791,6 +1848,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Albirath Flamesplitter I", "Albirath Flamesplitter II", "Albirath Flamesplitter III"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_rathalos_baixo_charge_blade]
 monstro = "guardian_rathalos"
@@ -1800,6 +1858,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Albirath Blade I", "Albirath Blade II", "Albirath Blade III"]
 ativo = true
+frasco = "impacto"
 
 [armas.guardian_rathalos_baixo_insect_glaive]
 monstro = "guardian_rathalos"
@@ -1827,6 +1886,7 @@ tier = 4
 atributo = "fogo"
 nomes = ["Albirath Bow I", "Albirath Bow II", "Albirath Bow III"]
 ativo = true
+revestimentos = ["poder", "explosão"]
 
 [armas.guardian_rathalos_alto_great_sword]
 monstro = "guardian_rathalos"
@@ -1899,6 +1959,7 @@ tier = 9
 atributo = "fogo"
 nomes = ["Albirath Rook IV", "Albirath Rook V", "Shining Rook"]
 ativo = true
+disparo = "amplo"
 
 [armas.guardian_rathalos_alto_switch_axe]
 monstro = "guardian_rathalos"
@@ -1908,6 +1969,7 @@ tier = 9
 atributo = "fogo"
 nomes = ["Albirath Flamesplitter IV", "Albirath Flamesplitter V", "Albirath Blaze Splitter"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_rathalos_alto_charge_blade]
 monstro = "guardian_rathalos"
@@ -1917,6 +1979,7 @@ tier = 9
 atributo = "fogo"
 nomes = ["Albirath Blade IV", "Albirath Blade V", "Guardian Albathos"]
 ativo = true
+frasco = "impacto"
 
 [armas.guardian_rathalos_alto_insect_glaive]
 monstro = "guardian_rathalos"
@@ -1944,6 +2007,7 @@ tier = 9
 atributo = "fogo"
 nomes = ["Albirath Bow IV", "Albirath Bow V", "Solar Spicule"]
 ativo = true
+revestimentos = ["poder", "explosão"]
 
 [armas.guardian_ebony_odogaron_baixo_dual_blades]
 monstro = "guardian_ebony_odogaron"
@@ -1971,6 +2035,7 @@ tier = 4
 atributo = "dragão"
 nomes = ["Chthonian Flame I", "Chthonian Flame II", "Chthonian Flame III"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_ebony_odogaron_baixo_insect_glaive]
 monstro = "guardian_ebony_odogaron"
@@ -2016,6 +2081,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["Chthonian Flame IV", "Chthonian Flame V", "Bequeathed Enmity"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_ebony_odogaron_alto_insect_glaive]
 monstro = "guardian_ebony_odogaron"
@@ -2079,6 +2145,7 @@ tier = 5
 atributo = "água"
 nomes = ["Nihil Switch Axe I", "Nihil Switch Axe II", "Nihil Switch Axe III"]
 ativo = true
+frasco = "poder"
 
 [armas.xu_wu_baixo_bow]
 monstro = "xu_wu"
@@ -2088,6 +2155,7 @@ tier = 5
 atributo = "água"
 nomes = ["Nihil Bow I", "Nihil Bow II", "Nihil Bow III"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.xu_wu_alto_great_sword]
 monstro = "xu_wu"
@@ -2133,6 +2201,7 @@ tier = 9
 atributo = "água"
 nomes = ["Nihil Switch Axe IV", "Nihil Switch Axe V", "Brutus's Abolishment"]
 ativo = true
+frasco = "poder"
 
 [armas.xu_wu_alto_bow]
 monstro = "xu_wu"
@@ -2142,6 +2211,7 @@ tier = 9
 atributo = "água"
 nomes = ["Nihil Bow IV", "Nihil Bow V", "Bookwilthe's Punisher"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.jin_dahaad_alto_great_sword]
 monstro = "jin_dahaad"
@@ -2196,6 +2266,7 @@ tier = 10
 atributo = "gelo"
 nomes = ["Jin Dhatop I", "Jin Dhatop II", "Precipice Lohamata"]
 ativo = true
+disparo = "amplo"
 
 [armas.jin_dahaad_alto_insect_glaive]
 monstro = "jin_dahaad"
@@ -2286,6 +2357,7 @@ tier = 5
 atributo = "dragão"
 nomes = ["G. Veldian Hasta I", "G. Veldian Hasta II", "G. Veldian Hasta III"]
 ativo = true
+disparo = "amplo"
 
 [armas.guardian_arkveld_baixo_switch_axe]
 monstro = "guardian_arkveld"
@@ -2295,6 +2367,7 @@ tier = 5
 atributo = "dragão"
 nomes = ["G. Veldian Securis I", "G. Veldian Securis II", "G. Veldian Securis III"]
 ativo = true
+frasco = "poder"
 
 [armas.guardian_arkveld_baixo_charge_blade]
 monstro = "guardian_arkveld"
@@ -2304,6 +2377,7 @@ tier = 5
 atributo = "dragão"
 nomes = ["G. Veldian Labrys I", "G. Veldian Labrys II", "G. Veldian Labrys III"]
 ativo = true
+frasco = "impacto"
 
 [armas.guardian_arkveld_baixo_insect_glaive]
 monstro = "guardian_arkveld"
@@ -2340,6 +2414,7 @@ tier = 5
 atributo = "dragão"
 nomes = ["G. Veldian Arcum I", "G. Veldian Arcum II", "G. Veldian Arcum III"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.guardian_arkveld_alto_great_sword]
 monstro = "guardian_arkveld"
@@ -2412,6 +2487,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["G. Veldian Hasta IV", "G. Veldian Hasta V", "G. Lawful Bors"]
 ativo = true
+disparo = "amplo"
 
 [armas.guardian_arkveld_alto_switch_axe]
 monstro = "guardian_arkveld"
@@ -2421,6 +2497,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["G. Veldian Securis IV", "G. Veldian Securis V", "G. Indomitable Perceval"]
 ativo = true
+frasco = "poder"
 
 [armas.guardian_arkveld_alto_charge_blade]
 monstro = "guardian_arkveld"
@@ -2430,6 +2507,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["G. Veldian Labrys IV", "G. Veldian Labrys V", "G. Abiding Gawain"]
 ativo = true
+frasco = "impacto"
 
 [armas.guardian_arkveld_alto_insect_glaive]
 monstro = "guardian_arkveld"
@@ -2466,6 +2544,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["G. Veldian Arcum IV", "G. Veldian Arcum V", "G. Renowned Tristram"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.zoh_shia_alto_great_sword]
 monstro = "zoh_shia"
@@ -2538,6 +2617,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Zoh Lael I", "Zoh Lael II", "Blazing Lael"]
 ativo = true
+disparo = "normal"
 
 [armas.zoh_shia_alto_switch_axe]
 monstro = "zoh_shia"
@@ -2547,6 +2627,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Zoh Mahaiah I", "Zoh Mahaiah II", "Blazing Mahaiah"]
 ativo = true
+frasco = "poder"
 
 [armas.zoh_shia_alto_charge_blade]
 monstro = "zoh_shia"
@@ -2556,6 +2637,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Zoh Yirmiya I", "Zoh Yirmiya II", "Blazing Yirmiya"]
 ativo = true
+frasco = "impacto"
 
 [armas.zoh_shia_alto_insect_glaive]
 monstro = "zoh_shia"
@@ -2592,6 +2674,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Zoh Samira I", "Zoh Samira II", "Blazing Samira"]
 ativo = true
+revestimentos = ["poder", "paralisia"]
 
 [armas.yian_kut_ku_alto_great_sword]
 monstro = "yian_kut_ku"
@@ -2637,6 +2720,7 @@ tier = 6
 atributo = "fogo"
 nomes = ["Beak Axe I", "Beak Axe II", "Sawbill Axe"]
 ativo = true
+frasco = "elemento"
 
 [armas.yian_kut_ku_alto_insect_glaive]
 monstro = "yian_kut_ku"
@@ -2673,6 +2757,7 @@ tier = 6
 atributo = "fogo"
 nomes = ["Kut-Ku Stave I", "Kut-Ku Stave II", "Strange Kut-Ku Stave"]
 ativo = true
+revestimentos = ["poder", "curto_alcance"]
 
 [armas.gypceros_alto_great_sword]
 monstro = "gypceros"
@@ -2727,6 +2812,7 @@ tier = 6
 atributo = "veneno"
 nomes = ["Hard Hitter I", "Hard Hitter II", "Big Slugger"]
 ativo = true
+disparo = "longo"
 
 [armas.gypceros_alto_charge_blade]
 monstro = "gypceros"
@@ -2736,6 +2822,7 @@ tier = 6
 atributo = "veneno"
 nomes = ["Poison Blade I", "Poison Blade II", "Venom's Kiss"]
 ativo = true
+frasco = "impacto"
 
 [armas.gypceros_alto_heavy_bowgun]
 monstro = "gypceros"
@@ -2790,6 +2877,7 @@ tier = 7
 atributo = "veneno"
 nomes = ["Princess Panoply I", "Princess Panoply II", "Ortlinde"]
 ativo = true
+disparo = "normal"
 
 [armas.rathian_alto_switch_axe]
 monstro = "rathian"
@@ -2799,6 +2887,7 @@ tier = 7
 atributo = "veneno"
 nomes = ["Dragonmaiden Axe I", "Dragonmaiden Axe II", "Gríðr's Landmaker"]
 ativo = true
+frasco = "elemento"
 
 [armas.rathian_alto_charge_blade]
 monstro = "rathian"
@@ -2808,6 +2897,7 @@ tier = 7
 atributo = "veneno"
 nomes = ["Dear Lutemis I", "Dear Lutemis II", "Dear Lutemia"]
 ativo = true
+frasco = "impacto"
 
 [armas.rathian_alto_insect_glaive]
 monstro = "rathian"
@@ -2844,6 +2934,7 @@ tier = 7
 atributo = "fogo"
 nomes = ["Queen Blaster I", "Queen Blaster II", "Queen's Melody"]
 ativo = true
+revestimentos = ["paralisia"]
 
 [armas.guardian_fulgur_anjanath_alto_great_sword]
 monstro = "guardian_fulgur_anjanath"
@@ -2907,6 +2998,7 @@ tier = 7
 atributo = "trovão"
 nomes = ["Warring Fulgur I", "Warring Fulgur II", "Fulgurcannon Guardiana"]
 ativo = true
+disparo = "amplo"
 
 [armas.guardian_fulgur_anjanath_alto_switch_axe]
 monstro = "guardian_fulgur_anjanath"
@@ -2916,6 +3008,7 @@ tier = 7
 atributo = "trovão"
 nomes = ["Morphing Fulgur I", "Morphing Fulgur II", "Fulgurswitch Guardiana"]
 ativo = true
+frasco = "elemento"
 
 [armas.guardian_fulgur_anjanath_alto_insect_glaive]
 monstro = "guardian_fulgur_anjanath"
@@ -2952,6 +3045,7 @@ tier = 7
 atributo = "trovão"
 nomes = ["Blinding Fulgur I", "Blinding Fulgur II", "Fulgurbow Guardiana"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.rathalos_alto_great_sword]
 monstro = "rathalos"
@@ -3024,6 +3118,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Red Rook I", "Red Rook II", "Crimson Rook"]
 ativo = true
+disparo = "longo"
 
 [armas.rathalos_alto_switch_axe]
 monstro = "rathalos"
@@ -3033,6 +3128,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Rath Flamesplitter I", "Rath Flamesplitter II", "Rath Blaze Splitter"]
 ativo = true
+frasco = "poder"
 
 [armas.rathalos_alto_charge_blade]
 monstro = "rathalos"
@@ -3042,6 +3138,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Axelion Blade I", "Axelion Blade II", "Bardichion Blade"]
 ativo = true
+frasco = "elemento"
 
 [armas.rathalos_alto_insect_glaive]
 monstro = "rathalos"
@@ -3069,6 +3166,7 @@ tier = 8
 atributo = "fogo"
 nomes = ["Prominence Bow I", "Prominence Bow II", "Dark Filament"]
 ativo = true
+revestimentos = ["poder"]
 
 [armas.gravios_alto_sword_and_shield]
 monstro = "gravios"
@@ -3114,6 +3212,7 @@ tier = 8
 atributo = "explosão"
 nomes = ["White Gunlance I", "White Gunlance II", "White Cannon"]
 ativo = true
+disparo = "longo"
 
 [armas.gravios_alto_insect_glaive]
 monstro = "gravios"
@@ -3204,6 +3303,7 @@ tier = 8
 atributo = "gelo"
 nomes = ["Blan Sharanga I", "Blan Sharanga II", "Singha Sharanga"]
 ativo = true
+revestimentos = ["curto_alcance", "paralisia"]
 
 [armas.mizutsune_alto_great_sword]
 monstro = "mizutsune"
@@ -3276,6 +3376,7 @@ tier = 9
 atributo = "água"
 nomes = ["Ukiyo no Yamiwo I", "Ukiyo no Yamiwo II", "Mizumori"]
 ativo = true
+disparo = "amplo"
 
 [armas.mizutsune_alto_switch_axe]
 monstro = "mizutsune"
@@ -3285,6 +3386,7 @@ tier = 9
 atributo = "água"
 nomes = ["Fond Farewell I", "Fond Farewell II", "Parting Slice"]
 ativo = true
+frasco = "elemento"
 
 [armas.mizutsune_alto_charge_blade]
 monstro = "mizutsune"
@@ -3294,6 +3396,7 @@ tier = 9
 atributo = "água"
 nomes = ["Mizuniya Drill I", "Mizuniya Drill II", "Final Fieldblade"]
 ativo = true
+frasco = "impacto"
 
 [armas.mizutsune_alto_insect_glaive]
 monstro = "mizutsune"
@@ -3330,6 +3433,7 @@ tier = 9
 atributo = "água"
 nomes = ["Blessed Rain I", "Blessed Rain II", "Heaven's Manna"]
 ativo = true
+revestimentos = ["poder", "curto_alcance"]
 
 [armas.gore_magala_alto_great_sword]
 monstro = "gore_magala"
@@ -3402,6 +3506,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["Tyrannenarm I", "Tyrannenarm II", "Verräterarm"]
 ativo = true
+disparo = "normal"
 
 [armas.gore_magala_alto_switch_axe]
 monstro = "gore_magala"
@@ -3411,6 +3516,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["Eisenleib I", "Eisenleib II", "Eisengeist"]
 ativo = true
+frasco = "poder"
 
 [armas.gore_magala_alto_charge_blade]
 monstro = "gore_magala"
@@ -3420,6 +3526,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["Elendskraft I", "Elendskraft II", "Leidenskraft"]
 ativo = true
+frasco = "impacto"
 
 [armas.gore_magala_alto_insect_glaive]
 monstro = "gore_magala"
@@ -3456,6 +3563,7 @@ tier = 9
 atributo = "dragão"
 nomes = ["Entbehrung I", "Entbehrung II", "Verzweiflung"]
 ativo = true
+revestimentos = ["poder", "explosão"]
 
 [armas.arkveld_alto_great_sword]
 monstro = "arkveld"
@@ -3528,6 +3636,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Veldian Hasta I", "Veldian Hasta II", "Lawful Bors"]
 ativo = true
+disparo = "longo"
 
 [armas.arkveld_alto_switch_axe]
 monstro = "arkveld"
@@ -3537,6 +3646,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Veldian Securis I", "Veldian Securis II", "Indomitable Perceval"]
 ativo = true
+frasco = "elemento"
 
 [armas.arkveld_alto_charge_blade]
 monstro = "arkveld"
@@ -3546,6 +3656,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Veldian Labrys I", "Veldian Labrys II", "Abiding Gawain"]
 ativo = true
+frasco = "impacto"
 
 [armas.arkveld_alto_insect_glaive]
 monstro = "arkveld"
@@ -3582,6 +3693,7 @@ tier = 10
 atributo = "dragão"
 nomes = ["Veldian Arcum I", "Veldian Arcum II", "Renowned Tristram"]
 ativo = true
+revestimentos = ["poder", "curto_alcance"]
 
 [armas.lagiacrus_alto_great_sword]
 monstro = "lagiacrus"
@@ -3654,6 +3766,7 @@ tier = 10
 atributo = "trovão"
 nomes = ["Lagia Burst I", "Lagia Burst II", "Exlagia Gunlance"]
 ativo = true
+disparo = "longo"
 
 [armas.lagiacrus_alto_switch_axe]
 monstro = "lagiacrus"
@@ -3663,6 +3776,7 @@ tier = 10
 atributo = "trovão"
 nomes = ["Bolt Axe I", "Bolt Axe II", "High Bolt Axe"]
 ativo = true
+frasco = "poder"
 
 [armas.lagiacrus_alto_charge_blade]
 monstro = "lagiacrus"
@@ -3672,6 +3786,7 @@ tier = 10
 atributo = "trovão"
 nomes = ["Lagia Storm I", "Lagia Storm II", "Vankrom Blade"]
 ativo = true
+frasco = "impacto"
 
 [armas.lagiacrus_alto_insect_glaive]
 monstro = "lagiacrus"
@@ -3708,6 +3823,7 @@ tier = 10
 atributo = "trovão"
 nomes = ["Boltsender I", "Boltsender II", "High Voltsender"]
 ativo = true
+revestimentos = ["curto_alcance"]
 
 [armas.seregios_alto_great_sword]
 monstro = "seregios"
@@ -3780,6 +3896,7 @@ tier = 10
 atributo = ""
 nomes = ["Jaya Gunlance I", "Jaya Gunlance II", "Riotous Gunlance"]
 ativo = true
+disparo = "normal"
 
 [armas.seregios_alto_switch_axe]
 monstro = "seregios"
@@ -3789,6 +3906,7 @@ tier = 10
 atributo = ""
 nomes = ["Aksa Switch I", "Aksa Switch II", "Baran Defiance"]
 ativo = true
+frasco = "elemento"
 
 [armas.seregios_alto_charge_blade]
 monstro = "seregios"
@@ -3798,6 +3916,7 @@ tier = 10
 atributo = ""
 nomes = ["Aslat Charger I", "Aslat Charger II", "Rebellious Charger"]
 ativo = true
+frasco = "impacto"
 
 [armas.seregios_alto_insect_glaive]
 monstro = "seregios"
@@ -3834,6 +3953,7 @@ tier = 10
 atributo = ""
 nomes = ["Shalya Bow I", "Shalya Bow II", "Insurgent Bow"]
 ativo = true
+revestimentos = ["curto_alcance", "sono"]
 
 [armas.inicial_great_sword]
 monstro = ""
@@ -3906,6 +4026,7 @@ tier = 1
 atributo = ""
 nomes = ["Hope Gunlance I"]
 ativo = true
+disparo = "normal"
 
 [armas.inicial_switch_axe]
 monstro = ""
@@ -3915,6 +4036,7 @@ tier = 1
 atributo = ""
 nomes = ["Hope Axe I"]
 ativo = true
+frasco = "poder"
 
 [armas.inicial_charge_blade]
 monstro = ""
@@ -3924,6 +4046,7 @@ tier = 1
 atributo = ""
 nomes = ["Hope Strongarm I"]
 ativo = true
+frasco = "impacto"
 
 [armas.inicial_insect_glaive]
 monstro = ""
@@ -3960,3 +4083,4 @@ tier = 1
 atributo = ""
 nomes = ["Hope Bow I"]
 ativo = true
+revestimentos = ["poder", "paralisia"]

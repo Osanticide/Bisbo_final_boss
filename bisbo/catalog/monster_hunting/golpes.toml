@@ -1,0 +1,2132 @@
+# GERADO por 'python -m mhdados catalogo'.
+# Não edite à mão: mude no Estúdio de monstros e gere de novo.
+
+[golpes.chatacabra_1]
+monstro = "chatacabra"
+ordem = 1
+nome = "Chicote de língua"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.chatacabra_2]
+monstro = "chatacabra"
+ordem = 2
+nome = "Soco de pedra"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.chatacabra_3]
+monstro = "chatacabra"
+ordem = 3
+nome = "Salto esmagador"
+tipo = "fisico"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.chatacabra_4]
+monstro = "chatacabra"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.chatacabra_5]
+monstro = "chatacabra"
+ordem = 5
+nome = "Avalanche de pedra"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.quematrice_1]
+monstro = "quematrice"
+ordem = 1
+nome = "Bicada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.quematrice_2]
+monstro = "quematrice"
+ordem = 2
+nome = "Cauda flamejante"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.quematrice_3]
+monstro = "quematrice"
+ordem = 3
+nome = "Investida"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.quematrice_4]
+monstro = "quematrice"
+ordem = 4
+nome = "Rajada incendiária"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lala_barina_1]
+monstro = "lala_barina"
+ordem = 1
+nome = "Espinhos paralisantes"
+tipo = "fisico"
+potencia = 80
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "paralisia"
+chance = 40
+efeito = ""
+so_na_furia = false
+
+[golpes.lala_barina_2]
+monstro = "lala_barina"
+ordem = 2
+nome = "Garras de pétala"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lala_barina_3]
+monstro = "lala_barina"
+ordem = 3
+nome = "Dança das pétalas"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lala_barina_4]
+monstro = "lala_barina"
+ordem = 4
+nome = "Teia de flores"
+tipo = "especial"
+potencia = 180
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "paralisia"
+chance = 60
+efeito = ""
+so_na_furia = false
+
+[golpes.congalala_1]
+monstro = "congalala"
+ordem = 1
+nome = "Hálito de cogumelo"
+tipo = "especial"
+potencia = 180
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "veneno"
+chance = 60
+efeito = ""
+so_na_furia = false
+
+[golpes.congalala_2]
+monstro = "congalala"
+ordem = 2
+nome = "Cogumelo venenoso"
+tipo = "fisico"
+potencia = 70
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "veneno"
+chance = 50
+efeito = ""
+so_na_furia = false
+
+[golpes.congalala_3]
+monstro = "congalala"
+ordem = 3
+nome = "Pum fedorento"
+tipo = "efeito"
+potencia = 30
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.congalala_4]
+monstro = "congalala"
+ordem = 4
+nome = "Pancada dupla"
+tipo = "fisico"
+potencia = 70
+acertos = 2
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.congalala_5]
+monstro = "congalala"
+ordem = 5
+nome = "Tapa"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.balahara_1]
+monstro = "balahara"
+ordem = 1
+nome = "Mergulho na areia"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.balahara_2]
+monstro = "balahara"
+ordem = 2
+nome = "Rabada"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.balahara_3]
+monstro = "balahara"
+ordem = 3
+nome = "Jato de areia"
+tipo = "elemental"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.balahara_4]
+monstro = "balahara"
+ordem = 4
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.doshaguma_1]
+monstro = "doshaguma"
+ordem = 1
+nome = "Frenesi da matilha"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.doshaguma_2]
+monstro = "doshaguma"
+ordem = 2
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.doshaguma_3]
+monstro = "doshaguma"
+ordem = 3
+nome = "Investida da manada"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.doshaguma_4]
+monstro = "doshaguma"
+ordem = 4
+nome = "Arremesso de pedra"
+tipo = "fisico"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.doshaguma_5]
+monstro = "doshaguma"
+ordem = 5
+nome = "Patada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rompopolo_1]
+monstro = "rompopolo"
+ordem = 1
+nome = "Explosão de gás"
+tipo = "especial"
+potencia = 180
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "veneno"
+chance = 70
+efeito = ""
+so_na_furia = false
+
+[golpes.rompopolo_2]
+monstro = "rompopolo"
+ordem = 2
+nome = "Rolada"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rompopolo_3]
+monstro = "rompopolo"
+ordem = 3
+nome = "Esguicho venenoso"
+tipo = "fisico"
+potencia = 70
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "veneno"
+chance = 50
+efeito = ""
+so_na_furia = false
+
+[golpes.rompopolo_4]
+monstro = "rompopolo"
+ordem = 4
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.uth_duna_1]
+monstro = "uth_duna"
+ordem = 1
+nome = "Rabada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.uth_duna_2]
+monstro = "uth_duna"
+ordem = 2
+nome = "Onda"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.uth_duna_3]
+monstro = "uth_duna"
+ordem = 3
+nome = "Jato d'água"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.uth_duna_4]
+monstro = "uth_duna"
+ordem = 4
+nome = "Maremoto"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.nerscylla_1]
+monstro = "nerscylla"
+ordem = 1
+nome = "Ferrão"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = "veneno"
+chance = 30
+efeito = ""
+so_na_furia = false
+
+[golpes.nerscylla_2]
+monstro = "nerscylla"
+ordem = 2
+nome = "Teia pegajosa"
+tipo = "efeito"
+potencia = 20
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "perder_acao"
+so_na_furia = false
+
+[golpes.nerscylla_3]
+monstro = "nerscylla"
+ordem = 3
+nome = "Mordida soporífera"
+tipo = "fisico"
+potencia = 80
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "sono"
+chance = 40
+efeito = ""
+so_na_furia = false
+
+[golpes.nerscylla_4]
+monstro = "nerscylla"
+ordem = 4
+nome = "Abraço das presas"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "veneno"
+chance = 60
+efeito = ""
+so_na_furia = false
+
+[golpes.hirabami_1]
+monstro = "hirabami"
+ordem = 1
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.hirabami_2]
+monstro = "hirabami"
+ordem = 2
+nome = "Sopro gelado"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.hirabami_3]
+monstro = "hirabami"
+ordem = 3
+nome = "Bombardeio de gelo"
+tipo = "elemental"
+potencia = 70
+acertos = 2
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.hirabami_4]
+monstro = "hirabami"
+ordem = 4
+nome = "Tempestade de gelo"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.ajarakan_1]
+monstro = "ajarakan"
+ordem = 1
+nome = "Ataque Meteoro"
+tipo = "especial"
+potencia = 230
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.ajarakan_2]
+monstro = "ajarakan"
+ordem = 2
+nome = "Pisão"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.ajarakan_3]
+monstro = "ajarakan"
+ordem = 3
+nome = "Punho explosivo"
+tipo = "fisico"
+potencia = 90
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "explosão"
+chance = 40
+efeito = ""
+so_na_furia = false
+
+[golpes.ajarakan_4]
+monstro = "ajarakan"
+ordem = 4
+nome = "Soco incandescente"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.ajarakan_5]
+monstro = "ajarakan"
+ordem = 5
+nome = "Soco"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rey_dau_1]
+monstro = "rey_dau"
+ordem = 1
+nome = "Canhão trovejante"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rey_dau_2]
+monstro = "rey_dau"
+ordem = 2
+nome = "Cauda elétrica"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rey_dau_3]
+monstro = "rey_dau"
+ordem = 3
+nome = "Raio"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rey_dau_4]
+monstro = "rey_dau"
+ordem = 4
+nome = "Rabada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.nu_udra_1]
+monstro = "nu_udra"
+ordem = 1
+nome = "Tentáculos"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.nu_udra_2]
+monstro = "nu_udra"
+ordem = 2
+nome = "Óleo em chamas"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.nu_udra_3]
+monstro = "nu_udra"
+ordem = 3
+nome = "Esmagamento"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.nu_udra_4]
+monstro = "nu_udra"
+ordem = 4
+nome = "Inferno de óleo"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_doshaguma_1]
+monstro = "guardian_doshaguma"
+ordem = 1
+nome = "Patada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_doshaguma_2]
+monstro = "guardian_doshaguma"
+ordem = 2
+nome = "Golpe em sequência"
+tipo = "fisico"
+potencia = 70
+acertos = 2
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_doshaguma_3]
+monstro = "guardian_doshaguma"
+ordem = 3
+nome = "Investida"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_doshaguma_4]
+monstro = "guardian_doshaguma"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.guardian_doshaguma_5]
+monstro = "guardian_doshaguma"
+ordem = 5
+nome = "Fúria do guardião"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_rathalos_1]
+monstro = "guardian_rathalos"
+ordem = 1
+nome = "Garras"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = "veneno"
+chance = 30
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_rathalos_2]
+monstro = "guardian_rathalos"
+ordem = 2
+nome = "Bola de fogo"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_rathalos_3]
+monstro = "guardian_rathalos"
+ordem = 3
+nome = "Rasante"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_rathalos_4]
+monstro = "guardian_rathalos"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.guardian_rathalos_5]
+monstro = "guardian_rathalos"
+ordem = 5
+nome = "Chuva de fogo"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_ebony_odogaron_1]
+monstro = "guardian_ebony_odogaron"
+ordem = 1
+nome = "Garras"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = false
+status = "sangramento"
+chance = 25
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_ebony_odogaron_2]
+monstro = "guardian_ebony_odogaron"
+ordem = 2
+nome = "Mordida"
+tipo = "fisico"
+potencia = 120
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_ebony_odogaron_3]
+monstro = "guardian_ebony_odogaron"
+ordem = 3
+nome = "Sopro dracônico"
+tipo = "elemental"
+potencia = 110
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_ebony_odogaron_4]
+monstro = "guardian_ebony_odogaron"
+ordem = 4
+nome = "Frenesi sanguinário"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "sangramento"
+chance = 50
+efeito = ""
+so_na_furia = false
+
+[golpes.xu_wu_1]
+monstro = "xu_wu"
+ordem = 1
+nome = "Tentáculos"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.xu_wu_2]
+monstro = "xu_wu"
+ordem = 2
+nome = "Agarrão"
+tipo = "fisico"
+potencia = 80
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "perder_acao"
+so_na_furia = false
+
+[golpes.xu_wu_3]
+monstro = "xu_wu"
+ordem = 3
+nome = "Esmagamento"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.xu_wu_4]
+monstro = "xu_wu"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.xu_wu_5]
+monstro = "xu_wu"
+ordem = 5
+nome = "Turbilhão"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.jin_dahaad_1]
+monstro = "jin_dahaad"
+ordem = 1
+nome = "Rabada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.jin_dahaad_2]
+monstro = "jin_dahaad"
+ordem = 2
+nome = "Sopro glacial"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.jin_dahaad_3]
+monstro = "jin_dahaad"
+ordem = 3
+nome = "Pilares de gelo"
+tipo = "elemental"
+potencia = 45
+acertos = 3
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.jin_dahaad_4]
+monstro = "jin_dahaad"
+ordem = 4
+nome = "Avalanche"
+tipo = "especial"
+potencia = 220
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_arkveld_1]
+monstro = "guardian_arkveld"
+ordem = 1
+nome = "Explosão dracônica"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_arkveld_2]
+monstro = "guardian_arkveld"
+ordem = 2
+nome = "Investida"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_arkveld_3]
+monstro = "guardian_arkveld"
+ordem = 3
+nome = "Corrente dracônica"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_arkveld_4]
+monstro = "guardian_arkveld"
+ordem = 4
+nome = "Chicote de corrente"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.zoh_shia_1]
+monstro = "zoh_shia"
+ordem = 1
+nome = "Cataclismo"
+tipo = "especial"
+potencia = 220
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.zoh_shia_2]
+monstro = "zoh_shia"
+ordem = 2
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.zoh_shia_3]
+monstro = "zoh_shia"
+ordem = 3
+nome = "Golpe de cauda"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.zoh_shia_4]
+monstro = "zoh_shia"
+ordem = 4
+nome = "Raio de fogo"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.zoh_shia_5]
+monstro = "zoh_shia"
+ordem = 5
+nome = "Garras"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.yian_kut_ku_1]
+monstro = "yian_kut_ku"
+ordem = 1
+nome = "Bicada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.yian_kut_ku_2]
+monstro = "yian_kut_ku"
+ordem = 2
+nome = "Bola de fogo"
+tipo = "elemental"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.yian_kut_ku_3]
+monstro = "yian_kut_ku"
+ordem = 3
+nome = "Investida desajeitada"
+tipo = "fisico"
+potencia = 120
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.yian_kut_ku_4]
+monstro = "yian_kut_ku"
+ordem = 4
+nome = "Rajada tripla de fogo"
+tipo = "especial"
+potencia = 70
+acertos = 3
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gypceros_1]
+monstro = "gypceros"
+ordem = 1
+nome = "Nuvem tóxica"
+tipo = "especial"
+potencia = 180
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "veneno"
+chance = 70
+efeito = ""
+so_na_furia = false
+
+[golpes.gypceros_2]
+monstro = "gypceros"
+ordem = 2
+nome = "Cuspe venenoso"
+tipo = "fisico"
+potencia = 70
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "veneno"
+chance = 50
+efeito = ""
+so_na_furia = false
+
+[golpes.gypceros_3]
+monstro = "gypceros"
+ordem = 3
+nome = "Clarão"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "perder_acao"
+so_na_furia = false
+
+[golpes.gypceros_4]
+monstro = "gypceros"
+ordem = 4
+nome = "Cauda de borracha"
+tipo = "fisico"
+potencia = 120
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gypceros_5]
+monstro = "gypceros"
+ordem = 5
+nome = "Bicada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rathian_1]
+monstro = "rathian"
+ordem = 1
+nome = "Salto mortal venenoso"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "veneno"
+chance = 60
+efeito = ""
+so_na_furia = false
+
+[golpes.rathian_2]
+monstro = "rathian"
+ordem = 2
+nome = "Bola de fogo"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rathian_3]
+monstro = "rathian"
+ordem = 3
+nome = "Cauda venenosa"
+tipo = "fisico"
+potencia = 120
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = "veneno"
+chance = 40
+efeito = ""
+so_na_furia = false
+
+[golpes.rathian_4]
+monstro = "rathian"
+ordem = 4
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_fulgur_anjanath_1]
+monstro = "guardian_fulgur_anjanath"
+ordem = 1
+nome = "Descarga total"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_fulgur_anjanath_2]
+monstro = "guardian_fulgur_anjanath"
+ordem = 2
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.guardian_fulgur_anjanath_3]
+monstro = "guardian_fulgur_anjanath"
+ordem = 3
+nome = "Sopro elétrico"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_fulgur_anjanath_4]
+monstro = "guardian_fulgur_anjanath"
+ordem = 4
+nome = "Pisão"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.guardian_fulgur_anjanath_5]
+monstro = "guardian_fulgur_anjanath"
+ordem = 5
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rathalos_1]
+monstro = "rathalos"
+ordem = 1
+nome = "Garras venenosas"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = "veneno"
+chance = 30
+efeito = ""
+so_na_furia = false
+
+[golpes.rathalos_2]
+monstro = "rathalos"
+ordem = 2
+nome = "Bola de fogo"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rathalos_3]
+monstro = "rathalos"
+ordem = 3
+nome = "Rasante"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.rathalos_4]
+monstro = "rathalos"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.rathalos_5]
+monstro = "rathalos"
+ordem = 5
+nome = "Bombardeio aéreo"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gravios_1]
+monstro = "gravios"
+ordem = 1
+nome = "Pisão"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gravios_2]
+monstro = "gravios"
+ordem = 2
+nome = "Investida"
+tipo = "fisico"
+potencia = 120
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gravios_3]
+monstro = "gravios"
+ordem = 3
+nome = "Raio de calor"
+tipo = "elemental"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gravios_4]
+monstro = "gravios"
+ordem = 4
+nome = "Gás soporífero"
+tipo = "efeito"
+potencia = 30
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = "sono"
+chance = 50
+efeito = ""
+so_na_furia = false
+
+[golpes.gravios_5]
+monstro = "gravios"
+ordem = 5
+nome = "Feixe incandescente"
+tipo = "especial"
+potencia = 220
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.blangonga_1]
+monstro = "blangonga"
+ordem = 1
+nome = "Patada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.blangonga_2]
+monstro = "blangonga"
+ordem = 2
+nome = "Bola de neve"
+tipo = "elemental"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.blangonga_3]
+monstro = "blangonga"
+ordem = 3
+nome = "Salto"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.blangonga_4]
+monstro = "blangonga"
+ordem = 4
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.blangonga_5]
+monstro = "blangonga"
+ordem = 5
+nome = "Avalanche"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.mizutsune_1]
+monstro = "mizutsune"
+ordem = 1
+nome = "Rabada"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.mizutsune_2]
+monstro = "mizutsune"
+ordem = 2
+nome = "Bolhas"
+tipo = "elemental"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.mizutsune_3]
+monstro = "mizutsune"
+ordem = 3
+nome = "Jato d'água"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 2
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.mizutsune_4]
+monstro = "mizutsune"
+ordem = 4
+nome = "Dança das bolhas"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gore_magala_1]
+monstro = "gore_magala"
+ordem = 1
+nome = "Frenesi"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gore_magala_2]
+monstro = "gore_magala"
+ordem = 2
+nome = "Rugido"
+tipo = "efeito"
+potencia = 0
+acertos = 1
+peso = 1
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = "concussao"
+so_na_furia = false
+
+[golpes.gore_magala_3]
+monstro = "gore_magala"
+ordem = 3
+nome = "Disparo de escamas"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gore_magala_4]
+monstro = "gore_magala"
+ordem = 4
+nome = "Investida"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.gore_magala_5]
+monstro = "gore_magala"
+ordem = 5
+nome = "Garras"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.arkveld_1]
+monstro = "arkveld"
+ordem = 1
+nome = "Chicote de corrente"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.arkveld_2]
+monstro = "arkveld"
+ordem = 2
+nome = "Corrente dracônica"
+tipo = "elemental"
+potencia = 130
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.arkveld_3]
+monstro = "arkveld"
+ordem = 3
+nome = "Investida"
+tipo = "fisico"
+potencia = 150
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.arkveld_4]
+monstro = "arkveld"
+ordem = 4
+nome = "Explosão dracônica"
+tipo = "especial"
+potencia = 220
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lagiacrus_1]
+monstro = "lagiacrus"
+ordem = 1
+nome = "Mordida"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lagiacrus_2]
+monstro = "lagiacrus"
+ordem = 2
+nome = "Descarga"
+tipo = "elemental"
+potencia = 120
+acertos = 1
+peso = 3
+usos = 0
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lagiacrus_3]
+monstro = "lagiacrus"
+ordem = 3
+nome = "Rabada"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.lagiacrus_4]
+monstro = "lagiacrus"
+ordem = 4
+nome = "Tempestade elétrica"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = true
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.seregios_1]
+monstro = "seregios"
+ordem = 1
+nome = "Garras"
+tipo = "fisico"
+potencia = 100
+acertos = 1
+peso = 3
+usos = 0
+elemental = false
+status = "sangramento"
+chance = 30
+efeito = ""
+so_na_furia = false
+
+[golpes.seregios_2]
+monstro = "seregios"
+ordem = 2
+nome = "Lâminas de escama"
+tipo = "fisico"
+potencia = 60
+acertos = 2
+peso = 2
+usos = 0
+elemental = false
+status = "sangramento"
+chance = 30
+efeito = ""
+so_na_furia = false
+
+[golpes.seregios_3]
+monstro = "seregios"
+ordem = 3
+nome = "Mergulho"
+tipo = "fisico"
+potencia = 140
+acertos = 1
+peso = 2
+usos = 0
+elemental = false
+status = ""
+chance = 0
+efeito = ""
+so_na_furia = false
+
+[golpes.seregios_4]
+monstro = "seregios"
+ordem = 4
+nome = "Tornado de lâminas"
+tipo = "especial"
+potencia = 200
+acertos = 1
+peso = 1
+usos = 2
+elemental = false
+status = "sangramento"
+chance = 60
+efeito = ""
+so_na_furia = false

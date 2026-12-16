@@ -87,6 +87,17 @@ class HuntingRepository:
         )
         return {row["region"]: row["tier"] for row in rows}
 
+    async def set_region_tier(self, user_id: int, region: str, tier: int) -> None:
+        await self._pool.execute(
+            """
+            INSERT INTO hunter_regions (user_id, region, tier) VALUES ($1, $2, $3)
+            ON CONFLICT (user_id, region) DO UPDATE SET tier = EXCLUDED.tier;
+            """,
+            user_id,
+            region,
+            tier,
+        )
+
     # --- equipamentos ----------------------------------------------------------------------------
 
     async def add_equipment(

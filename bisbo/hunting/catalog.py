@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 import tomllib
 from dataclasses import dataclass
+from dataclasses import replace as _replace
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,33 @@ ELEMENTOS = ("fogo", "água", "gelo", "trovão", "dragão")
 STATUS = ("veneno", "sono", "paralisia", "sangramento", "explosão")
 ESTILOS = ("Bloqueio", "Esquiva", "Equilibrado")
 CLASSES = ("Comum", "Forte", "Chefe", "Final")
+TENDENCIAS = ("Bloqueio", "Esquiva")
+TIPOS_DE_GOLPE = ("fisico", "elemental", "especial", "efeito")
+EFEITOS = ("", "concussao", "perder_acao")
+
+
+@dataclass(frozen=True, slots=True)
+class MonsterMove:
+    """Um golpe do kit do monstro (vem do Estúdio de monstros)."""
+
+    name: str
+    kind: str  # fisico, elemental, especial ou efeito
+    power: int  # potência em %, 100 = golpe padrão
+    hits: int
+    weight: int  # frequência, 1 a 5
+    uses: int  # só no Especial (0 nos outros)
+    elemental: bool  # usa o elemento do monstro
+    status: str  # "" ou um dos 5 status
+    chance: int  # chance do status em %, por acerto
+    effect: str  # "", concussao ou perder_acao
+    fury_only: bool
+
+
+@dataclass(frozen=True, slots=True)
+class HuntMap:
+    key: str
+    name: str
+    region: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +77,15 @@ class Monster:
     monster_class: str
     element: str
     active: bool
+    species: str = ""
+    tendency: str = "Bloqueio"  # Bloqueio ou Esquiva (70/30 na hora de se defender)
+    boss_of_tier: int = 0
+    damage_target: int = 0  # 0 = mantém o dano médio do próprio kit
+    weak: tuple[str, ...] = ()  # fraqueza de nível 1
+    weak_strong: tuple[str, ...] = ()  # fraqueza de nível 2 ou mais
+    resists: tuple[str, ...] = ()
+    maps: tuple[str, ...] = ()
+    moves: tuple[MonsterMove, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +100,21 @@ class WeaponLine:
     attribute: str  # elemento, status ou ""
     names: tuple[str, ...]  # 1 nome (inicial) ou 3 (ranks 1, 2 e 3)
     active: bool
+    shelling: str = ""  # Lançarma: normal, longo ou amplo
+    phial: str = ""  # Machado-Espada: poder ou elemento; Lâmina Carregada: impacto ou elemento
+    coatings: tuple[str, ...] = ()  # Arco
+
+    @property
+    def extra(self) -> dict:
+        """Detalhes que o motor precisa saber sobre esta arma."""
+        out: dict = {}
+        if self.shelling:
+            out["disparo"] = self.shelling
+        if self.phial:
+            out["frasco"] = self.phial
+        if self.coatings:
+            out["revestimentos"] = list(self.coatings)
+        return out
 
     @property
     def is_starter(self) -> bool:
@@ -128,6 +180,7 @@ class HuntingCatalog:
         armors: list[ArmorLine],
         materials: list[Material],
         items: list[Item],
+        maps: list[HuntMap] = (),
     ):
         self.weapon_types = {t.key: t for t in sorted(weapon_types, key=lambda t: t.order)}
         self.monsters = {m.key: m for m in monsters}
@@ -135,6 +188,7 @@ class HuntingCatalog:
         self.armors = {a.key: a for a in armors}
         self.materials = {m.key: m for m in materials}
         self.items = {i.key: i for i in items}
+        self.maps = {m.key: m for m in maps}
 
     # --- equipamento inicial ------------------------------------------------------------------
 
@@ -249,7 +303,7 @@ class _Fields:
 
 
 def load_hunting_catalog(directory: Path = HUNTING_DIR) -> HuntingCatalog:
-    """Lê e confere os 6 arquivos. Qualquer problema vira um CatalogError com a lista."""
+    """Lê e confere os 8 arquivos. Qualquer problema vira um CatalogError com a lista."""
 
     errors: list[str] = []
 
@@ -270,6 +324,30 @@ def load_hunting_catalog(directory: Path = HUNTING_DIR) -> HuntingCatalog:
         )
     type_keys = {t.key for t in weapon_types}
 
+    maps_by_key = {}
+    for key, entry in _read(directory / "mapas.toml", "mapas", errors).items():
+        f = _Fields(f"mapas.toml [mapas.{key}]", entry, errors)
+        maps_by_key[key] = HuntMap(key=key, name=f.text("nome"), region=f.text("regiao"))
+
+    moves_by_monster: dict[str, list[tuple[int, MonsterMove]]] = {}
+    for key, entry in _read(directory / "golpes.toml", "golpes", errors).items():
+        f = _Fields(f"golpes.toml [golpes.{key}]", entry, errors)
+        kind = f.choice("tipo", TIPOS_DE_GOLPE)
+        move = MonsterMove(
+            name=f.text("nome"),
+            kind=kind,
+            power=f.integer("potencia", 0, 1000),
+            hits=f.integer("acertos", 1, 10),
+            weight=f.integer("peso", 1, 5),
+            uses=f.integer("usos", 1, 9) if kind == "especial" else 0,
+            elemental=f.flag("elemental", False),
+            status=f.choice("status", ("", *STATUS)),
+            chance=f.integer("chance", 0, 100),
+            effect=f.choice("efeito", EFEITOS),
+            fury_only=f.flag("so_na_furia", False),
+        )
+        moves_by_monster.setdefault(f.text("monstro"), []).append((f.integer("ordem", 1, 99), move))
+
     monsters = []
     for key, entry in _read(directory / "monstros.toml", "monstros", errors).items():
         f = _Fields(f"monstros.toml [monstros.{key}]", entry, errors)
@@ -282,11 +360,26 @@ def load_hunting_catalog(directory: Path = HUNTING_DIR) -> HuntingCatalog:
             monster_class=f.choice("classe", CLASSES),
             element=f.choice("elemento", ("", *ELEMENTOS)),
             active=f.flag("ativo"),
+            species=f.text("especie", allow_empty=True),
+            tendency=f.choice("tendencia", TENDENCIAS),
+            boss_of_tier=f.integer("chefe_do_tier", 0, 10),
+            damage_target=f.integer("alvo_dano", 0, 300),
+            weak=f.texts("fraco", ELEMENTOS),
+            weak_strong=f.texts("fraco_forte", ELEMENTOS),
+            resists=f.texts("resiste", ELEMENTOS),
+            maps=f.texts("mapas", tuple(maps_by_key)),
         )
         if not monster.tier_low and not monster.tier_high:
             errors.append(f"{f.where}: o monstro precisa de um tier em algum rank.")
-        monsters.append(monster)
+        kit = tuple(move for _, move in sorted(moves_by_monster.pop(key, []), key=lambda x: x[0]))
+        if not kit:
+            errors.append(f"{f.where}: o monstro não tem golpes em golpes.toml.")
+        elif not any(m.kind in ("fisico", "elemental") for m in kit):
+            errors.append(f"{f.where}: o kit precisa de pelo menos um golpe Físico ou Elemental.")
+        monsters.append(_replace(monster, moves=kit))
     monster_keys = {m.key for m in monsters}
+    for orphan in moves_by_monster:
+        errors.append(f"golpes.toml: monstro '{orphan}' não existe em monstros.toml.")
 
     def check_owner(f: _Fields, monster: str, game_rank: str) -> None:
         if game_rank == "inicial":
@@ -324,6 +417,9 @@ def load_hunting_catalog(directory: Path = HUNTING_DIR) -> HuntingCatalog:
                 attribute=f.choice("atributo", ("", *ELEMENTOS, *STATUS)),
                 names=names,
                 active=f.flag("ativo"),
+                shelling=f.choice("disparo", ("normal", "longo", "amplo")) if "disparo" in entry else "",
+                phial=f.choice("frasco", ("poder", "elemento", "impacto")) if "frasco" in entry else "",
+                coatings=f.texts("revestimentos", ("poder", "curto_alcance", *STATUS)) if "revestimentos" in entry else (),
             )
         )
 
@@ -395,4 +491,4 @@ def load_hunting_catalog(directory: Path = HUNTING_DIR) -> HuntingCatalog:
     if errors:
         raise CatalogError("Problemas no catálogo do Monster Hunting:\n- " + "\n- ".join(errors))
 
-    return HuntingCatalog(weapon_types, monsters, weapons, armors, materials, items)
+    return HuntingCatalog(weapon_types, monsters, weapons, armors, materials, items, list(maps_by_key.values()))

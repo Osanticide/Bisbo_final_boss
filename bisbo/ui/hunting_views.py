@@ -384,7 +384,7 @@ class CreateHunterView(OwnedLayout):
 
 # --- /hunter inventory -------------------------------------------------------------------------
 
-TABS = ("equipment", "materials", "items")
+TABS = ("weapons", "armors", "materials", "items")
 
 InventoryData = tuple[dict[str, list[ht.InventoryEntry]], dict[str, int]]
 InventoryLoader = Callable[[], Awaitable[InventoryData]]
@@ -392,7 +392,8 @@ EquipAction = Callable[[int], Awaitable[str]]
 
 
 class InventoryView(OwnedLayout):
-    """Inventário em abas, 10 linhas por página, com o menu "Equipar…" na aba de equipamentos."""
+    """Inventário em abas (Armas, Armaduras, Materiais, Itens), 10 linhas por página, com o menu
+    "Equipar…" nas abas de armas e armaduras."""
 
     def __init__(
         self,
@@ -408,7 +409,7 @@ class InventoryView(OwnedLayout):
         self.tabs, self.counts = data
         self.load = load
         self.equip = equip
-        self.tab = "equipment"
+        self.tab = "weapons"
         self.page = 0
         self.notice = ""
         self._build()

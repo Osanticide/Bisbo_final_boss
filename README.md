@@ -150,6 +150,29 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH2b (a caçada no Discord)
+- `/hunt start regiao tier`: sorteia o monstro do tier (e um mapa onde ele vive), o nível
+  e as estrelas, abre uma thread no canal de caçada e começa a luta. Só os tiers liberados.
+- A tela da luta é uma mensagem só, que se atualiza a cada turno: render do monstro, vida
+  dos dois, recursos da arma e bolsa, os 3 últimos turnos e os botões Atacar, Bloqueio,
+  Esquiva, Item, Pausar e Desistir. Atacar e Item trocam os botões na própria mensagem.
+- Turno de 45 segundos: sem resposta, o bot usa a evasão do estilo da arma; 3 turnos
+  seguidos sem resposta pausam a caçada. `/hunt continue` volta para ela.
+- A fraqueza do monstro só aparece na tela depois que você acerta ele com ela.
+- `/hunter test give-tier`: libera tiers para testar (a promoção chega no MH4).
+- Renders dos 32 monstros em `bisbo/assets/monster_renders/` (vindos do Estúdio).
+- No MH2b as caçadas ficam na memória: drops, XP, banco e o resumo final chegam no MH2c.
+
+### Monster Hunting — entrega MH2a (motor de turnos)
+- `bisbo/hunting/engine/`: o motor da luta, sem Discord. Recebe o estado e a ação do
+  caçador, sorteia a do monstro (kit do Estúdio, IA com leitura pelas estrelas, Fúria,
+  Cansaço), resolve o turno e devolve os eventos. O estado vira JSON para o banco.
+- As 14 armas com golpes, passivas, recursos e Especiais (`engine/weapons.py`).
+- O catálogo agora traz o kit de cada monstro (`golpes.toml`), os mapas (`mapas.toml`)
+  e fraquezas, resistências e mapas de cada monstro (do MHDB).
+- Os números escondidos (vantagem dos tiers baixos, leitura da IA) estão no
+  `REGRAS_DA_CASA.txt`.
+
 ### Monster Hunting — entrega MH1 (o caçador)
 - Tudo funciona só no canal de caçada (`HUNT_CHANNEL_ID` no `.env`) e nas threads dele.
 - `/hunter profile create`: tela de seleção da arma inicial (14 tipos); a ficha
@@ -167,7 +190,7 @@ sobre um núcleo comum.
 - "Poder" é o dano de um golpe de 100% da arma: igual para todos os tipos no mesmo
   tier e rank. O que diferencia as armas é o fator de cada tipo e as potências dos
   golpes.
-- `/hunter inventory`: abas com contagem (Equipamentos, Materiais, Itens), 10 por
+- `/hunter inventory`: abas com contagem (Armas, Armaduras, Materiais, Itens), 10 por
   página. Repetidos agrupados (×2), equipados primeiro, depois do mais forte para o
   mais fraco, cada um com dano ou vida e defesa. O menu "Equipar…" troca o equipamento
   e mostra o antes e depois.
