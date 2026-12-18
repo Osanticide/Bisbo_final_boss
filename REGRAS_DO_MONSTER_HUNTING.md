@@ -157,10 +157,10 @@ Regras:
 
 | Mecânica | XP |
 |---|---|
-| Caçada vencida: XP de caçador | 80 × (1 + 0,3 × (tier − 1)) × estrelas × bônus de nível do monstro |
+| Caçada vencida: XP de caçador | 80 × (1 + 0,3 × (tier − 1)) × estrelas (1,00 · 1,19 · 1,38 · 1,56 · 1,75) × (1 + 0,02 × níveis acima do piso, até 10) |
 | Caçada vencida: XP de perfil (social) | o dobro do ritmo da voz: 25 + 3 por tier acima do 1º (Temperados: 55) |
 | Missão de promoção vencida | XP de caçador em dobro |
-| Derrota | nada |
+| Derrota, desistência ou pausa expirada | nada |
 
 O XP de perfil passa pelo `ProfileService.add_xp`; o aviso de nível sai na
 thread da caçada.
@@ -209,7 +209,12 @@ thread da caçada.
 - Um jogador tem no máximo uma caçada ativa.
 - Caçada pausada expira em 24 horas como derrota; uma checagem roda a cada
   poucos minutos e quando o bot liga.
-- Derrota: 5 minutos de cooldown no `/hunt`.
+- Derrota, desistência e pausa expirada: 5 minutos de cooldown no `/hunt`.
+- Itens usados saem do estoque na hora em que são usados, qualquer que seja o resultado.
+- Se o bot reiniciar no meio da luta, ela continua de onde parou, com o turno recomeçando
+  em 45 segundos cheios.
+- No fim, o resumo sai numa mensagem nova na thread; 5 minutos depois, a thread é
+  trancada e arquivada.
 - Histórico detalhado por 15 dias; depois, só a contagem por monstro e região.
 - Migrações novas a partir de `014_`; uma migração que já rodou nunca é editada.
 

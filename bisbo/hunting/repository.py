@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING
+from datetime import datetime
+from typing import TYPE_CHECKING, Any
 
 from bisbo.hunting.models import Equipment, Hunter
 
@@ -231,3 +233,141 @@ class HuntingRepository:
             item_key,
             quantity,
         )
+
+    # --- caçadas (MH2c) --------------------------------------------------------------------------
+    # O estado da luta vai em JSONB; o pool não tem codec de JSON, então vai e volta como texto.
+
+    async def save_hunt(
+        self, user_id: int, state: dict[str, Any], *, paused: bool, connection: asyncpg.Connection | None = None
+    ) -> None:
+        await (connection or self._pool).execute(
+            """
+            INSERT INTO hunts (user_id, state, paused, paused_at)
+            VALUES ($1, $2::jsonb, $3, CASE WHEN $3 THEN now() END)
+            ON CONFLICT (user_id) DO UPDATE SET
+                state = EXCLUDED.state,
+                paused = EXCLUDED.paused,
+                paused_at = CASE WHEN EXCLUDED.paused THEN COALESCE(hunts.paused_at, now()) END,
+                updated_at = now();
+            """,
+            user_id,
+            json.dumps(state),
+            paused,
+        )
+
+    async def delete_hunt(self, connection: asyncpg.Connection, user_id: int) -> None:
+        await connection.execute("DELETE FROM hunts WHERE user_id = $1;", user_id)
+
+    async def active_hunts(self) -> list[dict[str, Any]]:
+        rows = await self._pool.fetch("SELECT user_id, state FROM hunts ORDER BY started_at;")
+        return [json.loads(row["state"]) for row in rows]
+
+    async def expired_hunts(self, hours: int) -> list[int]:
+        rows = await self._pool.fetch(
+            "SELECT user_id FROM hunts WHERE paused AND paused_at < now() - make_interval(hours => $1);",
+            hours,
+        )
+        return [row["user_id"] for row in rows]
+
+    async def knowledge(self, user_id: int, monster_key: str) -> set[str]:
+        rows = await self._pool.fetch(
+            "SELECT element FROM hunt_knowledge WHERE user_id = $1 AND monster_key = $2;",
+            user_id,
+            monster_key,
+        )
+        return {row["element"] for row in rows}
+
+    async def add_knowledge(
+        self, connection: asyncpg.Connection, user_id: int, monster_key: str, element: str
+    ) -> None:
+        await connection.execute(
+            "INSERT INTO hunt_knowledge (user_id, monster_key, element) VALUES ($1, $2, $3) "
+            "ON CONFLICT DO NOTHING;",
+            user_id,
+            monster_key,
+            element,
+        )
+
+    async def recent_stars(self, user_id: int) -> list[int]:
+        value = await self._pool.fetchval("SELECT recent_stars FROM hunters WHERE user_id = $1;", user_id)
+        return list(value or [])
+
+    async def set_recent_stars(self, user_id: int, stars: list[int]) -> None:
+        await self._pool.execute(
+            "UPDATE hunters SET recent_stars = $2::smallint[] WHERE user_id = $1;", user_id, stars
+        )
+
+    async def cooldown_until(self, user_id: int) -> datetime | None:
+        return await self._pool.fetchval(
+            "SELECT hunt_cooldown_until FROM hunters WHERE user_id = $1;", user_id
+        )
+
+    async def set_cooldown(self, connection: asyncpg.Connection, user_id: int, until: datetime | None) -> None:
+        await connection.execute(
+            "UPDATE hunters SET hunt_cooldown_until = $2 WHERE user_id = $1;", user_id, until
+        )
+
+    async def add_history(self, connection: asyncpg.Connection, record: dict[str, Any]) -> None:
+        await connection.execute(
+            """
+            INSERT INTO hunt_history (
+                user_id, region, tier, monster_key, map_key, stars, level, weapon_type, result,
+                turns, drops, items_used, hunter_xp, social_xp, started_at
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15);
+            """,
+            record["user_id"],
+            record["region"],
+            record["tier"],
+            record["monster_key"],
+            record["map_key"],
+            record["stars"],
+            record["level"],
+            record["weapon_type"],
+            record["result"],
+            record["turns"],
+            json.dumps(record["drops"]),
+            json.dumps(record["items_used"]),
+            record["hunter_xp"],
+            record["social_xp"],
+            record["started_at"],
+        )
+        victory = record["result"] == "vitoria"
+        await connection.execute(
+            """
+            INSERT INTO hunt_counts (user_id, region, monster_key, tier, victories, defeats)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT (user_id, region, monster_key, tier) DO UPDATE SET
+                victories = hunt_counts.victories + EXCLUDED.victories,
+                defeats = hunt_counts.defeats + EXCLUDED.defeats;
+            """,
+            record["user_id"],
+            record["region"],
+            record["monster_key"],
+            record["tier"],
+            1 if victory else 0,
+            0 if victory else 1,
+        )
+
+    async def purge_history(self, days: int) -> int:
+        result = await self._pool.execute(
+            "DELETE FROM hunt_history WHERE ended_at < now() - make_interval(days => $1);", days
+        )
+        return int(result.split()[-1])
+
+    async def schedule_thread_close(self, thread_id: int, close_at: datetime) -> None:
+        await self._pool.execute(
+            """
+            INSERT INTO hunt_thread_closes (thread_id, close_at) VALUES ($1, $2)
+            ON CONFLICT (thread_id) DO UPDATE SET close_at = EXCLUDED.close_at;
+            """,
+            thread_id,
+            close_at,
+        )
+
+    async def due_thread_closes(self) -> list[int]:
+        rows = await self._pool.fetch("SELECT thread_id FROM hunt_thread_closes WHERE close_at <= now();")
+        return [row["thread_id"] for row in rows]
+
+    async def remove_thread_close(self, thread_id: int) -> None:
+        await self._pool.execute("DELETE FROM hunt_thread_closes WHERE thread_id = $1;", thread_id)

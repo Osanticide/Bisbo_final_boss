@@ -190,3 +190,78 @@ def bag_loadout(desired: dict[str, int], stock: dict[str, int]) -> dict[str, int
     """O que vai de fato para a caçada: o pedido na bolsa, até o que há no estoque."""
 
     return {key: min(qty, stock.get(key, 0)) for key, qty in desired.items() if qty > 0}
+
+
+# --- recompensas da caçada -------------------------------------------------------------------
+
+STAR_XP: dict[int, Decimal] = {  # linear de 1,00 (★) a 1,75 (★★★★★)
+    1: Decimal("1.00"), 2: Decimal("1.19"), 3: Decimal("1.38"), 4: Decimal("1.56"), 5: Decimal("1.75"),
+}
+HUNT_XP_BASE = 80
+HUNT_XP_PER_TIER = Decimal("0.3")
+MONSTER_LEVEL_XP = Decimal("0.02")  # por nível do monstro acima do piso do tier…
+MONSTER_LEVEL_XP_CAP = 10  # …contando no máximo 10 níveis
+SOCIAL_XP_BASE = 25  # o dobro do ritmo da voz
+SOCIAL_XP_PER_TIER = 3
+SOCIAL_XP_TEMPERED = 55
+DROP_COUNT_WEIGHTS = {3: 40, 4: 40, 5: 20}  # média de 3,8 drops por vitória
+DEFEAT_COOLDOWN_MINUTES = 5
+PAUSE_EXPIRES_HOURS = 24
+HISTORY_DAYS = 15
+THREAD_CLOSE_MINUTES = 5
+
+
+def hunt_rank(tier: int) -> str:
+    """Rank do jogo dos drops: Rank Baixo nos tiers 1–5, Rank Alto (materiais +) do 6 em diante."""
+
+    return "baixo" if tier <= 5 else "alto"
+
+
+def hunter_xp(tier: int, stars: int, monster_level: int) -> int:
+    """80 × (1 + 0,3 × (tier − 1)) × estrelas × (1 + 0,02 × níveis acima do piso, até 10)."""
+
+    above = min(max(monster_level - TIER_MIN_LEVEL[tier], 0), MONSTER_LEVEL_XP_CAP)
+    value = (
+        Decimal(HUNT_XP_BASE)
+        * (1 + HUNT_XP_PER_TIER * (tier - 1))
+        * STAR_XP[stars]
+        * (1 + MONSTER_LEVEL_XP * above)
+    )
+    return int(_round(value))
+
+
+def social_xp(tier: int) -> int:
+    """XP de perfil por caçada vencida: 25 + 3 por tier acima do 1º (Temperados: 55)."""
+
+    if tier >= TEMPERED_TIER:
+        return SOCIAL_XP_TEMPERED
+    return SOCIAL_XP_BASE + SOCIAL_XP_PER_TIER * (tier - 1)
+
+
+def drop_rarity(stars: int) -> tuple[int, int, int]:
+    """Chance (%) de cada drop ser material 1, 2 ou 3: 60/30/10 com ★; cada estrela tira 4 do 1 e dá 2 ao 2 e ao 3."""
+
+    extra = stars - 1
+    return 60 - 4 * extra, 30 + 2 * extra, 10 + 2 * extra
+
+
+def roll_drops(materials: dict[int, str], stars: int, rng) -> dict[str, int]:
+    """Sorteia os drops de uma vitória. materials: nível (1, 2, 3) -> chave do material."""
+
+    if not materials:
+        return {}
+    counts = list(DROP_COUNT_WEIGHTS)
+    amount = rng.choices(counts, weights=[DROP_COUNT_WEIGHTS[c] for c in counts])[0]
+    levels = [1, 2, 3]
+    weights = list(drop_rarity(stars))
+    out: dict[str, int] = {}
+    for _ in range(amount):
+        level = rng.choices(levels, weights=weights)[0]
+        # Se o monstro não tiver aquele material, cai o mais próximo abaixo (ou acima).
+        key = next(
+            (materials[lv] for lv in (level, level - 1, level - 2, level + 1, level + 2) if lv in materials),
+            None,
+        )
+        if key:
+            out[key] = out.get(key, 0) + 1
+    return out

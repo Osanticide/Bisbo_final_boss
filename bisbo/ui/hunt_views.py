@@ -142,3 +142,16 @@ class HuntView(discord.ui.LayoutView):
             ephemeral=True,
         )
         return False
+
+
+class HuntSummaryView(discord.ui.LayoutView):
+    """Resumo do fim da caçada: resultado, drops, XP, itens gastos e quando a thread fecha."""
+
+    def __init__(self, blocks: list[str], color: discord.Color):
+        super().__init__(timeout=None)
+        items: list[discord.ui.Item] = []
+        for i, block in enumerate(blocks):
+            if i:
+                items.append(discord.ui.Separator())
+            items.append(discord.ui.TextDisplay(block))
+        self.add_item(discord.ui.Container(*items, accent_colour=color))

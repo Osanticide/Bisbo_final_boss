@@ -221,6 +221,40 @@ defeat = "## Derrota\n{monstro} venceu desta vez. Tente de novo daqui a pouco."
 gave_up = "## Você desistiu\nA caçada de {monstro} terminou."
 # Campo: {monstro}
 paused = "## Caçada pausada\nA luta com {monstro} está guardada. Use `/hunt continue` para voltar."
+# A pausa passou de 24 horas. Campo: {monstro}
+expired = "## Caçada expirada\nA luta com {monstro} ficou pausada por mais de 24 horas e conta como derrota."
+
+[summary]
+# Resumo do fim da caçada, numa mensagem nova na thread.
+title_victory = "## Vitória!"
+title_defeat = "## Derrota"
+title_gave_up = "## Desistência"
+title_expired = "## Caçada expirada"
+# Campos: {monstro}, {estrelas}, {nivel}, {turnos} (já com a palavra: "1 turno", "14 turnos")
+subtitle = "{monstro} {estrelas} · nível {nivel} · {turnos}"
+# Campo: {n}
+turn_one = "{n} turno"
+turn_many = "{n} turnos"
+drops_title = "**Drops**"
+# Campos: {nome}, {quantidade}, {nivel}
+drop = "{nome} ×{quantidade} · material {nivel}"
+no_drops = "Nenhum material desta vez."
+# Campo: {xp}
+hunter_xp = "**XP de caçador** +{xp}"
+# Campos: {barra}, {nivel}, {atual}, {proximo}
+hunter_bar = "`{barra}` nível {nivel} · {atual} / {proximo}"
+# Campo: {nivel}
+level_up = "⬆️ Subiu para o **nível {nivel}** de caçador!"
+# Campo: {xp}
+social_xp = "**XP de perfil** +{xp}"
+# Campos: {nome}, {quantidade}
+item = "{nome} ×{quantidade}"
+# Campo: {itens}
+items_used = "-# Itens gastos: {itens}"
+# Campo: {quando} (contagem do Discord)
+cooldown = "-# Você pode caçar de novo {quando}."
+# Campo: {quando} (contagem do Discord)
+closing = "-# Esta thread será trancada e arquivada {quando}."
 
 [errors]
 hunt_active = "Você já tem uma caçada em andamento. Termine-a ou use `/hunt continue`."
@@ -233,6 +267,8 @@ no_gear = "Equipe uma arma e uma armadura antes de caçar (`/hunter equip`)."
 hunt_over = "Essa caçada já terminou."
 no_hunt = "Você não tem caçada pausada."
 unknown_region = "Região desconhecida."
+# Cooldown depois de uma derrota. Campo: {quando} (contagem do Discord)
+cooldown = "Você perdeu a última caçada. Pode caçar de novo {quando}."
 invalid_tier = "Tier inválido."
 not_your_hunt = "Só quem está caçando pode usar estes botões."
 action_invalid = "Essa ação não está disponível agora."

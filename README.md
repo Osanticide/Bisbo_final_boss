@@ -150,6 +150,24 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH2c (recompensas, banco e histórico)
+- Migração `014_monster_hunts.sql`: caçada ativa, histórico, contagem por monstro e tier,
+  fraquezas descobertas, threads a fechar; `hunters` ganha `recent_stars` e o cooldown.
+- A luta fica no banco a cada turno. Se o bot reiniciar, ela continua de onde parou e o
+  turno recomeça com 45 segundos cheios. Uma por caçador.
+- Itens usados saem do estoque na hora, qualquer que seja o resultado.
+- Vitória: 3 a 5 drops (40/40/20%; Rank Alto só materiais +; a raridade melhora com as
+  estrelas), XP de caçador `80 × (1 + 0,3 × (tier − 1)) × estrelas × bônus de nível` com
+  estrelas 1,00 · 1,19 · 1,38 · 1,56 · 1,75, e XP de perfil `25 + 3 por tier` (aviso de
+  nível na thread).
+- Derrota, desistência ou pausa de mais de 24 horas: nada de recompensa e 5 minutos de
+  cooldown no `/hunt start`.
+- No fim, um resumo novo na thread (resultado, drops, XP, itens gastos, cooldown) e,
+  5 minutos depois, a thread é trancada e arquivada. **O bot precisa da permissão
+  "Gerenciar tópicos" no canal de caçada para trancar**; sem ela, só arquiva.
+- Histórico detalhado por 15 dias; a contagem por monstro, região e tier fica para sempre.
+  Uma checagem a cada minuto cuida da expiração, das threads e da limpeza.
+
 ### Monster Hunting — entrega MH2b (a caçada no Discord)
 - `/hunt start regiao tier`: sorteia o monstro do tier (e um mapa onde ele vive), o nível
   e as estrelas, abre uma thread no canal de caçada e começa a luta. Só os tiers liberados.
@@ -161,7 +179,7 @@ sobre um núcleo comum.
 - A fraqueza do monstro só aparece na tela depois que você acerta ele com ela.
 - `/hunter test give-tier`: libera tiers para testar (a promoção chega no MH4).
 - Renders dos 32 monstros em `bisbo/assets/monster_renders/` (vindos do Estúdio).
-- No MH2b as caçadas ficam na memória: drops, XP, banco e o resumo final chegam no MH2c.
+- Desde o MH2c a caçada fica no banco (veja a entrega MH2c).
 
 ### Monster Hunting — entrega MH2a (motor de turnos)
 - `bisbo/hunting/engine/`: o motor da luta, sem Discord. Recebe o estado e a ação do

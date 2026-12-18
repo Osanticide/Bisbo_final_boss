@@ -1,12 +1,16 @@
-"""Monster Hunting — entrega MH2b: a caçada no Discord.
+"""Monster Hunting — a caçada no Discord (MH2b + MH2c).
 
 /hunt start regiao tier   sorteia o monstro, abre uma thread e começa a luta
 /hunt continue            volta para a caçada pausada
 
 A luta é uma mensagem só na thread, que se atualiza a cada turno (bisbo/ui/hunt_views.py).
 Cada turno tem 45 segundos; sem resposta, o bot usa a evasão do estilo da arma, e 3
-turnos seguidos sem resposta pausam a caçada. No MH2b as caçadas ficam na memória:
-drops, XP, banco e o resumo final chegam no MH2c.
+turnos seguidos sem resposta pausam a caçada.
+
+MH2c: a luta fica no banco a cada turno e continua depois de um reinício (o turno
+recomeça com 45 segundos cheios). No fim, o bot entrega drops e XP, manda o resumo
+na thread e, 5 minutos depois, tranca e arquiva a thread. Uma checagem a cada
+minuto encerra as pausas de mais de 24 horas, fecha as threads e limpa o histórico.
 """
 
 from __future__ import annotations
@@ -18,15 +22,16 @@ from typing import TYPE_CHECKING
 
 import discord
 from discord import app_commands
-from discord.ext import commands
+from discord.ext import commands, tasks
 
 from bisbo.hunting.engine import EngineError
 from bisbo.hunting.hunts import REGIONS, TURN_SECONDS, HuntManager, HuntSession, render_path
 from bisbo.hunting.service import HuntingError
 from bisbo.texts import Texts
+from bisbo.ui import hunt_text as tx
 from bisbo.ui import hunting_text as ht
 from bisbo.ui.embeds import error_embed, warning_embed
-from bisbo.ui.hunt_views import RENDER_NAME, HuntView
+from bisbo.ui.hunt_views import RENDER_NAME, HuntSummaryView, HuntView
 
 if TYPE_CHECKING:
     from bisbo.bot import BisboBot
@@ -34,6 +39,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 THREAD_ARCHIVE_MINUTES = 60
+PURGE_EVERY_SECONDS = 3600
+FINAL_SCREENS = {"vitoria": "victory", "derrota": "defeat", "desistencia": "gave_up", "expirada": "expired"}
 
 
 class HuntCog(commands.Cog):
@@ -42,7 +49,8 @@ class HuntCog(commands.Cog):
     def __init__(self, bot: BisboBot):
         self.bot = bot
         self._timers: dict[int, asyncio.Task] = {}
-        self._messages: dict[int, discord.Message] = {}
+        self._restore_task: asyncio.Task | None = None
+        self._last_purge = 0.0
 
     @property
     def texts(self) -> Texts:
@@ -52,7 +60,14 @@ class HuntCog(commands.Cog):
     def hunts(self) -> HuntManager:
         return self.bot.hunts
 
+    async def cog_load(self) -> None:
+        self._restore_task = asyncio.create_task(self._restore())
+        self.maintenance.start()
+
     def cog_unload(self) -> None:
+        self.maintenance.cancel()
+        if self._restore_task:
+            self._restore_task.cancel()
         for task in self._timers.values():
             task.cancel()
 
@@ -104,6 +119,34 @@ class HuntCog(commands.Cog):
             confirm_giveup=session.confirm_giveup,
         )
 
+    async def _thread(self, session: HuntSession) -> discord.Thread | None:
+        if not session.thread_id:
+            return None
+        channel = self.bot.get_channel(session.thread_id)
+        if channel is None:
+            try:
+                channel = await self.bot.fetch_channel(session.thread_id)
+            except discord.HTTPException:
+                return None
+        return channel  # type: ignore[return-value]
+
+    def _message(self, session: HuntSession) -> discord.PartialMessage | None:
+        """A tela da luta, sem depender do cache (funciona depois de um reinício)."""
+
+        if not session.thread_id or not session.message_id:
+            return None
+        return self.bot.get_partial_messageable(session.thread_id).get_partial_message(session.message_id)
+
+    async def _member(self, user_id: int) -> discord.abc.User | None:
+        guild = self.bot.guild
+        member = guild.get_member(user_id) if guild else None
+        if member is None:
+            try:
+                member = await self.bot.fetch_user(user_id)
+            except discord.HTTPException:
+                member = None
+        return member
+
     def _start_clock(self, session: HuntSession) -> None:
         session.deadline = int(time.time()) + TURN_SECONDS
         old = self._timers.pop(session.user_id, None)
@@ -125,23 +168,22 @@ class HuntCog(commands.Cog):
         if not await self._guard(interaction):
             return
         user = interaction.user
+        channel = self.bot.hunt_channel
+        if channel is None:
+            await self._warn(interaction, self.texts.get("hunting.channel.unset"))
+            return
         try:
             session = await self.hunts.start(user.id, regiao, tier)
         except HuntingError as error:
             await self._error(interaction, error.key, **error.fields)
             return
 
+        await interaction.response.defer(ephemeral=True, thinking=True)
         sheet = await self.bot.hunting.sheet(user.id)
         weapon = sheet.weapon
         session.hunter_name = user.display_name
         session.weapon_name = ht.plain_name(self.texts, weapon.name, weapon.monster) if weapon else ""
 
-        channel = self.bot.hunt_channel
-        if channel is None:
-            self.hunts.end(user.id)
-            await self._warn(interaction, self.texts.get("hunting.channel.unset"))
-            return
-        await interaction.response.defer(ephemeral=True, thinking=True)
         name = self.texts.get("hunt.start.thread", monstro=session.combat.monster.name, nome=user.display_name)
         try:
             thread = await channel.create_thread(
@@ -149,11 +191,11 @@ class HuntCog(commands.Cog):
             )
         except discord.HTTPException:
             log.exception("Não consegui criar a thread da caçada")
-            self.hunts.end(user.id)
+            await self.hunts.discard(user.id)
             await interaction.followup.send(self._error_text("action_invalid", {}), ephemeral=True)
             return
         session.thread_id = thread.id
-        await self._post(session, thread, user.id)
+        await self._post(session, thread)
         await interaction.followup.send(self.texts.get("hunt.start.started", thread=thread.mention), ephemeral=True)
 
     @hunt_start.autocomplete("tier")
@@ -170,9 +212,11 @@ class HuntCog(commands.Cog):
             if current in str(t)
         ][:25]
 
-    async def _post(self, session: HuntSession, thread: discord.abc.Messageable, user_id: int) -> None:
+    async def _post(self, session: HuntSession, thread: discord.abc.Messageable) -> None:
+        """Manda a tela da luta numa mensagem nova e guarda qual é."""
+
         self._start_clock(session)
-        color = await self.bot.person_color(user_id)
+        color = await self.bot.person_color(session.user_id)
         view = self._view(session, color)
         path = render_path(session.monster_key)
         kwargs = {"view": view}
@@ -180,7 +224,7 @@ class HuntCog(commands.Cog):
             kwargs["file"] = discord.File(path, filename=RENDER_NAME)
         message = await thread.send(**kwargs, allowed_mentions=discord.AllowedMentions(users=True))
         session.message_id = message.id
-        self._messages[user_id] = message
+        await self.hunts.save(session)
 
     # --- /hunt continue ------------------------------------------------------------------------
 
@@ -192,19 +236,11 @@ class HuntCog(commands.Cog):
         if session is None or not session.paused or session.finished:
             await self._error(interaction, "no_hunt")
             return
-        thread = self.bot.get_channel(session.thread_id) if session.thread_id else None
-        if thread is None and session.thread_id:
-            try:
-                thread = await self.bot.fetch_channel(session.thread_id)
-            except discord.HTTPException:
-                thread = None
-        if thread is None:
-            thread = interaction.channel
         await interaction.response.defer(ephemeral=True, thinking=True)
-        session.paused = False
-        session.timeouts = 0
-        session.mode = "main"
-        await self._post(session, thread, interaction.user.id)
+        thread = await self._thread(session) or interaction.channel
+        async with session.lock:
+            await self.hunts.resume(session)
+            await self._post(session, thread)
         await interaction.followup.send(self.texts.get("hunt.start.started", thread=thread.mention), ephemeral=True)
 
     # --- botões --------------------------------------------------------------------------------
@@ -217,6 +253,9 @@ class HuntCog(commands.Cog):
             await self._error(interaction, "hunt_over")
             return
         async with session.lock:
+            if session.finished or session.paused:
+                await self._error(interaction, "hunt_over")
+                return
             color = await self.bot.person_color(user_id)
             if command.startswith("mode:"):
                 session.mode = command.removeprefix("mode:")
@@ -224,9 +263,8 @@ class HuntCog(commands.Cog):
                 await interaction.response.edit_message(view=self._view(session, color))
                 return
             if command == "pause":
-                session.paused = True
-                session.confirm_giveup = False
                 self._stop_clock(user_id)
+                await self.hunts.pause(session)
                 await interaction.response.edit_message(view=self._view(session, color, final="paused"))
                 return
             if command == "giveup":
@@ -234,31 +272,58 @@ class HuntCog(commands.Cog):
                 await interaction.response.edit_message(view=self._view(session, color))
                 return
             if command == "giveup:confirm":
-                self.hunts.give_up(session)
                 await interaction.response.edit_message(view=self._view(session, color, final="gave_up"))
-                self._finish(session)
+                await self._finish(session, "desistencia")
                 return
             if command.startswith("action:"):
                 session.confirm_giveup = False
                 try:
-                    self.hunts.act(session, command.removeprefix("action:"))
+                    await self.hunts.act(session, command.removeprefix("action:"))
                 except (EngineError, HuntingError):
                     await self._error(interaction, "action_invalid")
                     return
                 if session.finished:
-                    kind = "victory" if session.combat.result == "vitoria" else "defeat"
-                    await interaction.response.edit_message(view=self._view(session, color, final=kind))
-                    self._finish(session)
+                    result = self.hunts.result_of(session)
+                    await interaction.response.edit_message(view=self._view(session, color, final=FINAL_SCREENS[result]))
+                    await self._finish(session, result)
                     return
                 self._start_clock(session)
                 await interaction.response.edit_message(view=self._view(session, color))
 
-    def _finish(self, session: HuntSession) -> None:
-        """No MH2b só encerra; drops, XP e o resumo com a thread trancada chegam no MH2c."""
+    # --- fim da caçada -------------------------------------------------------------------------
+
+    async def _finish(self, session: HuntSession, result: str) -> None:
+        """Recompensas, resumo na thread, XP de perfil e o fechamento da thread em 5 minutos."""
 
         self._stop_clock(session.user_id)
-        self._messages.pop(session.user_id, None)
-        self.hunts.end(session.user_id)
+        try:
+            outcome = await self.hunts.finish(session, result)
+        except Exception:
+            log.exception("Não consegui encerrar a caçada de %s", session.user_id)
+            return
+
+        thread = await self._thread(session)
+        if thread is None:
+            return
+        close_at = await self.hunts.schedule_close(thread.id)
+        color = await self.bot.person_color(session.user_id)
+        blocks = tx.summary_blocks(self.texts, self.bot.hunting_catalog, session, outcome, close_at)
+        try:
+            await thread.send(view=HuntSummaryView(blocks, color))
+        except discord.HTTPException:
+            log.warning("Não consegui mandar o resumo da caçada de %s", session.user_id)
+
+        if outcome.social_xp:
+            try:
+                progress = await self.bot.profiles.add_xp(session.user_id, outcome.social_xp)
+            except Exception:
+                log.exception("Não consegui dar o XP de perfil da caçada de %s", session.user_id)
+                return
+            await self.bot.handle_level_up(
+                session.user_id, progress, member=await self._member(session.user_id), channel=thread
+            )
+
+    # --- turno automático ----------------------------------------------------------------------
 
     async def _turn_timer(self, user_id: int, turn: int) -> None:
         try:
@@ -268,32 +333,135 @@ class HuntCog(commands.Cog):
         session = self.hunts.session(user_id)
         if session is None or session.paused or session.finished or session.combat.turn != turn:
             return
-        message = self._messages.get(user_id)
         async with session.lock:
-            if session.combat.turn != turn or session.paused:
+            if session.combat.turn != turn or session.paused or session.finished:
                 return
             try:
-                self.hunts.act(session, "", timeout=True)
+                await self.hunts.act(session, "", timeout=True)
             except (EngineError, HuntingError):
                 log.exception("Turno automático falhou")
                 return
             color = await self.bot.person_color(user_id)
+            result = ""
             if session.finished:
-                kind = "victory" if session.combat.result == "vitoria" else "defeat"
-                view = self._view(session, color, final=kind)
-                self._finish(session)
-            elif self.hunts.should_auto_pause(session):
-                session.paused = True
+                result = self.hunts.result_of(session)
                 self._timers.pop(user_id, None)
+                view = self._view(session, color, final=FINAL_SCREENS[result])
+            elif self.hunts.should_auto_pause(session):
+                self._timers.pop(user_id, None)
+                await self.hunts.pause(session)
                 view = self._view(session, color, final="paused")
             else:
                 self._start_clock(session)
                 view = self._view(session, color)
+            message = self._message(session)
             if message is not None:
                 try:
                     await message.edit(view=view)
                 except discord.HTTPException:
                     log.warning("Não consegui atualizar a tela da caçada de %s", user_id)
+            if result:
+                await self._finish(session, result)
+
+    # --- reinício ------------------------------------------------------------------------------
+
+    async def _restore(self) -> None:
+        """Quando o bot liga: as caçadas do banco voltam, e as que estavam rodando ganham 45 s cheios."""
+
+        await self.bot.wait_until_ready()
+        try:
+            sessions = await self.hunts.restore()
+        except Exception:
+            log.exception("Não consegui recuperar as caçadas do banco")
+            return
+        for session in sessions:
+            if session.paused or session.finished:
+                continue
+            async with session.lock:
+                self._start_clock(session)
+                color = await self.bot.person_color(session.user_id)
+                message = self._message(session)
+                edited = False
+                if message is not None:
+                    try:
+                        await message.edit(view=self._view(session, color))
+                        edited = True
+                    except discord.HTTPException:
+                        pass
+                if not edited:
+                    thread = await self._thread(session)
+                    if thread is None:
+                        log.warning("A thread da caçada de %s sumiu; a caçada fica pausada.", session.user_id)
+                        self._stop_clock(session.user_id)
+                        await self.hunts.pause(session)
+                        continue
+                    await self._post(session, thread)
+        if sessions:
+            log.info("%d caçada(s) recuperada(s) do banco.", len(sessions))
+
+    # --- checagem de cada minuto ---------------------------------------------------------------
+
+    @tasks.loop(minutes=1)
+    async def maintenance(self) -> None:
+        try:
+            for session in await self.hunts.expired():
+                async with session.lock:
+                    if not session.paused or session.finished:
+                        continue
+                    message = self._message(session)
+                    if message is not None:
+                        color = await self.bot.person_color(session.user_id)
+                        session.combat.result = "derrota"
+                        try:
+                            await message.edit(view=self._view(session, color, final="expired"))
+                        except discord.HTTPException:
+                            pass
+                    await self._finish(session, "expirada")
+        except Exception:
+            log.exception("Falha ao encerrar caçadas pausadas vencidas.")
+
+        try:
+            for thread_id in await self.hunts.due_closes():
+                await self._close_thread(thread_id)
+        except Exception:
+            log.exception("Falha ao fechar threads de caçada.")
+
+        if time.time() - self._last_purge >= PURGE_EVERY_SECONDS:
+            self._last_purge = time.time()
+            try:
+                removed = await self.hunts.purge_history()
+                if removed:
+                    log.info("%d caçada(s) antigas saíram do histórico detalhado.", removed)
+            except Exception:
+                log.exception("Falha ao limpar o histórico de caçadas.")
+
+    @maintenance.before_loop
+    async def _before_maintenance(self) -> None:
+        await self.bot.wait_until_ready()
+
+    async def _close_thread(self, thread_id: int) -> None:
+        """Tranca e arquiva. Sem a permissão de gerenciar tópicos, pelo menos arquiva."""
+
+        try:
+            thread = self.bot.get_channel(thread_id) or await self.bot.fetch_channel(thread_id)
+        except discord.NotFound:
+            await self.hunts.closed(thread_id)
+            return
+        except discord.HTTPException:
+            return  # tenta de novo no próximo minuto
+        try:
+            await thread.edit(locked=True, archived=True)
+        except discord.Forbidden:
+            log.warning("Sem permissão para trancar a thread %s; só arquivando.", thread_id)
+            try:
+                await thread.edit(archived=True)
+            except discord.HTTPException:
+                log.warning("Também não consegui arquivar a thread %s.", thread_id)
+        except discord.NotFound:
+            pass
+        except discord.HTTPException:
+            return
+        await self.hunts.closed(thread_id)
 
 
 async def setup(bot: BisboBot) -> None:

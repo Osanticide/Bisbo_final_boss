@@ -636,6 +636,7 @@ class HuntingCog(commands.Cog):
         except HuntingError as error:
             await self._test_error(interaction, error, membro)
             return
+        self.bot.hunts.forget(membro.id)  # o banco já apagou a caçada junto com a ficha
         await self._notice(interaction, self.texts.get("hunting.test.reset", **self._who(membro)))
 
 

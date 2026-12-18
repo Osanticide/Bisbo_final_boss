@@ -1,9 +1,10 @@
 """Monster Hunting — entrega MH1 (catálogo, regras, textos e serviço)."""
 
 import asyncio
+import json
 import shutil
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal as D
 
 import pytest
@@ -155,6 +156,13 @@ class FakeRepository:
         self.stocks: dict[int, dict[str, int]] = {}
         self.bags: dict[int, dict[str, int]] = {}
         self.regions: dict[int, dict[str, int]] = {}
+        self.hunts_db: dict[int, dict] = {}
+        self.known: dict[tuple, set] = {}
+        self.stars: dict[int, list] = {}
+        self.cooldowns: dict[int, object] = {}
+        self.history: list[dict] = []
+        self.counts: dict[tuple, tuple] = {}
+        self.closes: dict[int, object] = {}
         self._next_id = 1
 
     def _hunter(self, user_id):
@@ -254,6 +262,61 @@ class FakeRepository:
             bag.pop(item_key, None)
         else:
             bag[item_key] = quantity
+
+    # --- caçadas (MH2c) ---
+
+    async def save_hunt(self, user_id, state, *, paused, connection=None):
+        old = self.hunts_db.get(user_id)
+        paused_at = (old["paused_at"] if old and old["paused_at"] else datetime.now(timezone.utc)) if paused else None
+        self.hunts_db[user_id] = {"state": json.loads(json.dumps(state)), "paused": paused, "paused_at": paused_at}
+
+    async def delete_hunt(self, connection, user_id):
+        self.hunts_db.pop(user_id, None)
+
+    async def active_hunts(self):
+        return [json.loads(json.dumps(h["state"])) for h in self.hunts_db.values()]
+
+    async def expired_hunts(self, hours):
+        limit = datetime.now(timezone.utc) - timedelta(hours=hours)
+        return [u for u, h in self.hunts_db.items() if h["paused"] and h["paused_at"] < limit]
+
+    async def knowledge(self, user_id, monster_key):
+        return set(self.known.get((user_id, monster_key), set()))
+
+    async def add_knowledge(self, connection, user_id, monster_key, element):
+        self.known.setdefault((user_id, monster_key), set()).add(element)
+
+    async def recent_stars(self, user_id):
+        return list(self.stars.get(user_id, []))
+
+    async def set_recent_stars(self, user_id, stars):
+        self.stars[user_id] = list(stars)
+
+    async def cooldown_until(self, user_id):
+        return self.cooldowns.get(user_id)
+
+    async def set_cooldown(self, connection, user_id, until):
+        self.cooldowns[user_id] = until
+
+    async def add_history(self, connection, record):
+        self.history.append(dict(record))
+        key = (record["user_id"], record["region"], record["monster_key"], record["tier"])
+        wins, losses = self.counts.get(key, (0, 0))
+        win = record["result"] == "vitoria"
+        self.counts[key] = (wins + win, losses + (not win))
+
+    async def purge_history(self, days):
+        return 0
+
+    async def schedule_thread_close(self, thread_id, close_at):
+        self.closes[thread_id] = close_at
+
+    async def due_thread_closes(self):
+        now = datetime.now(timezone.utc)
+        return [t for t, at in self.closes.items() if at <= now]
+
+    async def remove_thread_close(self, thread_id):
+        self.closes.pop(thread_id, None)
 
 
 def run(coro):
