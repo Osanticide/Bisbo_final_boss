@@ -85,6 +85,9 @@ promotion_income = "Missão de promoção · {item} de {outro}"
 promotion_refund = "Promoção perdida: metade de volta · {item}"
 investigation = "Investigação · {item}"
 investigation_income = "Investigação · {item} de {outro}"
+trial = "{item}"
+trial_income = "{item} de {outro}"
+trial_reward = "{item} completada"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -117,6 +120,9 @@ promotion_income = "🏛️"
 promotion_refund = "↩️"
 investigation = "🔎"
 investigation_income = "🏛️"
+trial = "🏅"
+trial_income = "🏛️"
+trial_reward = "🏆"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

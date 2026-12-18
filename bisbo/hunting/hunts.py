@@ -24,6 +24,7 @@ from decimal import Decimal
 from . import rules
 from .catalog import HuntingCatalog
 from .engine import Combat, Event, TurnResult, default_action, new_combat, resolve_turn
+from .engine.core import reference_turns
 from .repository import HuntingRepository
 from .service import HuntingError, HuntingService
 
@@ -107,6 +108,62 @@ RESULTS = ("vitoria", "derrota", "desistencia", "expirada")
 
 
 @dataclass
+class TrialRun:
+    """Hunter Trial em andamento: vida, bolsa e notas passam de uma luta para a outra."""
+
+    number: int
+    cost: int
+    loadout: dict  # equipamento travado no começo da trial (a bolsa muda a cada luta)
+    start_hp: int
+    max_hp: int
+    stage: int = 0  # luta atual (0 a 3)
+    reference: int = 1  # turnos de referência da luta atual (nota)
+    grades: list[str] = field(default_factory=list)  # notas das lutas vencidas ("4.5")
+    turns: list[int] = field(default_factory=list)
+    fights_xp: int = 0  # XP de caçador somado das lutas (base do bônus)
+    between: bool = False  # no intervalo, esperando a próxima luta
+    hp: int = 0  # vida para a próxima luta (já com a cura)
+    hp_before_heal: int = 0
+    bag: dict[str, int] = field(default_factory=dict)  # bolsa para a próxima luta
+
+    @property
+    def spec(self) -> rules.Trial:
+        return rules.TRIALS[self.number]
+
+    @property
+    def last_grade(self) -> Decimal | None:
+        return Decimal(self.grades[-1]) if self.grades else None
+
+    def to_state(self) -> dict:
+        return {
+            "number": self.number, "cost": self.cost, "loadout": self.loadout, "start_hp": self.start_hp,
+            "max_hp": self.max_hp, "stage": self.stage, "reference": self.reference, "grades": self.grades,
+            "turns": self.turns, "fights_xp": self.fights_xp, "between": self.between, "hp": self.hp,
+            "hp_before_heal": self.hp_before_heal, "bag": self.bag,
+        }
+
+    @classmethod
+    def from_state(cls, data: dict) -> TrialRun:
+        return cls(**data)
+
+
+def loadout_state(loadout) -> dict:
+    from dataclasses import asdict
+
+    return asdict(loadout)
+
+
+def loadout_from_state(data: dict, bag: dict[str, int]):
+    from .engine import Loadout
+
+    values = dict(data)
+    values["armor_resists"] = tuple(values.get("armor_resists", ()))
+    values["armor_weak"] = tuple(values.get("armor_weak", ()))
+    values["bag"] = dict(bag)
+    return Loadout(**values)
+
+
+@dataclass
 class HuntSession:
     user_id: int
     region: str
@@ -130,6 +187,7 @@ class HuntSession:
     compact: bool = False  # tela compacta (o caçador escolhe; o bot lembra para as próximas)
     promotion_cost: int = 0  # missão de promoção: quanto custou (0 = caçada comum)
     investigation_cost: int = 0  # investigação: quanto custou (0 = não é investigação)
+    trial: TrialRun | None = None  # Hunter Trial em andamento
     lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     @property
@@ -163,6 +221,7 @@ class HuntSession:
             "compact": self.compact,
             "promotion_cost": self.promotion_cost,
             "investigation_cost": self.investigation_cost,
+            "trial": self.trial.to_state() if self.trial else None,
         }
 
     @classmethod
@@ -189,6 +248,7 @@ class HuntSession:
             compact=data.get("compact", False),
             promotion_cost=data.get("promotion_cost", 0),
             investigation_cost=data.get("investigation_cost", 0),
+            trial=TrialRun.from_state(data["trial"]) if data.get("trial") else None,
         )
 
     @property
@@ -198,6 +258,16 @@ class HuntSession:
     @property
     def investigation(self) -> bool:
         return self.investigation_cost > 0
+
+    @property
+    def between(self) -> bool:
+        """No intervalo da trial: a luta acabou, mas a trial continua."""
+
+        return bool(self.trial and self.trial.between)
+
+    @property
+    def active(self) -> bool:
+        return not self.finished or self.between
 
 
 @dataclass(frozen=True, slots=True)
@@ -212,6 +282,28 @@ class Investigation:
     @property
     def unlocked(self) -> bool:
         return self.victories >= rules.INVESTIGATION_KILLS
+
+
+@dataclass(frozen=True, slots=True)
+class TrialOutcome:
+    """O que a luta fez com a trial: seguiu para o intervalo, acabou completa ou acabou perdida."""
+
+    number: int
+    stage: int  # luta que acabou de acontecer (0 a 3)
+    state: str  # intervalo, completa ou perdida
+    grade: Decimal | None = None  # nota da luta (vitória)
+    final_grade: Decimal | None = None  # nota da trial (completa)
+    grades: tuple[Decimal, ...] = ()
+    turns_total: int = 0
+    first: bool = False  # primeira vez que completou (insígnia)
+    record: bool = False  # novo recorde nesta trial
+    cp: int = 0  # CP recebido ao completar
+    bonus_drops: dict[str, int] = field(default_factory=dict)
+    bonus_hunter_xp: int = 0
+    bonus_profile_xp: int = 0
+    heal: int = 0  # vida curada no intervalo
+    hp: int = 0  # vida para a próxima luta
+    max_hp: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +324,7 @@ class HuntOutcome:
     promoted_to: int = 0  # promoção vencida: o tier liberado
     refund: int = 0  # promoção perdida: o CP que voltou
     investigation_unlocked: bool = False  # esta vitória liberou a investigação do monstro no tier
+    trial: TrialOutcome | None = None  # luta de Hunter Trial: o que aconteceu com a trial
 
     @property
     def victory(self) -> bool:
@@ -301,7 +394,7 @@ class HuntManager:
         if region not in REGIONS:
             raise HuntingError("unknown_region")
         current = self.sessions.get(user_id)
-        if current and not current.finished:
+        if current and current.active:
             raise HuntingError("hunt_active")
         hunter = await self.service.require_hunter(user_id)
         until = await self.repo.cooldown_until(user_id)
@@ -413,6 +506,94 @@ class HuntManager:
             user_id, region, tier, monster_key, rng.choice(monster.maps), level, stars, investigation_cost=int(cost)
         )
 
+    # --- Hunter Trials (MH6) ---------------------------------------------------------------------
+
+    async def trials(self, user_id: int) -> list[tuple[rules.Trial, bool, object]]:
+        """[(trial, liberada, recorde ou None)] na ordem das trials."""
+
+        tier = (await self.service.region_tiers(user_id)).get(rules.TRIAL_REGION, 1)
+        records = await self.repo.trial_records(user_id)
+        return [(t, tier >= t.unlock_tier, records.get(n)) for n, t in sorted(rules.TRIALS.items())]
+
+    async def start_trial(self, user_id: int, number: int, rng: random.Random | None = None) -> HuntSession:
+        """Cobra o preço e começa a luta 1. Vida e bolsa passam de luta para luta."""
+
+        rng = rng or random.Random()
+        spec = rules.TRIALS.get(number)
+        if spec is None:
+            raise HuntingError("action_invalid")
+        await self._can_hunt(user_id, rules.TRIAL_REGION)
+        tier = (await self.service.region_tiers(user_id)).get(rules.TRIAL_REGION, 1)
+        if tier < spec.unlock_tier:
+            raise HuntingError("trial_locked", tier=spec.unlock_tier)
+        if self.economy is None:
+            raise HuntingError("action_invalid")
+        loadout = await self.service.loadout(user_id)
+
+        from bisbo.economy.models import EntryKind
+        from bisbo.economy.money import EconomyError
+        from bisbo.economy.purchase import purchase_changes
+
+        async with self.economy.lock([user_id, self.bot_user_id]) as (connection, balances):
+            balance = balances[user_id]
+            try:
+                changes = purchase_changes(
+                    buyer_id=user_id, bot_user_id=self.bot_user_id, balance=balance, price=Decimal(spec.price),
+                    note=f"Hunter Trial {number}", kind=EntryKind.TRIAL, income_kind=EntryKind.TRIAL_INCOME,
+                )
+            except EconomyError:
+                raise HuntingError("trial_cp", preco=spec.price, faltam=Decimal(spec.price) - balance.total) from None
+            await self.economy.apply(connection, changes)
+        trial = TrialRun(number=number, cost=spec.price, loadout=loadout_state(loadout), start_hp=0, max_hp=0)
+        session = await self._trial_fight(user_id, trial, dict(loadout.bag), None, rng)
+        trial.start_hp = trial.max_hp = session.combat.hunter.max_hp
+        await self.save(session)
+        return session
+
+    async def next_trial_fight(self, session: HuntSession, rng: random.Random | None = None) -> HuntSession:
+        """Sai do intervalo e começa a próxima luta, com a vida e a bolsa que sobraram."""
+
+        trial = session.trial
+        if trial is None or not trial.between:
+            raise HuntingError("action_invalid")
+        stock = await self.repo.stock(session.user_id)
+        bag = {k: min(v, stock.get(k, 0)) for k, v in trial.bag.items() if min(v, stock.get(k, 0)) > 0}
+        trial.stage += 1
+        trial.between = False
+        new = await self._trial_fight(session.user_id, trial, bag, trial.hp, rng or random.Random(), session)
+        await self.save(new)
+        return new
+
+    async def _trial_fight(
+        self, user_id: int, trial: TrialRun, bag: dict[str, int], hp: int | None, rng: random.Random,
+        previous: HuntSession | None = None,
+    ) -> HuntSession:
+        spec = trial.spec
+        monster_key = spec.monsters[trial.stage]
+        tier = spec.block_tier
+        loadout = loadout_from_state(trial.loadout, bag)
+        combat = new_combat(
+            self.catalog, loadout, monster_key, tier, tier_ceiling(tier), spec.stars[trial.stage], hunter_hp=hp
+        )
+        trial.reference = reference_turns(combat)
+        session = HuntSession(
+            user_id=user_id,
+            region=rules.TRIAL_REGION,
+            tier=tier,
+            map_key=rng.choice(self.catalog.monsters[monster_key].maps),
+            combat=combat,
+            known_weak=await self.repo.knowledge(user_id, monster_key),
+            compact=await self.repo.hunt_compact(user_id),
+            trial=trial,
+        )
+        if previous is not None:  # mesma thread e mesma mensagem da trial
+            session.thread_id = previous.thread_id
+            session.message_id = previous.message_id
+            session.hunter_name = previous.hunter_name
+            session.weapon_name = previous.weapon_name
+        self.sessions[user_id] = session
+        return session
+
     async def _begin(
         self, user_id: int, region: str, tier: int, monster_key: str, map_key: str, level: int, stars: int,
         *, promotion_cost: int = 0, investigation_cost: int = 0,
@@ -433,7 +614,7 @@ class HuntManager:
         )
         self.sessions[user_id] = session
         await self.save(session)
-        if not promotion_cost:  # a promoção não entra no alívio de estrelas
+        if not promotion_cost:  # a promoção não entra no alívio de estrelas (a trial nem passa por aqui)
             await self.repo.set_recent_stars(user_id, (recent + [stars])[-RELIEF_STREAK:])
         return session
 
@@ -515,6 +696,8 @@ class HuntManager:
         if result not in RESULTS:
             raise ValueError(result)
         rng = rng or random.Random()
+        if session.between:  # desistiu ou deixou expirar no intervalo: a trial acaba sem luta nova
+            return await self._abandon_between(session, result)
         if not session.combat.result:
             session.combat.result = "vitoria" if result == "vitoria" else "derrota"
         session.ending = result
@@ -532,18 +715,49 @@ class HuntManager:
             if session.promotion:
                 hunter_xp *= rules.PROMOTION_XP_MULTIPLIER
             social = rules.social_xp(session.tier)
+        trial = session.trial
+        if trial is not None and victory:
+            trial.fights_xp += hunter_xp
+        continues = trial is not None and victory and trial.stage < len(trial.spec.monsters) - 1
+        completes = trial is not None and victory and not continues
         promoted_to = session.tier + 1 if victory and session.promotion else 0
         refund = rules.promotion_refund(Decimal(session.promotion_cost)) if session.promotion and not victory else 0
         cooldown = None
-        if not victory:
+        if not victory or completes:  # completar a trial também dá a espera (decidido em 18/12)
             cooldown = datetime.now(timezone.utc) + timedelta(minutes=rules.DEFEAT_COOLDOWN_MINUTES)
 
+        trial_out = None
+        bonus_drops: dict[str, int] = {}
+        bonus_xp = bonus_profile = reward_cp = 0
+        grade = None
+        if trial is not None and victory:
+            h = session.combat.hunter
+            grade = rules.fight_grade(h.damage_taken, h.max_hp, session.combat.turn, trial.reference)
+            trial.grades.append(str(grade))
+            trial.turns.append(session.combat.turn)
+        if completes:
+            spec = trial.spec
+            for key in spec.monsters:
+                mats = self._materials.get(key, {}).get(rules.hunt_rank(spec.block_tier), {})
+                for mat, qty in rules.roll_trial_bonus(mats, rng).items():
+                    bonus_drops[mat] = bonus_drops.get(mat, 0) + qty
+
         unlocked_now = False
+        first = record = False
         async with self.repo.transaction() as connection:
             hunter = await self.repo.lock_hunter(connection, session.user_id)
             level, xp, gained = (hunter.level, hunter.xp, 0) if hunter else (1, 0, 0)
-            if hunter and hunter_xp:
-                progress = rules.apply_xp(hunter.level, hunter.xp, hunter_xp)
+            if completes and hunter:
+                first = await self.repo.record_trial(
+                    connection, session.user_id, trial.number,
+                    rules.trial_grade(Decimal(g) for g in trial.grades), sum(trial.turns),
+                )
+                bonus_xp, bonus_profile = rules.trial_bonus_xp(trial.fights_xp, trial.spec.profile_xp, first)
+                reward_cp = rules.trial_reward_cp(trial.cost, first)
+                for key, qty in bonus_drops.items():
+                    await self.repo.add_stock(connection, session.user_id, key, qty)
+            if hunter and (hunter_xp or bonus_xp):
+                progress = rules.apply_xp(hunter.level, hunter.xp, hunter_xp + bonus_xp)
                 level, xp, gained = progress.level, progress.xp, progress.levels_gained
                 await self.repo.set_progress(connection, session.user_id, level=level, xp=xp)
             for key, qty in drops.items():
@@ -566,6 +780,7 @@ class HuntManager:
                     "social_xp": social,
                     "started_at": datetime.fromtimestamp(session.started_at, timezone.utc),
                     "promotion": session.promotion,
+                    "trial": trial.number if trial else None,
                 })
                 if victory and self.investigable(monster.key, session.tier):
                     wins = await self.repo.victories_in(
@@ -575,8 +790,43 @@ class HuntManager:
                 await self.repo.set_cooldown(connection, session.user_id, cooldown)
                 if promoted_to:
                     await self.repo.set_region_tier(session.user_id, session.region, promoted_to, connection=connection)
-            await self.repo.delete_hunt(connection, session.user_id)
-        self.sessions.pop(session.user_id, None)
+            if continues:
+                h = session.combat.hunter
+                heal = rules.trial_heal(trial.stage, h.max_hp)
+                trial.hp_before_heal = h.hp
+                trial.hp = min(h.max_hp, h.hp + heal)
+                trial.bag = {k: v for k, v in h.bag.items() if v > 0}
+                trial.between = True
+                session.paused = True  # vale a regra da pausa: 24 h sem continuar, a trial expira
+                await self.repo.save_hunt(session.user_id, session.to_state(), paused=True, connection=connection)
+            else:
+                await self.repo.delete_hunt(connection, session.user_id)
+        if continues:
+            trial_out = TrialOutcome(
+                number=trial.number, stage=trial.stage, state="intervalo", grade=grade,
+                grades=tuple(Decimal(g) for g in trial.grades), turns_total=sum(trial.turns),
+                heal=trial.hp - trial.hp_before_heal, hp=trial.hp, max_hp=trial.max_hp,
+            )
+        else:
+            self.sessions.pop(session.user_id, None)
+        if completes:
+            if hunter is not None:
+                record = await self._is_record(session.user_id, trial, first)
+                if reward_cp and self.economy is not None:
+                    await self._mint(session.user_id, Decimal(reward_cp), "TRIAL_REWARD", f"Hunter Trial {trial.number}")
+            grades = tuple(Decimal(g) for g in trial.grades)
+            trial_out = TrialOutcome(
+                number=trial.number, stage=trial.stage, state="completa", grade=grade,
+                final_grade=rules.trial_grade(grades), grades=grades, turns_total=sum(trial.turns), first=first,
+                record=record, cp=reward_cp, bonus_drops=bonus_drops, bonus_hunter_xp=bonus_xp,
+                bonus_profile_xp=bonus_profile, max_hp=trial.max_hp,
+            )
+        elif trial is not None and not victory:
+            trial_out = TrialOutcome(
+                number=trial.number, stage=trial.stage, state="perdida",
+                grades=tuple(Decimal(g) for g in trial.grades), turns_total=sum(trial.turns) + session.combat.turn,
+                max_hp=trial.max_hp,
+            )
         if refund and hunter is not None and self.economy is not None:
             await self._refund(session, Decimal(refund))
         return HuntOutcome(
@@ -585,7 +835,7 @@ class HuntManager:
             drops=drops,
             items_used=dict(session.items_used),
             hunter_xp=hunter_xp,
-            social_xp=social,
+            social_xp=social + bonus_profile,
             level=level,
             xp=xp,
             xp_needed=rules.xp_required(level),
@@ -594,7 +844,52 @@ class HuntManager:
             promoted_to=promoted_to,
             refund=int(refund),
             investigation_unlocked=unlocked_now,
+            trial=trial_out,
         )
+
+    async def _abandon_between(self, session: HuntSession, result: str) -> HuntOutcome:
+        """A trial acaba no intervalo (desistência ou 24 h sem continuar): sem luta nova, sem devolução."""
+
+        trial = session.trial
+        cooldown = datetime.now(timezone.utc) + timedelta(minutes=rules.DEFEAT_COOLDOWN_MINUTES)
+        session.ending = result
+        async with self.repo.transaction() as connection:
+            hunter = await self.repo.lock_hunter(connection, session.user_id)
+            if hunter:
+                await self.repo.set_cooldown(connection, session.user_id, cooldown)
+            await self.repo.delete_hunt(connection, session.user_id)
+        self.sessions.pop(session.user_id, None)
+        level, xp = (hunter.level, hunter.xp) if hunter else (1, 0)
+        return HuntOutcome(
+            result=result, turns=0, drops={}, items_used={}, hunter_xp=0, social_xp=0, level=level, xp=xp,
+            xp_needed=rules.xp_required(level), levels_gained=0, cooldown_until=cooldown,
+            trial=TrialOutcome(
+                number=trial.number, stage=trial.stage, state="perdida",
+                grades=tuple(Decimal(g) for g in trial.grades), turns_total=sum(trial.turns), max_hp=trial.max_hp,
+            ),
+        )
+
+    async def _is_record(self, user_id: int, trial: TrialRun, first: bool) -> bool:
+        """Esta conclusão virou o recorde da trial (a primeira sempre vira)."""
+
+        if first:
+            return True
+        row = (await self.repo.trial_records(user_id)).get(trial.number)
+        grade = rules.trial_grade(Decimal(g) for g in trial.grades)
+        return row is not None and Decimal(row["best_grade"]) == grade and row["best_turns"] == sum(trial.turns)
+
+    async def _mint(self, user_id: int, amount: Decimal, kind: str, note: str) -> None:
+        """CP criado na hora, direto na carteira (recompensa)."""
+
+        import uuid
+
+        from bisbo.economy.models import Account, Change, EntryKind
+
+        async with self.economy.lock([user_id]) as (connection, _balances):
+            await self.economy.apply(connection, [
+                Change(user_id, Account.WALLET, amount, EntryKind[kind], uuid.uuid4(),
+                       counterparty_id=self.bot_user_id, note=note)
+            ])
 
     async def _refund(self, session: HuntSession, amount: Decimal) -> None:
         """Promoção perdida: metade do custo volta para a carteira (CP criado na hora)."""

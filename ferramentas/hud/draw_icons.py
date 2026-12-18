@@ -755,8 +755,37 @@ def ui_trophy():
     save(img, "ui_trophy")
 
 
-ui_backpack()
-ui_book()
+def _star_points(cx, cy, r_out, r_in, n=5):
+    import math
+    pts = []
+    for i in range(n * 2):
+        r = r_out if i % 2 == 0 else r_in
+        ang = -math.pi / 2 + i * math.pi / n
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    return pts
+
+
+def grade(name, left, right):
+    """Estrela da nota das Hunter Trials (cheia, meia ou vazia); diferente da ★ de dificuldade."""
+    img, d = new()
+    pts = _star_points(256, 272, 236, 100)
+    d.polygon(pts, fill=right)
+    if left != right:  # meia: a metade esquerda pintada
+        half = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        ImageDraw.Draw(half).polygon(pts, fill=left)
+        half = half.crop((0, 0, 256, S))
+        img.paste(half, (0, 0), half)
+        d = ImageDraw.Draw(img)
+    if left != "#3a3d44":  # brilho por cima (camada separada, para misturar em vez de apagar)
+        glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).polygon(_star_points(214, 222, 70, 30), fill=(255, 255, 255, 110))
+        img.alpha_composite(glow)
+        d = ImageDraw.Draw(img)
+    d.line(pts + [pts[0]], fill=OL, width=W, joint="curve")
+    for p in pts:
+        d.ellipse([p[0] - W / 2, p[1] - W / 2, p[0] + W / 2, p[1] + W / 2], fill=OL)
+    save(img, name)
+
 
 ui_backpack()
 ui_book()
@@ -769,5 +798,10 @@ ui_stall()
 ui_stall("ui_market", "#3d8bff")
 ui_search()
 ui_trophy()
+grade("grade_full", "#ffc83d", "#ffc83d")
+grade("grade_half", "#ffc83d", "#3a3d44")
+grade("grade_empty", "#3a3d44", "#3a3d44")
+# As insígnias (badge_<cor>) vêm das moedas que o Henrique mandou (36×34 px), ampliadas sem
+# borrar para 128 px; não são desenhadas aqui.
 
 print(len(list(OUTDIR.glob("*.png"))), "ícones em", OUTDIR)

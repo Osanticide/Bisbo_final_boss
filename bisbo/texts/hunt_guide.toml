@@ -49,3 +49,13 @@ forge = """
 - **Lojas:** a Loja de itens vende sempre. Vender ao bot paga barato; a **Loja do bot** revende o que os caçadores venderam por 3× e zera toda segunda.
 - **Mercado:** venda para outros caçadores por 2× o que o bot pagaria (você fica com 90%). Os preços mudam um pouco por dia, pela procura; o histórico de preço mostra o gráfico.
 """
+trials_label = "Hunter Trials"
+trials = """
+### Hunter Trials (`/hunt trial`)
+- **O que é:** 4 lutas seguidas contra monstros fixos, no nível mais alto do bloco, com estrelas subindo (★★, ★★★, ★★★, ★★★★). Quem completa ganha uma **insígnia**, que aparece na ficha de caçador e no perfil.
+- **Quando libera:** Trial 1 quando o Wilds chega ao tier 4 (monstros dos tiers 1–3), Trial 2 no tier 7 (tiers 4–6) e Trial 3 no tier 10 (tiers 7–9).
+- **Preço:** 2.500, 4.000 e 6.000 CP. Pago na hora; derrota, desistência ou 24 h parado no intervalo encerram a trial **sem devolução**.
+- **Desgaste:** a vida e a bolsa passam de uma luta para a outra. No intervalo você recupera **45%, 40% e 30%** da vida máxima, e os itens **não** voltam. A arma e a armadura ficam as mesmas da luta 1; status e efeitos zeram a cada luta.
+- **Recompensas:** cada luta vencida dá o XP e os drops normais. Completar dá mais **2 materiais por monstro** (com mais chance de raros), bônus de XP de caçador e de perfil e CP: **1,5× o preço** na primeira vez, **0,5×** nas seguintes (sem nova insígnia).
+- **Nota:** cada luta vale de 0 a 5 estrelas. Perde pontos pelo **dano recebido** e por **demorar mais turnos** que o esperado para a sua arma; usar itens não desconta. A nota da trial é a média das 4, e o recorde (melhor nota; no empate, menos turnos) fica guardado.
+"""

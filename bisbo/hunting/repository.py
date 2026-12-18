@@ -6,6 +6,7 @@ import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
 from bisbo.hunting.models import Equipment, Hunter
@@ -331,9 +332,9 @@ class HuntingRepository:
             """
             INSERT INTO hunt_history (
                 user_id, region, tier, monster_key, map_key, stars, level, weapon_type, result,
-                turns, drops, items_used, hunter_xp, social_xp, started_at, promotion
+                turns, drops, items_used, hunter_xp, social_xp, started_at, promotion, trial
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15, $16);
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15, $16, $17);
             """,
             record["user_id"],
             record["region"],
@@ -351,6 +352,7 @@ class HuntingRepository:
             record["social_xp"],
             record["started_at"],
             record.get("promotion", False),
+            record.get("trial"),
         )
         victory = record["result"] == "vitoria"
         await connection.execute(
@@ -703,6 +705,50 @@ class HuntingRepository:
         for row in rows:
             out.setdefault(row["monster_key"], set()).add(row["tier"])
         return out
+
+    # --- Hunter Trials (MH6) ----------------------------------------------------------------------
+
+    async def trial_records(self, user_id: int) -> dict[int, asyncpg.Record]:
+        """Trial -> linha (completions, first_completed_at, best_grade, best_turns)."""
+
+        rows = await self._pool.fetch("SELECT * FROM hunter_trials WHERE user_id = $1 ORDER BY trial;", user_id)
+        return {row["trial"]: row for row in rows}
+
+    async def record_trial(
+        self, connection: asyncpg.Connection, user_id: int, trial: int, grade: Decimal, turns: int
+    ) -> bool:
+        """Soma uma conclusão e guarda o recorde (melhor nota; no empate, menos turnos).
+        Devolve True se foi a primeira vez."""
+
+        row = await connection.fetchrow(
+            "SELECT completions, best_grade, best_turns FROM hunter_trials WHERE user_id = $1 AND trial = $2 FOR UPDATE;",
+            user_id,
+            trial,
+        )
+        if row is None:
+            await connection.execute(
+                "INSERT INTO hunter_trials (user_id, trial, completions, best_grade, best_turns) VALUES ($1, $2, 1, $3, $4);",
+                user_id,
+                trial,
+                grade,
+                turns,
+            )
+            return True
+        better = (grade, -turns) > (row["best_grade"], -row["best_turns"])
+        await connection.execute(
+            """
+            UPDATE hunter_trials SET completions = completions + 1,
+                best_grade = CASE WHEN $3 THEN $4 ELSE best_grade END,
+                best_turns = CASE WHEN $3 THEN $5 ELSE best_turns END
+            WHERE user_id = $1 AND trial = $2;
+            """,
+            user_id,
+            trial,
+            better,
+            grade,
+            turns,
+        )
+        return False
 
     async def tier_victories(self, user_id: int, region: str | None = None) -> list[asyncpg.Record]:
         """Vitórias por monstro e tier (base das investigações): region, monster_key, tier, victories."""

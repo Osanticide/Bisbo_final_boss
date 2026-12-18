@@ -34,6 +34,29 @@ MARKET = "ui_market"
 UPGRADE = "buff_up"
 INVESTIGATION = "ui_search"
 TROPHY = "ui_trophy"
+GRADE_FULL, GRADE_HALF, GRADE_EMPTY = "grade_full", "grade_half", "grade_empty"  # nota das Hunter Trials
+
+
+def badge(color: str) -> str:
+    """Insígnia de Hunter Trial (moeda colorida)."""
+
+    return f"badge_{color}"
+
+
+def grade_stars(icons, grade) -> str:
+    """Nota de 0 a 5, de meia em meia, com os ícones de estrela de nota (nunca ★, que é dificuldade).
+    Sem os ícones, vira texto: "4,5/5"."""
+
+    from decimal import Decimal
+
+    value = Decimal(str(grade))
+    full = int(value)
+    half = value - full >= Decimal("0.5")
+    names = [GRADE_FULL] * full + [GRADE_HALF] * int(half) + [GRADE_EMPTY] * (5 - full - int(half))
+    out = [icons.icon(n) for n in names]
+    if all(out):
+        return "".join(out)
+    return f"{str(value.normalize()).replace('.', ',')}/5"
 BAR_SIZE = 10
 PIP_LIMIT = 10  # acima disso a bolsa não desenha marcadores
 

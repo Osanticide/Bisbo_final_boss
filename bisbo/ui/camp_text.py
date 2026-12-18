@@ -519,4 +519,6 @@ def chart_labels(texts: Texts, history) -> dict[str, str]:
         "price": texts.get("camp.price.chart_price"),
         "volume": texts.get("camp.price.chart_volume"),
         "today": texts.get("camp.price.chart_today", hoje=cp(history.today)),
+        "empty": texts.get("camp.price.chart_empty"),
+        "max": texts.get("camp.price.chart_max"),
     }

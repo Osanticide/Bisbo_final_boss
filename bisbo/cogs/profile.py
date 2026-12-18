@@ -156,8 +156,14 @@ class ProfileCog(
         profile = await self.service.ensure(target.id)
         title = self.titles.catalog.get(profile.equipped_title)
         job = await self.bot.jobs.status(target.id)
+        badges = ""
+        hunting = getattr(self.bot, "hunting", None)
+        if hunting is not None:
+            from bisbo.ui.hunting_text import badge_marks
+
+            badges = badge_marks(hunting.emojis, await hunting.trial_badges(target.id))
         await interaction.followup.send(
-            embed=build_profile_embed(self.texts, target, profile, title, job)
+            embed=build_profile_embed(self.texts, target, profile, title, job, badges=badges)
         )
 
     @app_commands.command(

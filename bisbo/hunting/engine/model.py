@@ -58,6 +58,7 @@ class Hunter(Side):
     buffs: dict[str, int] = field(default_factory=dict)  # buff -> turnos que restam
     history: list[str] = field(default_factory=list)  # últimas ações, para a IA do monstro
     last_stand_used: bool = False  # "Por um fio" já foi usado nesta caçada
+    damage_taken: int = 0  # dano total recebido na luta (nota das Hunter Trials)
 
 
 @dataclass

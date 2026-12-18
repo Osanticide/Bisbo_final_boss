@@ -137,5 +137,5 @@ def test_telas_de_historico_e_guia(setup):
     assert history_weapons(TEXTS, CATALOG, []) == "Ainda nenhuma caçada."
     HistoryView(TEXTS, 1, discord.Color(1), {"recent": recent, "monsters": "x", "weapons": "y"})
     GuideView(TEXTS, 1, discord.Color(1))
-    for page in ("combat", "weapons", "status", "progression", "forge"):
+    for page in ("combat", "weapons", "status", "progression", "forge", "trials"):
         assert len(TEXTS.get(f"hunt_guide.pages.{page}")) < 3500

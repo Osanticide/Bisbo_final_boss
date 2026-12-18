@@ -172,7 +172,8 @@ class HuntView(discord.ui.LayoutView):
         ]
         out: list[discord.ui.Item] = [discord.ui.ActionRow(*main), discord.ui.ActionRow(*second)]
         if confirm_giveup:
-            out.append(discord.ui.TextDisplay(t("hunt.screen.giveup_confirm")))
+            key = "hunt.trial.giveup_confirm" if s.trial else "hunt.screen.giveup_confirm"
+            out.append(discord.ui.TextDisplay(t(key)))
         return out
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:

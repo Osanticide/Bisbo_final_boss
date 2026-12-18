@@ -21,6 +21,8 @@ xp_value = """
 {barra}
 **{xp} / {necessario} XP**
 Faltam **{faltam} XP** para o próximo nível."""
+# Campo das insígnias das Hunter Trials (só aparece para quem tem alguma).
+badges_name = "🏅 Insígnias"
 economy_name = "💰 Economia"
 economy_value = """
 **Carteira:** {carteira}

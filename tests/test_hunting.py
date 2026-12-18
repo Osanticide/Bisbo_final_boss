@@ -483,6 +483,20 @@ class FakeRepository:
     async def recent_history(self, user_id, limit):
         return list(reversed([h for h in self.history if h["user_id"] == user_id]))[:limit]
 
+    async def trial_records(self, user_id):
+        return {t: dict(row) for (uid, t), row in getattr(self, "trials_db", {}).items() if uid == user_id}
+
+    async def record_trial(self, connection, user_id, trial, grade, turns):
+        db = self.__dict__.setdefault("trials_db", {})
+        row = db.get((user_id, trial))
+        if row is None:
+            db[(user_id, trial)] = {"trial": trial, "completions": 1, "best_grade": grade, "best_turns": turns}
+            return True
+        row["completions"] += 1
+        if (grade, -turns) > (row["best_grade"], -row["best_turns"]):
+            row["best_grade"], row["best_turns"] = grade, turns
+        return False
+
     async def tier_victories(self, user_id, region=None):
         rows = [
             {"region": r, "monster_key": m, "tier": t, "victories": w}
@@ -781,7 +795,7 @@ def test_todos_os_icones_existem():
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
         assert len(spec.name) <= 32
-    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 73}
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 83}
     assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 

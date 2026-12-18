@@ -28,7 +28,10 @@ def build_profile_embed(
     profile: Profile,
     title: Title | None = None,
     job: JobStatus | None = None,
+    badges: str = "",
 ) -> discord.Embed:
+    """badges: os emojis das insígnias das Hunter Trials ("" = não mostra o campo)."""
+
     required = xp_required(profile.level)
     job_required = profession_xp_required(job.level) if job else 0
     fields: dict[str, Any] = {
@@ -73,6 +76,8 @@ def build_profile_embed(
         value=texts.get("profile.view.xp_value", **fields),
         inline=False,
     )
+    if badges:
+        embed.add_field(name=texts.get("profile.view.badges_name"), value=badges, inline=False)
     embed.add_field(
         name=texts.get("profile.view.economy_name", **fields),
         value=texts.get("profile.view.economy_value", **fields),

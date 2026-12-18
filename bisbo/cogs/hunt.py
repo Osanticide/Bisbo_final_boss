@@ -16,6 +16,7 @@ minuto encerra as pausas de mais de 24 horas, fecha as threads e limpa o histór
 from __future__ import annotations
 
 import asyncio
+import io
 import logging
 import time
 from typing import TYPE_CHECKING
@@ -33,6 +34,7 @@ from bisbo.texts import Texts
 from bisbo.ui import hunt_text as tx
 from bisbo.ui import hunting_text as ht
 from bisbo.ui import icons as ic
+from bisbo.ui import trial_card
 from bisbo.ui.embeds import error_embed, warning_embed
 from bisbo.ui.hunt_info_views import (
     GuideView,
@@ -43,6 +45,7 @@ from bisbo.ui.hunt_info_views import (
     history_weapons,
     investigations_body,
 )
+from bisbo.ui.hunt_trial_views import CARD_NAME, TrialBreakView, TrialsView, card_data
 from bisbo.ui.hunt_views import RENDER_NAME, HuntSummaryView, HuntView
 
 if TYPE_CHECKING:
@@ -341,13 +344,16 @@ class HuntCog(commands.Cog):
         weapon = sheet.weapon
         session.hunter_name = user.display_name
         session.weapon_name = ht.plain_name(self.texts, weapon.name, weapon.monster) if weapon else ""
-        if promotion:
-            key = "hunt.start.thread_promotion"
-        elif session.investigation:
-            key = "hunt.start.thread_investigation"
+        if session.trial:
+            name = self.texts.get("hunt.start.thread_trial", n=session.trial.number, nome=user.display_name)
         else:
-            key = "hunt.start.thread"
-        name = self.texts.get(key, monstro=session.combat.monster.name, nome=user.display_name)
+            if promotion:
+                key = "hunt.start.thread_promotion"
+            elif session.investigation:
+                key = "hunt.start.thread_investigation"
+            else:
+                key = "hunt.start.thread"
+            name = self.texts.get(key, monstro=session.combat.monster.name, nome=user.display_name)
         try:
             thread = await channel.create_thread(
                 name=name[:100], type=discord.ChannelType.public_thread, auto_archive_duration=THREAD_ARCHIVE_MINUTES
@@ -367,6 +373,8 @@ class HuntCog(commands.Cog):
             text = self.texts.get(
                 "hunt.investigation.started", thread=thread.mention, custo=f"{ht.thousands(session.investigation_cost)} CP"
             )
+        elif session.trial:
+            text = self.texts.get("hunt.trial.started", thread=thread.mention, custo=f"{ht.thousands(session.trial.cost)} CP")
         else:
             text = self.texts.get("hunt.start.started", thread=thread.mention)
         await interaction.followup.send(text, ephemeral=True)
@@ -402,6 +410,97 @@ class HuntCog(commands.Cog):
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
+    # --- /hunt trial (MH6) ---------------------------------------------------------------------
+
+    @hunt.command(name="trial", description="Hunter Trials: 4 lutas seguidas, sem reposição, por uma insígnia.")
+    async def hunt_trial(self, interaction: discord.Interaction) -> None:
+        if not await self._guard(interaction):
+            return
+        user_id = interaction.user.id
+        try:
+            await self.bot.hunting.require_hunter(user_id)
+            entries = await self.hunts.trials(user_id)
+        except HuntingError as error:
+            await self._error(interaction, error.key, **error.fields)
+            return
+        view = TrialsView(self.texts, self.bot.hunting_catalog, user_id, await self.bot.person_color(user_id),
+                          entries, self._start_trial, self.bot.hunting.emojis)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    async def _start_trial(self, interaction: discord.Interaction, number: int) -> None:
+        if self.bot.hunt_channel is None:
+            await self._warn(interaction, self.texts.get("hunting.channel.unset"))
+            return
+        try:
+            session = await self.hunts.start_trial(interaction.user.id, number)
+        except HuntingError as error:
+            await self._error(interaction, error.key, **error.fields)
+            return
+        await self._open_thread(interaction, session, promotion=False)
+
+    def _break_view(self, session: HuntSession, color: discord.Color, *, confirm: bool = False, final: str = "",
+                    has_card: bool = True) -> TrialBreakView:
+        deadline = int(time.time()) + rules.PAUSE_EXPIRES_HOURS * 3600
+        return TrialBreakView(
+            self.texts, self.bot.hunting_catalog, session, color, None if final else self._on_break,
+            deadline=session.deadline or deadline, confirm=confirm, final=final, icons=self.bot.hunting.emojis,
+            has_card=has_card,
+        )
+
+    async def _post_break(self, session: HuntSession, thread: discord.abc.Messageable) -> None:
+        """Manda o intervalo (imagem + botões) e guarda a mensagem como a tela ativa da trial."""
+
+        member = await self._member(session.user_id)
+        avatar = None
+        asset = getattr(member, "display_avatar", None)
+        if asset is not None:
+            try:
+                avatar = await asset.replace(size=128).read()
+            except (discord.HTTPException, ValueError):
+                avatar = None
+        color = await self.bot.person_color(session.user_id)
+        session.deadline = int(time.time()) + rules.PAUSE_EXPIRES_HOURS * 3600
+        kwargs = {}
+        try:
+            png = trial_card.render(card_data(self.texts, self.bot.hunting_catalog, session, avatar))
+            kwargs["file"] = discord.File(io.BytesIO(png), filename=CARD_NAME)
+        except Exception:  # noqa: BLE001 - sem a imagem, o intervalo segue só com o texto
+            log.exception("Não consegui desenhar o intervalo da trial de %s", session.user_id)
+        view = self._break_view(session, color, has_card="file" in kwargs)
+        message = await thread.send(view=view, **kwargs)
+        session.message_id = message.id
+        await self.hunts.save(session)
+
+    async def _on_break(self, interaction: discord.Interaction, command: str) -> None:
+        user_id = interaction.user.id
+        session = self.hunts.session(user_id)
+        message = interaction.message
+        if session is None or not session.between or (message and message.id != session.message_id):
+            await self._error(interaction, "hunt_over")
+            return
+        async with session.lock:
+            if not session.between:
+                await self._error(interaction, "hunt_over")
+                return
+            color = await self.bot.person_color(user_id)
+            if command == "giveup":
+                await interaction.response.edit_message(view=self._break_view(session, color, confirm=True))
+                return
+            if command == "giveup:confirm":
+                await interaction.response.edit_message(view=self._break_view(session, color, final="gave_up"))
+                await self._finish(session, "desistencia")
+                return
+            if command == "next":
+                await interaction.response.edit_message(view=self._break_view(session, color, final="next"))
+                thread = await self._thread(session) or interaction.channel
+                try:
+                    new = await self.hunts.next_trial_fight(session)
+                except HuntingError as error:
+                    log.warning("Não consegui seguir a trial de %s: %s", user_id, error.key)
+                    return
+                await self._post(new, thread)
+
     # --- /hunt continue ------------------------------------------------------------------------
 
     @hunt.command(name="continue", description="Volta para a sua caçada pausada.")
@@ -409,6 +508,13 @@ class HuntCog(commands.Cog):
         if not await self._guard(interaction):
             return
         session = self.hunts.session(interaction.user.id)
+        if session is not None and session.between:  # intervalo da trial: manda a tela de novo
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            thread = await self._thread(session) or interaction.channel
+            async with session.lock:
+                await self._post_break(session, thread)
+            await interaction.followup.send(self.texts.get("hunt.start.started", thread=thread.mention), ephemeral=True)
+            return
         if session is None or not session.paused or session.finished:
             await self._error(interaction, "no_hunt")
             return
@@ -485,11 +591,22 @@ class HuntCog(commands.Cog):
         thread = await self._thread(session)
         if thread is None:
             return
-        close_at = await self.hunts.schedule_close(thread.id)
+        trial = outcome.trial
+        between = trial is not None and trial.state == "intervalo"
+        close_at = 0 if between else await self.hunts.schedule_close(thread.id)
         color = await self.bot.person_color(session.user_id)
-        blocks = tx.summary_blocks(
-            self.texts, self.bot.hunting_catalog, session, outcome, close_at, self.bot.hunting.emojis
-        )
+        if trial is not None and trial.state == "perdida" and outcome.turns == 0:
+            # A trial acabou no intervalo (desistência ou 24 h parada): não houve luta nova.
+            lines = [self.texts.get("hunt.trial.lost_break", n=trial.number, luta=trial.stage + 1)]
+            if outcome.cooldown_until is not None:
+                lines.append(self.texts.get("hunt.summary.cooldown",
+                                            quando=f"<t:{int(outcome.cooldown_until.timestamp())}:R>"))
+            lines.append(self.texts.get("hunt.summary.closing", quando=f"<t:{close_at}:R>"))
+            blocks = ["\n".join(lines)]
+        else:
+            blocks = tx.summary_blocks(
+                self.texts, self.bot.hunting_catalog, session, outcome, close_at, self.bot.hunting.emojis
+            )
         try:
             await thread.send(view=HuntSummaryView(blocks, color))
         except discord.HTTPException:
@@ -497,6 +614,13 @@ class HuntCog(commands.Cog):
 
         if outcome.promoted_to:
             await self._announce_promotion(session, outcome)
+        if between:
+            try:
+                await self._post_break(session, thread)
+            except discord.HTTPException:
+                log.warning("Não consegui mandar o intervalo da trial de %s", session.user_id)
+        if trial is not None and trial.state == "completa" and trial.first:
+            await self._announce_trial(session, trial)
 
         if outcome.social_xp:
             try:
@@ -507,6 +631,23 @@ class HuntCog(commands.Cog):
             await self.bot.handle_level_up(
                 session.user_id, progress, member=await self._member(session.user_id), channel=thread
             )
+
+    async def _announce_trial(self, session: HuntSession, trial) -> None:
+        channel = self.bot.hunt_channel
+        if channel is None:
+            return
+        icons = self.bot.hunting.emojis
+        text = self.texts.get(
+            "hunt.trial.announce",
+            icone=ht.icon_prefix(icons.icon(ic.badge(rules.TRIALS[trial.number].badge))),
+            membro=f"<@{session.user_id}>",
+            n=trial.number,
+            nota=ic.grade_stars(icons, trial.final_grade),
+        )
+        try:
+            await channel.send(text, allowed_mentions=discord.AllowedMentions(users=True))
+        except discord.HTTPException:
+            log.warning("Não consegui anunciar a Hunter Trial de %s", session.user_id)
 
     async def _announce_promotion(self, session: HuntSession, outcome) -> None:
         channel = self.bot.hunt_channel
@@ -578,6 +719,15 @@ class HuntCog(commands.Cog):
             log.exception("Não consegui recuperar as caçadas do banco")
             return
         for session in sessions:
+            if session.between:  # intervalo da trial: reconecta os botões da mensagem que já existe
+                message = self._message(session)
+                if message is not None:
+                    color = await self.bot.person_color(session.user_id)
+                    try:
+                        await message.edit(view=self._break_view(session, color))
+                    except discord.HTTPException:
+                        log.warning("Não consegui reconectar o intervalo da trial de %s", session.user_id)
+                continue
             if session.paused or session.finished:
                 continue
             async with session.lock:
@@ -609,6 +759,16 @@ class HuntCog(commands.Cog):
         try:
             for session in await self.hunts.expired():
                 async with session.lock:
+                    if session.between:
+                        message = self._message(session)
+                        if message is not None:
+                            color = await self.bot.person_color(session.user_id)
+                            try:
+                                await message.edit(view=self._break_view(session, color, final="expired"))
+                            except discord.HTTPException:
+                                pass
+                        await self._finish(session, "expirada")
+                        continue
                     if not session.paused or session.finished:
                         continue
                     message = self._message(session)

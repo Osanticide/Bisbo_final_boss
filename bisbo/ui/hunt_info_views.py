@@ -13,7 +13,7 @@ from bisbo.ui import icons as ic
 from bisbo.ui.hunting_views import OwnedLayout, _container
 from bisbo.ui.icons import NO_ICONS
 
-GUIDE_PAGES = ("combat", "weapons", "status", "progression", "forge")
+GUIDE_PAGES = ("combat", "weapons", "status", "progression", "forge", "trials")
 COUNT_LINES = 20  # linhas por aba de contagem (o resto vira "e mais N")
 
 
@@ -215,7 +215,7 @@ class GuideView(OwnedLayout):
             _container(
                 self.color,
                 discord.ui.TextDisplay(t("hunt_guide.title")),
-                discord.ui.ActionRow(*row),
+                *[discord.ui.ActionRow(*row[i:i + 5]) for i in range(0, len(row), 5)],  # até 5 botões por linha
                 discord.ui.Separator(),
                 discord.ui.TextDisplay(t(f"hunt_guide.pages.{self.page}").strip()),
                 discord.ui.TextDisplay(t("hunt_guide.footer", pagina=index, paginas=len(GUIDE_PAGES))),

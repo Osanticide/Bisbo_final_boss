@@ -502,6 +502,14 @@ class HuntingService:
     async def region_tiers(self, user_id: int) -> dict[str, int]:
         return await self._repository.region_tiers(user_id)
 
+    async def trial_badges(self, user_id: int) -> list[int]:
+        """Hunter Trials completadas pelo menos uma vez (as insígnias), em ordem."""
+
+        try:
+            return sorted(await self._repository.trial_records(user_id))
+        except Exception:  # noqa: BLE001 - a ficha e o perfil não quebram por causa das insígnias
+            return []
+
     async def loadout(self, user_id: int):
         """O que o caçador leva para a caçada: equipamento equipado e a bolsa reabastecida."""
 

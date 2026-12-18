@@ -150,6 +150,28 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH6 (Hunter Trials)
+- `/hunt trial`: lista as 3 Hunter Trials (só para quem usou), com estado, monstros, preço e
+  recompensa, e o botão de começar. A trial abre uma thread própria.
+  - Trial 1 libera no tier 4 do Wilds (Congalala, Uth Duna, Ajarakan, Rey Dau), Trial 2 no tier 7
+    (Guardian Ebony Odogaron, Jin Dahaad, Guardian Arkveld, Gypceros) e Trial 3 no tier 10
+    (Guardian Fulgur Anjanath, Gravios, Mizutsune, Gore Magala). Monstros no teto do bloco,
+    com ★★, ★★★, ★★★ e ★★★★. Preço: 2.500, 4.000 e 6.000 CP.
+  - A vida e a bolsa passam de uma luta para a outra (cura de 45%, 40% e 30% no intervalo, itens
+    não voltam). Arma e armadura ficam travadas; status e efeitos zeram a cada luta.
+  - Intervalo com imagem (Pillow): avatar, arma, vida, bolsa, progresso, nota e próximo monstro,
+    com os botões "Próxima luta" e "Desistir da trial".
+  - Derrota, desistência ou 24 h parado encerram a trial sem devolução (5 min de espera).
+    Completar também dá os 5 min.
+  - Completar: insígnia (primeira vez), CP (1,5× o preço na primeira vez, 0,5× depois), 2 materiais
+    extras por monstro, bônus de XP de caçador e de perfil, anúncio no canal na primeira vez.
+  - Nota de 0 a 5 por luta (dano recebido e turnos acima da referência da arma; itens não
+    descontam) e da trial (média). Recorde: melhor nota, depois menos turnos.
+- Insígnias na ficha de caçador e no `/perfil ver`. O `/hunt guide` ganhou a página Hunter Trials.
+- Ícones novos: `badge_<cor>` (as 7 moedas) e `grade_full`, `grade_half`, `grade_empty`.
+- `REGRAS_DA_CASA.txt` ganhou a regra M4 (referência de turnos da nota).
+- Migração `021_hunter_trials.sql`.
+
 ### Monster Hunting — entrega MH5 (investigações)
 - Vencer o mesmo monstro **2 vezes no mesmo tier** (e na mesma região) libera a investigação
   dele ali, para sempre. Vitórias de antes do MH5 contam; vitória em promoção também.

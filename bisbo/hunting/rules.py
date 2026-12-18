@@ -398,3 +398,94 @@ def investigation_cost(tier: int) -> Decimal:
     """Preço de uma investigação: 1/5 da arma rank 1 do tier, de 10 em 10 (170 CP no tier 1)."""
 
     return _round(crafting_cost(tier, 1) * INVESTIGATION_COST_FRACTION / 10) * 10
+
+
+# --- Hunter Trials (MH6) -----------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Trial:
+    number: int
+    block_tier: int  # tier do combate (o último do bloco); nível = teto desse tier
+    unlock_tier: int  # o Wilds precisa ter liberado este tier
+    monsters: tuple[str, str, str, str]
+    stars: tuple[int, int, int, int]
+    price: int  # CP
+    badge: str  # cor da insígnia (ícone badge_<cor>)
+    profile_xp: int  # XP de perfil bônus na primeira vez
+
+
+TRIAL_STARS = (2, 3, 3, 4)
+TRIALS: dict[int, Trial] = {
+    1: Trial(1, 3, 4, ("congalala", "uth_duna", "ajarakan", "rey_dau"), TRIAL_STARS, 2500, "green", 200),
+    2: Trial(2, 6, 7, ("guardian_ebony_odogaron", "jin_dahaad", "guardian_arkveld", "gypceros"), TRIAL_STARS, 4000,
+             "cyan", 300),
+    3: Trial(3, 9, 10, ("guardian_fulgur_anjanath", "gravios", "mizutsune", "gore_magala"), TRIAL_STARS, 6000,
+             "purple", 400),
+}
+TRIAL_REGION = "wilds"
+TRIAL_HEALS = (Decimal("0.45"), Decimal("0.40"), Decimal("0.30"))  # vida máxima curada depois das lutas 1, 2 e 3
+TRIAL_FIRST_CP = Decimal("1.5")  # CP de volta na primeira vez que completa (× o preço)
+TRIAL_REPEAT_CP = Decimal("0.5")  # nas vezes seguintes
+TRIAL_BONUS_DROPS = 2  # materiais extras por monstro ao completar
+TRIAL_BONUS_RARITY = (20, 50, 30)  # pesos dos materiais 1, 2 e 3 nos extras
+TRIAL_REPEAT_HUNTER_XP = Decimal("0.5")  # bônus de XP de caçador nas repetições (× o das lutas)
+TRIAL_REPEAT_PROFILE_XP = Decimal("0.25")  # bônus de XP de perfil nas repetições (× o da primeira vez)
+GRADE_MAX = Decimal(5)
+GRADE_DAMAGE_MAX = Decimal("2.5")  # o dano recebido tira até 2,5 (2,5 × dano ÷ vida máxima)
+GRADE_TURNS_MAX = Decimal("2.5")  # os turnos acima da referência tiram até 2,5
+GRADE_TURNS_STEP = Decimal("0.5")  # −0,5 a cada 20% acima da referência
+GRADE_TURNS_EVERY = Decimal("0.2")
+
+
+def trial_heal(stage: int, max_hp: int) -> int:
+    """Vida curada no intervalo depois da luta stage (0, 1 ou 2)."""
+
+    return int(_round(TRIAL_HEALS[stage] * max_hp))
+
+
+def round_half(value: Decimal) -> Decimal:
+    """Arredonda para a meia estrela mais próxima (0,25 sobe)."""
+
+    return (value * 2).quantize(Decimal(1), rounding=ROUND_HALF_UP) / 2
+
+
+def fight_grade(damage_taken: int, max_hp: int, turns: int, reference: int) -> Decimal:
+    """Nota de uma luta da trial (0 a 5, de meia em meia). Itens não descontam."""
+
+    damage = min(GRADE_DAMAGE_MAX, GRADE_DAMAGE_MAX * Decimal(damage_taken) / Decimal(max(1, max_hp)))
+    over = Decimal(turns) / Decimal(max(1, reference)) - 1
+    steps = int(over / GRADE_TURNS_EVERY) if over > 0 else 0
+    slow = min(GRADE_TURNS_MAX, GRADE_TURNS_STEP * steps)
+    return max(Decimal(0), round_half(GRADE_MAX - damage - slow))
+
+
+def trial_grade(grades) -> Decimal:
+    grades = list(grades)
+    return round_half(sum(grades, Decimal(0)) / len(grades)) if grades else Decimal(0)
+
+
+def trial_reward_cp(price: int, first: bool) -> int:
+    return int(_round(Decimal(price) * (TRIAL_FIRST_CP if first else TRIAL_REPEAT_CP)))
+
+
+def trial_bonus_xp(fights_xp: int, profile_xp: int, first: bool) -> tuple[int, int]:
+    """(XP de caçador, XP de perfil) bônus ao completar."""
+
+    if first:
+        return fights_xp, profile_xp
+    return int(_round(fights_xp * TRIAL_REPEAT_HUNTER_XP)), int(_round(profile_xp * TRIAL_REPEAT_PROFILE_XP))
+
+
+def roll_trial_bonus(materials: dict[int, str], rng) -> dict[str, int]:
+    """Os materiais extras de um monstro ao completar a trial."""
+
+    out: dict[str, int] = {}
+    if not materials:
+        return out
+    for _ in range(TRIAL_BONUS_DROPS):
+        level = rng.choices([1, 2, 3], weights=TRIAL_BONUS_RARITY)[0]
+        key = next((materials[lv] for lv in (level, level - 1, level - 2, level + 1, level + 2) if lv in materials), None)
+        if key:
+            out[key] = out.get(key, 0) + 1
+    return out

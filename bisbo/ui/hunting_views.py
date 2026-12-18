@@ -108,8 +108,10 @@ class SheetView(OwnedLayout):
         on_bag: Opener | None = None,
         on_guide: Opener | None = None,
         icons: EmojiSet = NO_ICONS,
+        badges: str = "",
     ):
         self.own = any(x is not None for x in (on_inventory, on_bag, on_guide))
+        self.badges = badges  # linha das insígnias das Hunter Trials ("" sem nenhuma)
         self.icons = icons
         super().__init__(texts, member.id, timeout=SHEET_TIMEOUT if self.own else None)
         self.color = color
@@ -135,6 +137,8 @@ class SheetView(OwnedLayout):
         self.clear_items()
         parts = ht.sheet_parts(texts, self.sheet, self.member.display_name, own=self.own, icons=self.icons)
         header = f"{self.headline}\n{parts.header}" if self.headline else parts.header
+        if self.badges:
+            header = f"{header}\n{self.badges}"
 
         items: list[discord.ui.Item] = [
             discord.ui.Section(

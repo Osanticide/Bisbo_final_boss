@@ -300,3 +300,15 @@ M3. ALÍVIO DE ESTRELAS
 Depois de 3 caçadas seguidas com ★★★★ ou mais, a próxima vem com o mínimo
 de estrelas do tier (RELIEF_STREAK e RELIEF_FROM em bisbo/hunting/hunts.py).
 A missão de promoção não conta para essa sequência.
+
+
+M4. REFERÊNCIA DE TURNOS DA NOTA (HUNTER TRIALS)
+------------------------------------------------
+A nota de cada luta compara os turnos com uma referência: vida do monstro ÷ dano
+médio por turno da arma. O dano médio é a média dos golpes comuns disponíveis no
+começo da luta (sem Especiais), com precisão e elemento contra o monstro, sem
+crítico, vezes uma eficiência por arma (REFERENCE_EFFICIENCY em
+bisbo/hunting/engine/core.py). A eficiência foi calibrada por simulação em
+dez/2026: jogando ao acaso, a mediana fica em ~1,15× a referência para todas as
+14 armas (armas de recarga e carga têm eficiência menor). Quem joga bem fica
+abaixo da referência e não perde ponto por turnos.

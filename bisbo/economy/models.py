@@ -43,6 +43,9 @@ class EntryKind(StrEnum):
     PROMOTION_REFUND = "promotion_refund"  # metade devolvida da promoção perdida (CP criado)
     INVESTIGATION = "investigation"  # investigação do Monster Hunting
     INVESTIGATION_INCOME = "investigation_income"  # o Bisbo recebendo o valor da investigação
+    TRIAL = "trial"  # Hunter Trial paga
+    TRIAL_INCOME = "trial_income"  # o Bisbo recebendo o valor da Hunter Trial
+    TRIAL_REWARD = "trial_reward"  # CP da Hunter Trial completada (criado na hora)
 
 
 @dataclass(frozen=True, slots=True)

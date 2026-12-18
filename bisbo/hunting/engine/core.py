@@ -12,6 +12,7 @@ durações, Fúria, Cansaço) → vida. Se os dois zerarem juntos, o caçador pe
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 
@@ -141,7 +142,10 @@ def new_combat(
     stars: int,
     *,
     monster_class: str | None = None,
+    hunter_hp: int | None = None,
 ) -> Combat:
+    """Combate novo. hunter_hp: vida com que o caçador entra (Hunter Trials); None = cheia."""
+
     m = catalog.monsters[monster_key]
     wtype = catalog.weapon_types[loadout.weapon_type]
     weapon = weapon_for(loadout.weapon_type)
@@ -150,7 +154,7 @@ def new_combat(
     max_hp = rules.hunter_max_hp(armor.hp, wtype.hp_percent)
     base = rules.weapon_damage(loadout.weapon_tier, loadout.weapon_rank, starter=loadout.weapon_starter)
     hunter = Hunter(
-        hp=max_hp,
+        hp=max_hp if hunter_hp is None else max(1, min(max_hp, hunter_hp)),
         max_hp=max_hp,
         weapon_type=loadout.weapon_type,
         attribute=loadout.attribute,
@@ -314,6 +318,13 @@ def _cure(target, names, events: list[Event], who: str) -> None:
         target.status = Status()
 
 
+def _took(target, dmg: int) -> None:
+    """Soma o dano recebido pelo caçador (status também conta)."""
+
+    if isinstance(target, Hunter):
+        target.damage_taken += dmg
+
+
 def _end_status(target, events: list[Event], who: str, rng: random.Random) -> None:
     """Fim do turno de um lado: veneno, explosão, durações e imunidades."""
 
@@ -324,12 +335,14 @@ def _end_status(target, events: list[Event], who: str, rng: random.Random) -> No
     if s.name == "veneno":
         dmg = max(1, round(target.max_hp * POISON))
         target.hp -= dmg
+        _took(target, dmg)
         events.append(Event("poison", who, {"damage": dmg}))
     if s.name == "explosão":
         chance = 0.25 * (s.blast_turns + 1)
         if rng.random() < chance:
             dmg = round(target.max_hp * (0.10 + 0.05 * s.blast_turns))
             target.hp -= dmg
+            _took(target, dmg)
             events.append(Event("blast", who, {"damage": dmg}))
             target.status = Status()
         else:
@@ -586,6 +599,7 @@ def resolve_turn(c: Combat, catalog: HuntingCatalog, action_key: str, rng: rando
             else:
                 if total > 0:
                     h.hp -= total
+                    h.damage_taken += total
                     out.took_damage = True
                     events.append(Event("hit", "monster", {"damage": total, "hits": landed, "blocked": blocking}))
                     if h.status.name == "sono":
@@ -753,6 +767,57 @@ def resolve_turn(c: Combat, catalog: HuntingCatalog, action_key: str, rng: rando
         m.hp = 0
         c.result = "vitoria"
     return TurnResult(events, action_key if not blocked_reason else "nada", mc.kind, c.result)
+
+
+# Parte do dano "no papel" que vira dano de fato (erros, defesas do monstro, turnos de evasão,
+# recarga e carga). Calibrado por simulação (dez/2026): com jogadas aleatórias, a mediana fica
+# em ~1,15× a referência para todas as armas, então quem joga bem fica abaixo dela.
+REFERENCE_EFFICIENCY = {
+    "bow": 0.54,
+    "charge_blade": 0.62,
+    "dual_blades": 0.73,
+    "great_sword": 0.85,
+    "gunlance": 0.46,
+    "hammer": 0.87,
+    "heavy_bowgun": 0.52,
+    "hunting_horn": 0.61,
+    "insect_glaive": 0.86,
+    "lance": 0.52,
+    "light_bowgun": 0.54,
+    "long_sword": 0.85,
+    "switch_axe": 0.69,
+    "sword_and_shield": 0.73,
+}
+
+
+def reference_turns(c: Combat) -> int:
+    """Turnos de referência da nota (Hunter Trials): vida do monstro ÷ dano médio por turno.
+
+    O dano médio é a média dos golpes comuns disponíveis no começo da luta (sem Especiais nem
+    trocas de modo), com precisão, elemento contra o monstro e sem crítico, vezes a eficiência.
+    """
+
+    import copy
+
+    h = copy.deepcopy(c.hunter)
+    m = c.monster
+    weapon = weapon_for(h.weapon_type)
+    element = h.attribute if h.attribute in ("fogo", "água", "gelo", "trovão", "dragão") else ""
+    values = []
+    for option in weapon.options(h):
+        if option.kind != "golpe" or not option.available:
+            continue
+        act = weapon.attack(copy.deepcopy(h), option.key)
+        dmg = 0.0
+        for hit in act.hits:
+            value = h.base_damage * hit.power * (1 + act.damage_bonus)
+            if hit.elemental and element and not hit.fixed:
+                value *= (1 + weapon.elemental_bonus) * _element_multiplier_on_monster(m, element)
+            dmg += value
+        if dmg > 0:
+            values.append(dmg * act.precision)
+    per_turn = (sum(values) / len(values) if values else h.base_damage) * REFERENCE_EFFICIENCY.get(h.weapon_type, 0.7)
+    return max(1, math.ceil(m.max_hp / max(1.0, per_turn)))
 
 
 def weapon_hit(power: float):

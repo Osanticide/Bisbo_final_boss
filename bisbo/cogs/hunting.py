@@ -150,6 +150,7 @@ class HuntingCog(commands.Cog):
             on_bag=self._open_bag if own else None,
             on_guide=self._open_guide_from_sheet if own else None,
             icons=self.hunting.emojis,
+            badges=ht.badges_line(self.texts, self.hunting.emojis, await self.hunting.trial_badges(member.id)),
         )
 
     async def _create_view(self, interaction: discord.Interaction) -> CreateHunterView:

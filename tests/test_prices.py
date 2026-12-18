@@ -136,7 +136,7 @@ def test_grafico_e_texto(setup):
     history = run(prices.history(*SHELL, base_market=base))
     assert ct.price_summary(TEXTS, "Chatacabra Shell", history).endswith("ainda sem negociações")
     png = price_chart.render(history, "Chatacabra Shell", ct.chart_labels(TEXTS, history), icon_path("chatacabra", "wilds"))
-    assert Image.open(io.BytesIO(png)).size == (900, 460)
+    assert Image.open(io.BytesIO(png)).size == (900, 500)
 
     run(hunting.give_stock(2, "chatacabra_baixo_1", 5))
     run(market.create_listing(2, "chatacabra_baixo_1", 5))
@@ -145,3 +145,14 @@ def test_grafico_e_texto(setup):
     history = run(prices.history(*SHELL, base_market=base))
     assert "4 negociados" in ct.price_summary(TEXTS, "Chatacabra Shell", history)
     price_chart.render(history, "Chatacabra Shell", ct.chart_labels(TEXTS, history))
+
+
+def test_grafico_usa_fonte_com_acentos():
+    from PIL import ImageFont
+
+    from bisbo.ui import price_chart
+
+    font = price_chart._font(15)
+    assert isinstance(font, ImageFont.FreeTypeFont) and "Inter" in font.getname()[0]
+    for ch in "çãéúíõâ·…":  # o subconjunto precisa ter os acentos do português
+        assert font.getmask(ch).getbbox() is not None, ch

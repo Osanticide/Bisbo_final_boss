@@ -54,6 +54,26 @@ def style_text(texts: Texts, style: str) -> str:
     return texts.get(f"hunting.create.style_{style}")
 
 
+def badge_marks(icons: EmojiSet, trials: list[int]) -> str:
+    """As moedas das Hunter Trials completadas, em ordem ("" sem nenhuma)."""
+
+    from bisbo.hunting import rules
+
+    marks = []
+    for number in trials:
+        spec = rules.TRIALS.get(number)
+        if spec is not None:
+            marks.append(icons.icon(ic.badge(spec.badge)) or f"Trial {number}")
+    return " ".join(marks)
+
+
+def badges_line(texts: Texts, icons: EmojiSet, trials: list[int]) -> str:
+    """Linha "Insígnias:" da ficha de caçador ("" sem nenhuma)."""
+
+    marks = badge_marks(icons, trials)
+    return texts.get("hunt.trial.badges", lista=marks) if marks else ""
+
+
 def stat_icon(texts: Texts, icons: EmojiSet, stat: str) -> str:
     """Ícone de Poder, vida ou defesa (stat = power, hp, defense); sem o emoji, o da reserva."""
 

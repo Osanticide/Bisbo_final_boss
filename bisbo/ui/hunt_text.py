@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisbo.hunting import rules
 from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.emojis import EmojiSet
 from bisbo.hunting.engine.model import Event
@@ -71,7 +72,9 @@ def _hp(texts: Texts, hp: int, max_hp: int, icons: EmojiSet = NO_ICONS, side: st
 def header_lines(texts: Texts, catalog: HuntingCatalog, s: HuntSession, mention: str, icons: EmojiSet = NO_ICONS) -> str:
     m = s.combat.monster
     emoji = icons.monster(m.key, s.region)
+    trial = [texts.get("hunt.trial.fight", n=s.trial.number, luta=s.trial.stage + 1)] if s.trial else []
     return "\n".join([
+        *trial,
         texts.get(
             "hunt.screen.header",
             mapa=catalog.maps[s.map_key].name,
@@ -452,6 +455,14 @@ def summary_blocks(
         blocks[0] += "\n" + t(
             "hunt.promotion.lost", icone=ht.icon_prefix(icons.icon(ic.SELL)), devolvido=f"{ht.thousands(outcome.refund)} CP"
         )
+    trial = getattr(outcome, "trial", None)
+    if trial is not None and trial.grade is not None:
+        blocks[0] += "\n" + t(
+            "hunt.trial.fight_grade", icone=ht.icon_prefix(icons.icon(ic.badge(rules.TRIALS[trial.number].badge))),
+            n=trial.number, luta=trial.stage + 1, nota=ic.grade_stars(icons, trial.grade),
+        )
+    elif trial is not None and trial.state == "perdida":
+        blocks[0] += "\n" + t("hunt.trial.lost", n=trial.number, luta=trial.stage + 1)
     if getattr(outcome, "investigation_unlocked", False):
         blocks[0] += "\n" + t(
             "hunt.investigation.unlocked_now",
@@ -478,8 +489,11 @@ def summary_blocks(
         ]
         if outcome.levels_gained:
             xp.append(t("hunt.summary.level_up", nivel=outcome.level, icone=ht.icon_prefix(icons.icon(ic.UPGRADE))))
-        xp.append(t("hunt.summary.social_xp", xp=ht.thousands(outcome.social_xp)))
+        bonus_profile = trial.bonus_profile_xp if trial is not None else 0
+        xp.append(t("hunt.summary.social_xp", xp=ht.thousands(outcome.social_xp - bonus_profile)))
         blocks.append("\n".join(xp))
+    if trial is not None and trial.state == "completa":
+        blocks.append(trial_complete_block(texts, catalog, s, trial, icons))
     foot = []
     if outcome.items_used:
         used = [(key, qty) for key, qty in sorted(outcome.items_used.items()) if key in catalog.items]
@@ -488,6 +502,39 @@ def summary_blocks(
         foot.append(t("hunt.summary.items_used", itens=items))
     if outcome.cooldown_until is not None:
         foot.append(t("hunt.summary.cooldown", quando=f"<t:{int(outcome.cooldown_until.timestamp())}:R>"))
-    foot.append(t("hunt.summary.closing", quando=f"<t:{close_at}:R>"))
-    blocks.append("\n".join(foot))
+    if close_at:  # no intervalo da trial a thread não fecha
+        foot.append(t("hunt.summary.closing", quando=f"<t:{close_at}:R>"))
+    if foot:
+        blocks.append("\n".join(foot))
     return blocks
+
+
+def trial_complete_block(texts: Texts, catalog: HuntingCatalog, s: HuntSession, trial, icons: EmojiSet = NO_ICONS) -> str:
+    """O bloco da Hunter Trial completada: nota, notas por luta, recompensas e a insígnia."""
+
+    t = texts.get
+    spec = rules.TRIALS[trial.number]
+    badge = icons.icon(ic.badge(spec.badge))
+    lines = [
+        t("hunt.trial.complete_title", icone=ht.icon_prefix(badge), n=trial.number),
+        t("hunt.trial.complete_grade", nota=ic.grade_stars(icons, trial.final_grade), turnos=trial.turns_total),
+    ]
+    for i, (key, grade) in enumerate(zip(spec.monsters, trial.grades, strict=False)):
+        lines.append(t("hunt.trial.complete_fight", luta=i + 1, monstro=catalog.monsters[key].name,
+                       nota=ic.grade_stars(icons, grade)))
+    if trial.record:
+        lines.append(t("hunt.trial.record"))
+    if trial.first:
+        lines.append(t("hunt.trial.badge", insignia=badge or f"Trial {trial.number}"))
+    lines.append(t("hunt.trial.rewards_title"))
+    if trial.cp:
+        lines.append(t("hunt.trial.reward_cp", cp=f"{ht.thousands(trial.cp)} CP"))
+    if trial.bonus_hunter_xp:
+        lines.append(t("hunt.trial.reward_hunter_xp", xp=ht.thousands(trial.bonus_hunter_xp)))
+    if trial.bonus_profile_xp:
+        lines.append(t("hunt.trial.reward_profile_xp", xp=ht.thousands(trial.bonus_profile_xp)))
+    if trial.bonus_drops:
+        lines.append(t("hunt.trial.reward_drops"))
+        drops = sorted(trial.bonus_drops.items(), key=lambda kv: (catalog.materials[kv[0]].level, kv[0]))
+        lines += [summary_drop(texts, catalog, s.region, key, qty, icons) for key, qty in drops]
+    return "\n".join(lines)

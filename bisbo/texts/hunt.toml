@@ -10,6 +10,8 @@ thread = "{monstro} · {nome}"
 # Nome da thread da missão de promoção. Campos: {monstro}, {nome}
 thread_promotion = "Promoção · {monstro} · {nome}"
 thread_investigation = "Investigação · {monstro} · {nome}"
+# Campos: {n}, {nome}
+thread_trial = "Hunter Trial {n} · {nome}"
 # Comando de teste. Campos: {membro}, {regiao}, {tier}
 tier_set = "{membro} agora tem o {regiao} liberado até o **{tier}**."
 
@@ -282,6 +284,82 @@ unlocked_now = "{icone}**Investigação liberada:** {monstro}, {tier}. Use `/hun
 # Autocompletar do monstro. Campos: {monstro}, {tiers}
 choice = "{monstro} ({tiers})"
 
+[trial]
+# /hunt trial (só para quem usou). Campo: {icone}
+title = "## {icone}Hunter Trials"
+intro = "4 lutas seguidas contra monstros fixos. A vida e a bolsa passam de uma luta para a outra: entre elas você só recupera parte da vida, e os itens não voltam. Quem completa ganha uma insígnia."
+# Nome de cada trial. Campos: {icone} (insígnia), {n}, {tiers}
+name = "### {icone}Hunter Trial {n} · {tiers}"
+# Campos: {a}, {b}
+tiers = "tiers {a}–{b}"
+# Campo: {tier}
+locked = "-# Libera quando o Wilds chegar ao **{tier}**."
+open = "-# Liberada."
+# Campos: {vezes}, {nota}, {turnos}
+done = "-# Completada {vezes}× · recorde: {nota} em {turnos} turnos."
+# Campo: {lista} (os 4 monstros com as estrelas)
+monsters = "{lista}"
+# Campos: {preco}, {volta}
+price = "Preço: **{preco}** · na primeira vez: insígnia e **{volta}** de volta, mais bônus de XP e materiais."
+# Campos: {preco}, {volta}
+price_again = "Preço: **{preco}** · ao completar de novo: **{volta}** de volta, bônus de XP e materiais."
+# Botão. Campo: {n}
+start = "Começar Trial {n}"
+note = "-# Derrota, desistência ou 24 h sem continuar no intervalo encerram a trial, sem devolução. Curas no intervalo: 45%, 40% e 30% da vida."
+# Resposta quando a trial começa. Campos: {thread}, {custo}
+started = "Sua Hunter Trial começou ({custo} pagos): {thread}"
+# Linha no alto da tela da luta. Campos: {n}, {luta}
+fight = "-# **Hunter Trial {n}** · luta {luta}/4"
+giveup_confirm = "-# Desistir agora **cancela a Hunter Trial inteira**, sem devolução. Clique de novo para confirmar."
+# Linha no resumo de cada luta. Campos: {icone}, {n}, {luta}, {nota}
+fight_grade = "{icone}**Hunter Trial {n}** · luta {luta}/4 · nota {nota}"
+# Campos: {n}, {luta}
+lost = "A **Hunter Trial {n}** acabou na luta {luta}/4. Sem devolução."
+# A trial acabou no intervalo (desistência ou 24 h parada). Campos: {n}, {luta} (a última vencida)
+lost_break = "A **Hunter Trial {n}** acabou no intervalo, depois da luta {luta}/4. Sem devolução."
+# Bloco da trial completada. Campos: {icone}, {n}
+complete_title = "## {icone}Hunter Trial {n} completada!"
+# Campos: {nota}, {turnos}
+complete_grade = "Nota da trial: {nota} · {turnos} turnos no total"
+# Uma linha por luta. Campos: {luta}, {monstro}, {nota}
+complete_fight = "-# Luta {luta} · {monstro} · {nota}"
+record = "**Novo recorde nesta trial!**"
+# Campo: {insignia}
+badge = "Insígnia conquistada: {insignia}"
+rewards_title = "**Recompensas da trial**"
+# Campo: {cp}
+reward_cp = "+{cp} na carteira"
+# Campo: {xp}
+reward_hunter_xp = "+{xp} de XP de caçador (bônus)"
+# Campo: {xp}
+reward_profile_xp = "+{xp} de XP de perfil (bônus)"
+reward_drops = "Materiais extras:"
+# Intervalo (mensagem com a imagem). Campos: {icone}, {n}
+break_title = "## {icone}Intervalo · Hunter Trial {n}"
+# Campos: {luta}, {nota}, {cura}, {monstro}, {estrelas}
+break_text = "Luta {luta}/4 vencida com nota {nota}. Você recuperou **{cura}** de vida.\nPróxima: **{monstro}** {estrelas}."
+# Campo: {prazo}
+break_hint = "-# A bolsa não é reabastecida. Sem continuar, a trial expira {prazo}."
+break_next = "Próxima luta"
+break_giveup = "Desistir da trial"
+break_giveup_confirm = "Confirmar: cancelar a trial"
+break_confirm = "-# Desistir agora **cancela a Hunter Trial inteira**, sem devolução."
+break_gone = "-# A trial acabou aqui."
+# Textos da imagem do intervalo.
+card_title = "Hunter Trial {n} · intervalo"
+card_now = "Vida para a próxima luta (com a cura do intervalo)"
+# {vida} fica literal: a imagem troca pelo número.
+card_start = "Começou a trial com {{vida}} de vida"
+card_bag = "Bolsa (sem reposição)"
+card_bag_empty = "Bolsa vazia"
+card_progress = "Progresso"
+card_grade = "Nota da última luta"
+card_next = "Próxima luta"
+# Anúncio no canal de caçada (só na primeira vez). Campos: {icone}, {membro}, {n}, {nota}
+announce = "{icone}{membro} completou a **Hunter Trial {n}** com nota {nota} e ganhou a insígnia!"
+# Linha nas fichas (caçador e perfil). Campo: {lista}
+badges = "Insígnias: {lista}"
+
 [history]
 title = "## Histórico de caçadas"
 recent = "Últimas caçadas"
@@ -350,6 +428,10 @@ investigation_locked = "Essa investigação ainda não está liberada. Vença es
 # Campos: {preco}, {faltam}
 investigation_cp = "A investigação custa **{preco}**. Faltam **{faltam}** (carteira e banco juntos)."
 investigation_unknown = "Escolha um monstro e um tier da lista do autocompletar."
+# Campo: {tier}
+trial_locked = "Essa Hunter Trial libera quando o Wilds chegar ao **tier {tier}**."
+# Campos: {preco}, {faltam}
+trial_cp = "A Hunter Trial custa **{preco}**. Faltam **{faltam}** (carteira e banco juntos)."
 hunt_active = "Você já tem uma caçada em andamento. Termine-a ou use `/hunt continue`."
 # Campo: {tier}
 tier_locked = "Você ainda não liberou o tier {tier} nesta região."
