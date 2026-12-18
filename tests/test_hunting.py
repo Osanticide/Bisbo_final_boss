@@ -237,6 +237,45 @@ class FakeRepository:
     async def add_bot_stock(self, connection, **row):
         self.bot_stock.append(row)
 
+    def _stock_time(self, row):
+        from datetime import datetime, timezone
+
+        return row.get("created_at") or datetime.now(timezone.utc)
+
+    async def purge_bot_stock(self, before):
+        kept = [r for r in self.bot_stock if self._stock_time(r) >= before]
+        removed, self.bot_stock[:] = len(self.bot_stock) - len(kept), kept
+        return removed
+
+    async def bot_stock_totals(self, since):
+        groups = {}
+        for r in self.bot_stock:
+            if self._stock_time(r) >= since:
+                key = (r["kind"], r["item_key"], r["rank"], r["unit_paid"])
+                groups[key] = groups.get(key, 0) + r["quantity"]
+        return [
+            {"kind": k, "item_key": i, "rank": rk, "unit_paid": p, "quantity": q}
+            for (k, i, rk, p), q in groups.items()
+        ]
+
+    async def take_bot_stock(self, connection, *, kind, item_key, rank, unit_paid, quantity, since):
+        # Sem transação de verdade aqui: se não há o bastante, não mexe (o banco desfaria).
+        rows = [r for r in self.bot_stock if (r["kind"], r["item_key"], r["rank"], r["unit_paid"]) == (kind, item_key, rank, unit_paid)]
+        available = sum(r["quantity"] for r in rows if self._stock_time(r) >= since)
+        if available < quantity:
+            return available
+        taken = 0
+        for r in list(self.bot_stock):
+            same = (r["kind"], r["item_key"], r["rank"], r["unit_paid"]) == (kind, item_key, rank, unit_paid)
+            if taken >= quantity or not same or self._stock_time(r) < since:
+                continue
+            use = min(r["quantity"], quantity - taken)
+            r["quantity"] -= use
+            if r["quantity"] == 0:
+                self.bot_stock.remove(r)
+            taken += use
+        return taken
+
     async def hunted_tiers(self, user_id):
         out = {}
         for (uid, _region, monster, tier), (wins, _losses) in self.counts.items():
@@ -449,7 +488,8 @@ def test_inventario_agrupa_e_ordena(service):
     assert rest[0].damage > rest[1].damage and rest[1].count == 2
 
     entries = ht.equipment_entries(TEXTS, lines)
-    assert entries[0].option is None and "✅ equipado" in entries[0].text
+    assert entries[0].option is None and entries[0].text.endswith(" · equipado")
+    assert "<:mh_hud_ui_check:1> equipado" in ht.equipment_entries(TEXTS, lines, _icons())[0].text
     assert " ×2 " in entries[3].text and "⚔️ 300" in entries[3].text
     assert "❤️" in entries[4].text and entries[4].option is not None
 
@@ -479,8 +519,8 @@ def test_ficha_completa(service):
     assert "**Poder 210**" in parts.weapon and "estilo Bloqueio" in parts.weapon
     assert "dano base" not in parts.weapon.casefold()
     assert "Ainda nenhuma caçada" in parts.history
-    assert parts.bag == "👜 Bolsa: 4 Potion"
-    assert parts.hint == "-# 📖 Como a Charge Blade funciona: `/weapon guide`"
+    assert parts.bag == "Bolsa: 4 Potion"
+    assert parts.hint == "-# Como a Charge Blade funciona: `/weapon guide`"
 
     # Ficha de outra pessoa: sem a bolsa.
     assert ht.sheet_parts(TEXTS, sheet, "Ana", own=False).bag == ""
@@ -613,7 +653,7 @@ def test_todos_os_icones_existem():
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
         assert len(spec.name) <= 32
-    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 62}
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 70}
     assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 
@@ -657,6 +697,50 @@ def test_sincroniza_emojis(tmp_path):
     assert result.icon("phial") == "<:mh_hud_phial:2>" and result.icon("crit", "*") == "*"
     assert client.created == ["mh_wilds_rathalos", "mh_wpn_bow", "mh_hud_phial"]
     assert client.deleted == ["mh_rathalos"]  # o formato antigo sai
+    assert set(result.hashes) == {"mh_wilds_rathalos", "mh_wpn_bow", "mh_hud_phial"}
+
+
+def test_emoji_de_png_trocado_e_recriado(tmp_path):
+    from bisbo.hunting.emojis import build_specs, file_hash, sync_emojis
+
+    (tmp_path / "weapon_icons").mkdir()
+    for name in ("bow", "lance", "gunlance"):
+        (tmp_path / "weapon_icons" / f"{name}.png").write_bytes(f"novo {name}".encode())
+
+    class Emoji:
+        def __init__(self, name, client):
+            self.name, self.client = name, client
+
+        def __str__(self):
+            return f"<:{self.name}:1>"
+
+        async def delete(self):
+            self.client.deleted.append(self.name)
+
+    class Client:
+        def __init__(self):
+            self.created, self.deleted = [], []
+
+        async def fetch_application_emojis(self):
+            return [Emoji(f"mh_wpn_{n}", self) for n in ("bow", "lance", "gunlance")]
+
+        async def create_application_emoji(self, *, name, image):
+            self.created.append(name)
+            return Emoji(name, self)
+
+    specs = build_specs({}, ["bow", "lance", "gunlance"], tmp_path)
+    known = {"mh_wpn_bow": file_hash(b"novo bow"), "mh_wpn_lance": "hash velho"}
+    client = Client()
+    result = run(sync_emojis(client, specs, known=known))
+    # bow: mesmo PNG, fica; lance: PNG mudou, recria; gunlance: sem hash, mas está na lista de forçados
+    assert client.deleted == ["mh_wpn_lance", "mh_wpn_gunlance"]
+    assert client.created == ["mh_wpn_lance", "mh_wpn_gunlance"]
+    assert result.hashes["mh_wpn_lance"] == file_hash(b"novo lance")
+
+    # Na próxima vez, com os hashes guardados, nada muda.
+    client = Client()
+    run(sync_emojis(client, specs, known=result.hashes))
+    assert client.deleted == [] and client.created == []
 
 
 def test_canal_de_cacada_no_env(monkeypatch, tmp_path):
@@ -720,7 +804,8 @@ def test_ficha_com_emojis(service):
     assert "<:mh_hud_stat_hp:1> **" in parts.armor and "<:mh_hud_stat_def:1> **" in parts.armor
     assert "resiste a <:mh_hud_el_water:1> água" in parts.armor
     assert parts.stats.startswith("<:mh_hud_stat_hp:1> Vida total")
-    assert parts.bag == "👜 Bolsa: <:mh_hud_item_potion:1> 3"
+    assert parts.bag == "<:mh_hud_act_item:1> Bolsa: <:mh_hud_item_potion:1> 3"
+    assert parts.hint.startswith("-# <:mh_hud_ui_book:1> Como a")
 
     # Sem os emojis, a reserva do [icons] e a barra de texto.
     plain = ht.sheet_parts(TEXTS, run(service.sheet(1)), "Ana", own=True)
@@ -779,5 +864,9 @@ def test_equipar_mostra_os_icones(service):
 def test_guia_e_criacao_com_o_icone_da_arma():
     es = _icons()
     header, _ = ht.guide_page(TEXTS, CATALOG.weapon_types["hammer"], "overview", es)
-    assert header.startswith("## 📖 <:mh_wpn_hammer:1> Hammer")
+    assert header.startswith("## <:mh_wpn_hammer:1> Hammer")
+    _, body = ht.guide_page(TEXTS, CATALOG.weapon_types["hammer"], "overview", es)
+    assert "✅" not in body and "❌" not in body and "<:mh_hud_ui_check:1>" in body
+    _, plain = ht.guide_page(TEXTS, CATALOG.weapon_types["hammer"], "overview")
+    assert "✅" not in plain and "• " in plain
     assert ht.chosen_weapon(TEXTS, CATALOG, "hammer", es).strip().startswith("<:mh_wpn_hammer:1> **")

@@ -50,7 +50,7 @@ weapon_short_starter = "inicial"
 
 # /hunter profile create: tela de seleção da arma inicial.
 [create]
-title = "## 🏹 Ficha de caçador"
+title = "## Ficha de caçador"
 # Campo: {armadura}
 description = """
 Escolha a sua **arma inicial** entre os 14 tipos. Você também recebe a armadura **{armadura}**.
@@ -68,7 +68,7 @@ cancel = "Cancelar"
 cancelled = "Criação cancelada. Use `/hunter profile create` quando quiser."
 expired = "O tempo acabou. Use `/hunter profile create` de novo."
 # Linha que abre a ficha pública depois de criar. Campos: {membro}, {nome}, {arma}
-created = "🎉 {membro} agora é caçador, com **{arma}**!"
+created = "{membro} agora é caçador, com **{arma}**!"
 # Estilos de evasão (como aparecem no menu).
 style_Bloqueio = "Bloqueio"
 style_Esquiva = "Esquiva"
@@ -121,24 +121,26 @@ history_empty = "Ainda nenhuma caçada. O histórico começa na primeira."
 history_line = "Caçadas: {cacadas} · vitórias: {vitorias}"
 # Complemento com o monstro mais caçado. Campos: {icone} (emoji e espaço, ou vazio), {monstro}, {n}
 history_top = " · mais caçado: {icone}{monstro} ({n})"
-# Resumo da bolsa (só na própria ficha). Campo: {itens}
-bag = "👜 Bolsa: {itens}"
-bag_empty = "👜 Bolsa vazia"
+# Resumo da bolsa (só na própria ficha). Campos: {icone} (desenho da bolsa e espaço, ou vazio), {itens}
+bag = "{icone}Bolsa: {itens}"
+bag_empty = "{icone}Bolsa vazia"
 # Um item no resumo. Campos: {quantidade}, {nome}
 bag_item = "{quantidade} {nome}"
 # O mesmo, com o desenho do item. Campos: {icone}, {quantidade}
 bag_item_icon = "{icone} {quantidade}"
 bag_separator = " · "
-# Aviso do guia. Campo: {arma} (tipo da arma, em inglês)
-guide_hint = "-# 📖 Como a {arma} funciona: `/weapon guide`"
+# Aviso do guia. Campos: {icone} (desenho do livro e espaço, ou vazio), {arma} (tipo da arma, em inglês)
+guide_hint = "-# {icone}Como a {arma} funciona: `/weapon guide`"
 # Botões da própria ficha (só o dono usa; o que abrem aparece só para ele).
-button_inventory = "🎒 Inventário"
-button_bag = "👜 Bolsa"
-button_guide = "📖 Guia da arma"
+# O desenho de cada botão vem dos emojis do bot (mochila, bolsa, livro).
+button_inventory = "Inventário"
+button_bag = "Bolsa"
+button_guide = "Guia da arma"
 
 # /hunter inventory (só quem usou vê). 10 linhas por página.
 [inventory]
-title = "## 🎒 Inventário"
+# Campo: {icone} (desenho da mochila e espaço, ou vazio)
+title = "## {icone}Inventário"
 # Abas. Campo: {quantidade}
 tab_weapons = "Armas ({quantidade})"
 tab_armors = "Armaduras ({quantidade})"
@@ -151,7 +153,8 @@ line_weapon = "{nome}{quantidade} · {detalhe} · {icone_poder} {dano}{atributo}
 line_armor = "{nome}{quantidade} · {detalhe} · {icone_vida} {vida} · {icone_defesa} {defesa}{equipado}"
 # Campo: {quantidade}
 count = " ×{quantidade}"
-equipped_mark = " · ✅ equipado"
+# Campo: {icone} (desenho do visto e espaço, ou vazio)
+equipped_mark = " · {icone}equipado"
 # Campo: {atributo}
 attribute = " · {atributo}"
 # Material sem os ícones. Campos: {nome} (já formatado), {quantidade}, {monstro}, {rank}, {nivel}
@@ -170,14 +173,14 @@ empty_items = "Nenhum item ainda. A loja do `/camp` vende."
 page = "-# Página {pagina} de {paginas}"
 # Menu de equipar (armas ou armaduras da página que não estão equipadas).
 equip_placeholder = "Equipar…"
-# Descrição de cada opção. Campos: {detalhe}, {dano}, {vida}, {defesa}
-option_weapon = "{detalhe} · ⚔️ {dano}"
-option_armor = "{detalhe} · ❤️ {vida} · 🛡️ {defesa}"
+# Descrição de cada opção (o Discord não mostra emojis do bot aqui). Campos: {detalhe}, {dano}, {vida}, {defesa}
+option_weapon = "{detalhe} · Poder {dano}"
+option_armor = "{detalhe} · Vida {vida} · Defesa {defesa}"
 
 # Equipar (/hunter equip e o menu do inventário).
 [equip]
-# Campo: {nome} (já formatado), {detalhe}
-done = "✅ Equipado: {nome} ({detalhe})."
+# Campos: {icone} (desenho do visto e espaço, ou vazio), {nome} (já formatado), {detalhe}
+done = "{icone}Equipado: {nome} ({detalhe})."
 # Comparação antes e depois; só aparecem as linhas que mudaram. Campos: {antes}, {depois}, {icone}
 compare_damage = "{icone} Poder {antes} → **{depois}**"
 compare_hp = "{icone} Vida {antes} → **{depois}**"
@@ -185,15 +188,17 @@ compare_defense = "{icone} A defesa reduz {antes}% → **{depois}%** do dano fí
 
 # /hunter bag (só quem usou vê).
 [bag]
-title = "## 👜 Bolsa"
+# Campo: {icone} (desenho da bolsa e espaço, ou vazio)
+title = "## {icone}Bolsa"
 description = "-# Antes de caçar, a bolsa é preenchida com o que houver no estoque: o que faltar não é reposto."
 empty = "A bolsa está vazia. Escolha um item no menu abaixo ou use `/hunter bag add`."
 # Campos: {nome}, {quantidade}, {limite}, {estoque}, {icone} (desenho do item e espaço, ou vazio),
-# {marcas} (a quantidade em marcadores e espaço, ou vazio)
+# {marcas} (a quantidade em marcadores e espaço, ou vazio), {aviso} (desenho do aviso e espaço, ou vazio)
 line = "{icone}**{nome}** {marcas}{quantidade}/{limite} · estoque {estoque}"
-line_short = "{icone}**{nome}** {marcas}{quantidade}/{limite} · estoque {estoque} ⚠️ não cobre a bolsa"
-added = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
-removed = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
+line_short = "{icone}**{nome}** {marcas}{quantidade}/{limite} · estoque {estoque} · {aviso}não cobre a bolsa"
+# Campos: {icone} (desenho do item e espaço, ou vazio), {nome}, {quantidade}, {limite}, {estoque}
+added = "{icone}**{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
+removed = "{icone}**{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
 # Sugestão do campo item. Campos: {nome}, {limite}
 choice = "{nome} (até {limite})"
 # Painel.
@@ -211,7 +216,7 @@ button_clear = "Tirar"
 # O conteúdo de cada arma fica em weapon_guide.toml.
 [guide]
 # Campos: {icone} (emoji do tipo e espaço, ou vazio), {arma}
-title = "## 📖 {icone}{arma}"
+title = "## {icone}{arma}"
 # Campos: {nome_pt}, {estilo}, {vida}, {resumo}
 subtitle = """
 -# {nome_pt} · estilo {estilo} · vida {vida}

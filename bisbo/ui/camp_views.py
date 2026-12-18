@@ -1,5 +1,5 @@
 """Telas do /camp (Components V2): o menu com a imagem do acampamento, a forja, a loja de
-itens e a venda ao bot.
+itens, a venda ao bot e a Loja do bot.
 
 Uma mensagem só (só quem usou vê): os botões trocam a tela no lugar. A imagem aparece
 só no menu; ao entrar na forja ela sai da mensagem, e volta com o Voltar.
@@ -14,6 +14,7 @@ import discord
 from bisbo.economy.models import Balance
 from bisbo.hunting.camp import (
     MAX_QUANTITY,
+    BotShopLine,
     CampService,
     ForgeMonster,
     ForgePlan,
@@ -24,6 +25,8 @@ from bisbo.hunting.emojis import ASSETS_DIR, EmojiSet
 from bisbo.hunting.service import HuntingError, HuntingService
 from bisbo.texts import Texts
 from bisbo.ui import camp_text as ct
+from bisbo.ui import hunting_text as ht
+from bisbo.ui import icons as ic
 from bisbo.ui.hunting_views import OwnedLayout, _container, _emoji
 from bisbo.ui.icons import item_icon
 
@@ -50,7 +53,8 @@ def error_text(texts: Texts, error: HuntingError) -> str:
 
 
 class CampView(OwnedLayout):
-    """O acampamento: menu (screen "menu"), forja ("forge"), loja de itens ("shop") e venda ("sell")."""
+    """O acampamento: menu ("menu"), forja ("forge"), loja de itens ("shop"), venda ("sell") e
+    Loja do bot ("bot_shop")."""
 
     def __init__(
         self,
@@ -91,20 +95,29 @@ class CampView(OwnedLayout):
         self.sell_lines: list[SellLine] = []
         self.sell_key: str | None = None
         self.sell_page = 0
+        # Loja do bot
+        self.bot_tab = "materials"
+        self.bot_lines: list[BotShopLine] = []
+        self.bot_key: str | None = None
+        self.bot_page = 0
         self._build()
 
     # --- desenho ---------------------------------------------------------------------------------
 
-    def _button(self, label: str, callback, *, style=discord.ButtonStyle.secondary, disabled=False, emoji=None):
-        button = discord.ui.Button(
-            label=label, style=style, disabled=disabled or self.expired, emoji=_emoji(emoji) if emoji else None
-        )
+    def _button(self, label: str, callback, *, style=discord.ButtonStyle.secondary, disabled=False, emoji=""):
+        button = discord.ui.Button(label=label, style=style, disabled=disabled or self.expired, emoji=_emoji(emoji))
         button.callback = callback  # type: ignore[method-assign]
         return button
 
     def _build(self) -> None:
         self.clear_items()
-        screens = {"menu": self._menu_items, "forge": self._forge_items, "shop": self._shop_items, "sell": self._sell_items}
+        screens = {
+            "menu": self._menu_items,
+            "forge": self._forge_items,
+            "shop": self._shop_items,
+            "sell": self._sell_items,
+            "bot_shop": self._bot_items,
+        }
         items = screens[self.screen]()
         if self.expired:
             items.append(discord.ui.TextDisplay(self.texts.get("camp.menu.expired")))
@@ -117,23 +130,24 @@ class CampView(OwnedLayout):
             items.append(discord.ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{BANNER_NAME}")))
         items.append(discord.ui.TextDisplay(f"{ct.balance_line(self.texts, self.icons, self.balance)}\n{t('camp.menu.prompt')}"))
 
-        soon = lambda key: t("camp.menu.soon", nome=t(key))
         labels = ct.padded(
             [
                 t("camp.menu.button_forge"),
                 t("camp.menu.button_shop"),
                 t("camp.menu.button_sell"),
-                soon("camp.menu.button_bot_shop"),
+                t("camp.menu.button_bot_shop"),
                 t("camp.menu.button_market"),
                 t("camp.menu.button_palicos"),
             ]
         )
+        icon = self.icons.icon
         buttons = [
-            self._button(labels[0], self._open_forge, style=discord.ButtonStyle.primary),
-            self._button(labels[1], self._open_shop),
-            self._button(labels[2], self._open_sell),
+            self._button(labels[0], self._open_forge, style=discord.ButtonStyle.primary, emoji=icon(ic.FORGE)),
+            self._button(labels[1], self._open_shop, emoji=icon(ic.SHOP)),
+            self._button(labels[2], self._open_sell, emoji=icon(ic.SELL)),
+            self._button(labels[3], self._open_bot_shop, emoji=icon(ic.BOT_SHOP)),
         ]
-        buttons += [self._button(label, self._noop, disabled=True) for label in labels[3:]]
+        buttons += [self._button(label, self._noop, disabled=True) for label in labels[4:]]
         for i in range(0, 6, 2):
             items.append(discord.ui.ActionRow(*buttons[i : i + 2]))
         return items
@@ -141,7 +155,10 @@ class CampView(OwnedLayout):
     def _forge_items(self) -> list[discord.ui.Item]:
         t = self.texts.get
         items: list[discord.ui.Item] = [
-            discord.ui.TextDisplay(f"{t('camp.forge.title')}\n{ct.balance_line(self.texts, self.icons, self.balance)}")
+            discord.ui.TextDisplay(
+                f"{t('camp.forge.title', icone=ht.title_icon(self.icons, ic.FORGE))}\n"
+                f"{ct.balance_line(self.texts, self.icons, self.balance)}"
+            )
         ]
         if self.notice:
             items.append(discord.ui.TextDisplay(self.notice))
@@ -239,9 +256,10 @@ class CampView(OwnedLayout):
         items.append(discord.ui.ActionRow(action, back))
         return items
 
-    def _head(self, title_key: str) -> list[discord.ui.Item]:
+    def _head(self, title_key: str, icon: str) -> list[discord.ui.Item]:
+        title = self.texts.get(title_key, icone=ht.title_icon(self.icons, icon))
         items: list[discord.ui.Item] = [
-            discord.ui.TextDisplay(f"{self.texts.get(title_key)}\n{ct.balance_line(self.texts, self.icons, self.balance)}")
+            discord.ui.TextDisplay(f"{title}\n{ct.balance_line(self.texts, self.icons, self.balance)}")
         ]
         if self.notice:
             items.append(discord.ui.TextDisplay(self.notice))
@@ -260,7 +278,7 @@ class CampView(OwnedLayout):
 
     def _shop_items(self) -> list[discord.ui.Item]:
         t = self.texts.get
-        items = self._head("camp.shop.title")
+        items = self._head("camp.shop.title", ic.SHOP)
         back = self._button(t("camp.menu.button_back"), self._back)
         items += [discord.ui.TextDisplay(ct.shop_list(self.texts, self.icons, self.shop)), discord.ui.Separator()]
         options = []
@@ -283,7 +301,7 @@ class CampView(OwnedLayout):
         total = line.price * self.quantity
         items += [
             self._quantity_row(MAX_QUANTITY, with_all=False),
-            discord.ui.TextDisplay(ct.shop_summary(self.texts, line, self.quantity, self.balance)),
+            discord.ui.TextDisplay(ct.shop_summary(self.texts, line, self.quantity, self.balance, self.icons)),
         ]
         buy = self._button(
             t("camp.shop.button", total=ct.cp(total)), self._buy, style=discord.ButtonStyle.success,
@@ -294,7 +312,7 @@ class CampView(OwnedLayout):
 
     def _sell_items(self) -> list[discord.ui.Item]:
         t = self.texts.get
-        items = self._head("camp.sell.title")
+        items = self._head("camp.sell.title", ic.SELL)
         back = self._button(t("camp.menu.button_back"), self._back)
         items.append(
             discord.ui.ActionRow(
@@ -351,6 +369,67 @@ class CampView(OwnedLayout):
         items.append(discord.ui.ActionRow(sell, back))
         return items
 
+    def _bot_items(self) -> list[discord.ui.Item]:
+        t = self.texts.get
+        items = self._head("camp.bot_shop.title", ic.BOT_SHOP)
+        items.append(discord.ui.TextDisplay(ct.bot_reset_line(self.texts, self.camp.bot_shop_reset())))
+        back = self._button(t("camp.menu.button_back"), self._back)
+        items.append(
+            discord.ui.ActionRow(
+                *[
+                    self._button(
+                        t(f"camp.bot_shop.{tab}"), self._set_bot_tab(tab),
+                        style=discord.ButtonStyle.primary if tab == self.bot_tab else discord.ButtonStyle.secondary,
+                    )
+                    for tab in ("materials", "equipment")
+                ]
+            )
+        )
+        if not self.bot_lines:
+            items += [discord.ui.TextDisplay(t("camp.bot_shop.empty")), discord.ui.ActionRow(back)]
+            return items
+
+        pages = max(1, -(-len(self.bot_lines) // OPTIONS_PER_PAGE))
+        self.bot_page = max(0, min(self.bot_page, pages - 1))
+        shown = self.bot_lines[self.bot_page * OPTIONS_PER_PAGE : (self.bot_page + 1) * OPTIONS_PER_PAGE]
+        options = []
+        for line in shown:
+            label, description = ct.bot_option(self.texts, self.camp.catalog, line)
+            options.append(
+                discord.SelectOption(
+                    label=label, value=line.key, description=description,
+                    emoji=_emoji(ct.sell_icon(self.icons, line)), default=line.key == self.bot_key,
+                )
+            )
+        select = discord.ui.Select(placeholder=t("camp.bot_shop.placeholder"), options=options, disabled=self.expired)
+        select.callback = self._select_bot(select)  # type: ignore[method-assign]
+        items.append(discord.ui.ActionRow(select))
+        if pages > 1:
+            items.append(discord.ui.TextDisplay(t("camp.bot_shop.page", pagina=self.bot_page + 1, paginas=pages)))
+            items.append(
+                discord.ui.ActionRow(
+                    self._button("◀", self._bot_page_step(-1), disabled=self.bot_page <= 0),
+                    self._button("▶", self._bot_page_step(1), disabled=self.bot_page >= pages - 1),
+                )
+            )
+
+        line = next((line for line in self.bot_lines if line.key == self.bot_key), None)
+        if line is None:
+            items += [discord.ui.TextDisplay(t("camp.bot_shop.pick")), discord.ui.ActionRow(back)]
+            return items
+        limit = min(line.available, MAX_QUANTITY)
+        total = line.unit_price * self.quantity
+        items += [
+            self._quantity_row(limit, with_all=True),
+            discord.ui.TextDisplay(ct.bot_summary(self.texts, line, self.quantity, self.balance, self.icons)),
+        ]
+        buy = self._button(
+            t("camp.bot_shop.button", total=ct.cp(total)), self._bot_buy, style=discord.ButtonStyle.success,
+            disabled=self.quantity <= 0 or self.balance.total < total,
+        )
+        items.append(discord.ui.ActionRow(buy, back))
+        return items
+
     # --- dados -----------------------------------------------------------------------------------
 
     async def _reload(self, *, mode: str | None = None) -> None:
@@ -383,6 +462,15 @@ class CampView(OwnedLayout):
             self.sell_key, self.quantity = None, 0
         else:
             self.quantity = min(self.quantity, line.have, MAX_QUANTITY)
+
+    async def _reload_bot(self) -> None:
+        self.balance = await self.camp.balance(self.owner_id)
+        self.bot_lines = await self.camp.bot_shop_lines(self.owner_id, self.bot_tab)
+        line = next((line for line in self.bot_lines if line.key == self.bot_key), None)
+        if line is None:
+            self.bot_key, self.quantity = None, 0
+        else:
+            self.quantity = min(self.quantity, line.available, MAX_QUANTITY)
 
     async def _show(self, interaction: discord.Interaction, *, attachments: list[discord.File] | None = None) -> None:
         self._build()
@@ -453,7 +541,7 @@ class CampView(OwnedLayout):
         except HuntingError as error:
             self.notice = error_text(self.texts, error)
         else:
-            self.notice, self.quantity = ct.shop_done(self.texts, result), 0
+            self.notice, self.quantity = ct.shop_done(self.texts, result, self.icons), 0
         await self._reload_shop()
         await self._show(interaction)
 
@@ -491,8 +579,54 @@ class CampView(OwnedLayout):
         except HuntingError as error:
             self.notice = error_text(self.texts, error)
         else:
-            self.notice, self.quantity = ct.sell_done(self.texts, result), 0
+            self.notice, self.quantity = ct.sell_done(self.texts, result, self.icons), 0
         await self._reload_sell()
+        await self._show(interaction)
+
+    async def _open_bot_shop(self, interaction: discord.Interaction) -> None:
+        self.screen, self.notice, self.quantity, self.bot_key, self.bot_page = "bot_shop", "", 0, None, 0
+        try:
+            await self._reload_bot()
+        except HuntingError as error:
+            self.notice = error_text(self.texts, error)
+        await self._show(interaction, attachments=[])
+
+    def _set_bot_tab(self, tab: str):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.bot_tab, self.bot_key, self.quantity, self.bot_page, self.notice = tab, None, 0, 0, ""
+            await self._reload_bot()
+            await self._show(interaction)
+
+        return callback
+
+    def _bot_page_step(self, step: int):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.bot_page += step
+            self.notice = ""
+            await self._show(interaction)
+
+        return callback
+
+    def _select_bot(self, select: discord.ui.Select):
+        async def callback(interaction: discord.Interaction) -> None:
+            if select.values[0] != self.bot_key:
+                self.bot_key, self.quantity = select.values[0], 0
+            self.notice = ""
+            await self._show(interaction)
+
+        return callback
+
+    async def _bot_buy(self, interaction: discord.Interaction) -> None:
+        if self.bot_key is None or self.quantity <= 0:
+            await interaction.response.defer()
+            return
+        try:
+            result = await self.camp.bot_shop_buy(self.owner_id, self.bot_key, self.quantity)
+        except HuntingError as error:
+            self.notice = error_text(self.texts, error)
+        else:
+            self.notice, self.quantity = ct.bot_done(self.texts, result, self.icons), 0
+        await self._reload_bot()
         await self._show(interaction)
 
     async def _back(self, interaction: discord.Interaction) -> None:
@@ -564,6 +698,6 @@ class CampView(OwnedLayout):
         except HuntingError as error:
             self.notice = error_text(self.texts, error)
         else:
-            self.notice = ct.done_message(self.texts, result.plan)
+            self.notice = ct.done_message(self.texts, result.plan, self.icons)
         await self._reload()
         await self._show(interaction)

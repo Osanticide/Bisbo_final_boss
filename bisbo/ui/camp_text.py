@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import datetime
 from decimal import Decimal
 
 from bisbo.economy.models import Balance
 from bisbo.economy.money import format_money
 from bisbo.hunting.camp import (
+    BotShopLine,
     ForgeMonster,
     ForgePlan,
     MaterialNeed,
@@ -103,15 +105,19 @@ def upgrade_names(plan: ForgePlan) -> tuple[str, str]:
 
 
 def entry_option(texts: Texts, catalog: HuntingCatalog, plan: ForgePlan) -> tuple[str, str]:
-    """(rótulo, descrição) de um item no menu da forja. ✅ = dá para fazer agora."""
+    """(rótulo, descrição) de um item no menu da forja; a descrição diz quando dá para fazer agora."""
 
-    mark = "✅ " if plan.can_forge else ""
     if plan.upgrade:
         before, after = upgrade_names(plan)
-        label = texts.get("camp.forge.option_upgrade", marca=mark, antes=before, depois=after)
+        label = texts.get("camp.forge.option_upgrade", antes=before, depois=after)
     else:
-        label = texts.get("camp.forge.option_craft", marca=mark, nome=plan.name, rank=plan.rank)
-    description = texts.get("camp.forge.option_description", tipo=type_name(texts, catalog, plan), custo=cp(plan.cost))
+        label = texts.get("camp.forge.option_craft", nome=plan.name, rank=plan.rank)
+    description = texts.get(
+        "camp.forge.option_description",
+        tipo=type_name(texts, catalog, plan),
+        custo=cp(plan.cost),
+        pronto=texts.get("camp.forge.ready") if plan.can_forge else "",
+    )
     return ht._cut(label), ht._cut(description)
 
 
@@ -134,6 +140,7 @@ def material_line(texts: Texts, icons: EmojiSet, plan: ForgePlan, need: Material
     key = "material_ok" if need.ok else "material_missing"
     return texts.get(
         f"camp.forge.{key}",
+        marca=ht.icon_prefix(icons.icon(ic.CHECK if need.ok else ic.CROSS)),
         icones=_material_icons(icons, plan, need),
         nome=need.name,
         tem=need.have,
@@ -142,7 +149,7 @@ def material_line(texts: Texts, icons: EmojiSet, plan: ForgePlan, need: Material
     )
 
 
-def cost_line(texts: Texts, plan: ForgePlan) -> str:
+def cost_line(texts: Texts, plan: ForgePlan, icons: EmojiSet = NO_ICONS) -> str:
     if not plan.enough_cp:
         key = "cost_missing"
     elif plan.from_bank == 0:
@@ -151,7 +158,9 @@ def cost_line(texts: Texts, plan: ForgePlan) -> str:
         key = "cost_bank"
     else:
         key = "cost_both"
-    return texts.get(f"camp.forge.{key}", custo=cp(plan.cost), faltam=cp(plan.missing_cp))
+    return texts.get(
+        f"camp.forge.{key}", custo=cp(plan.cost), faltam=cp(plan.missing_cp), marca=ht.icon_prefix(icons.icon(ic.CROSS))
+    )
 
 
 def recipe_text(texts: Texts, needs: Sequence[MaterialNeed]) -> str:
@@ -214,7 +223,7 @@ def card(texts: Texts, catalog: HuntingCatalog, plan: ForgePlan, icons: EmojiSet
         )
     lines = [title, *stats_lines(texts, icons, plan)]
     lines += [material_line(texts, icons, plan, need) for need in plan.materials]
-    lines.append(cost_line(texts, plan))
+    lines.append(cost_line(texts, plan, icons))
     if plan.upgrade:
         lines.append(
             texts.get(
@@ -232,11 +241,13 @@ def action_label(texts: Texts, plan: ForgePlan) -> str:
     return texts.get(f"camp.forge.{key}", custo=cp(plan.cost))
 
 
-def done_message(texts: Texts, plan: ForgePlan) -> str:
+def done_message(texts: Texts, plan: ForgePlan, icons: EmojiSet = NO_ICONS) -> str:
     if plan.upgrade:
         before, after = upgrade_names(plan)
-        return texts.get("camp.forge.done_upgrade", antes=before, depois=after)
-    return texts.get("camp.forge.done_craft", nome=plan.name, rank=plan.rank)
+        return texts.get(
+            "camp.forge.done_upgrade", icone=ht.icon_prefix(icons.icon(ic.UPGRADE)), antes=before, depois=after
+        )
+    return texts.get("camp.forge.done_craft", icone=ht.icon_prefix(icons.icon(ic.CHECK)), nome=plan.name, rank=plan.rank)
 
 
 # --- loja de itens -----------------------------------------------------------------------------
@@ -259,7 +270,7 @@ def shop_option(texts: Texts, line: ShopLine) -> tuple[str, str]:
     )
 
 
-def shop_summary(texts: Texts, line: ShopLine, quantity: int, balance: Balance) -> str:
+def shop_summary(texts: Texts, line: ShopLine, quantity: int, balance: Balance, icons: EmojiSet = NO_ICONS) -> str:
     """Total antes de comprar, o aviso de saldo curto e a nota do limite da bolsa."""
 
     if quantity <= 0:
@@ -270,14 +281,16 @@ def shop_summary(texts: Texts, line: ShopLine, quantity: int, balance: Balance) 
             texts.get("camp.shop.summary", quantidade=quantity, nome=line.name, total=cp(total), fica=line.have + quantity)
         ]
         if balance.total < total:
-            lines.append(texts.get("camp.shop.missing", faltam=cp(total - balance.total)))
+            lines.append(
+                texts.get("camp.shop.missing", icone=ht.icon_prefix(icons.icon(ic.CROSS)), faltam=cp(total - balance.total))
+            )
     lines.append(texts.get("camp.shop.note", limite=line.bag_limit, nome=line.name))
     return "\n".join(lines)
 
 
-def shop_done(texts: Texts, result: TradeResult) -> str:
+def shop_done(texts: Texts, result: TradeResult, icons: EmojiSet = NO_ICONS) -> str:
     return texts.get(
-        "camp.shop.done", quantidade=result.quantity, nome=result.name, total=cp(result.total), tem=result.have_after
+        "camp.shop.done", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=result.quantity, nome=result.name, total=cp(result.total), tem=result.have_after
     )
 
 
@@ -313,5 +326,48 @@ def sell_summary(texts: Texts, line: SellLine, quantity: int) -> str:
     return "\n".join([summary, *notes])
 
 
-def sell_done(texts: Texts, result: TradeResult) -> str:
-    return texts.get("camp.sell.done", quantidade=result.quantity, nome=result.name, total=cp(result.total))
+def sell_done(texts: Texts, result: TradeResult, icons: EmojiSet = NO_ICONS) -> str:
+    return texts.get(
+        "camp.sell.done", icone=ht.icon_prefix(icons.icon(ic.SELL)), quantidade=result.quantity, nome=result.name,
+        total=cp(result.total),
+    )
+
+
+# --- Loja do bot -------------------------------------------------------------------------------
+
+
+def bot_reset_line(texts: Texts, reset: datetime) -> str:
+    return texts.get("camp.bot_shop.reset", quando=f"<t:{int(reset.timestamp())}:R>")
+
+
+def bot_option(texts: Texts, catalog: HuntingCatalog, line: BotShopLine) -> tuple[str, str]:
+    price = cp(line.unit_price)
+    if line.kind == "material":
+        label = texts.get("camp.bot_shop.option_material", nome=line.name, disponivel=line.available, rank=0)
+        description = texts.get("camp.bot_shop.option_material_description", preco=price, nivel=line.level, tipo="")
+    else:
+        label = texts.get("camp.bot_shop.option_equipment", nome=line.name, disponivel=line.available, rank=line.rank)
+        kind = catalog.weapon_types[line.type_key].name if line.kind == "weapon" else texts.get("camp.forge.armor_type")
+        description = texts.get("camp.bot_shop.option_equipment_description", preco=price, nivel=0, tipo=kind)
+    return ht._cut(label), ht._cut(description)
+
+
+def bot_summary(texts: Texts, line: BotShopLine, quantity: int, balance: Balance, icons: EmojiSet = NO_ICONS) -> str:
+    note = texts.get("camp.bot_shop.note")
+    if quantity <= 0:
+        return "\n".join([texts.get("camp.bot_shop.pick_quantity"), note])
+    total = line.unit_price * quantity
+    lines = [texts.get("camp.bot_shop.summary", quantidade=quantity, nome=line.name, total=cp(total))]
+    if balance.total < total:
+        lines.append(
+            texts.get("camp.bot_shop.missing", icone=ht.icon_prefix(icons.icon(ic.CROSS)), faltam=cp(total - balance.total))
+        )
+    lines.append(note)
+    return "\n".join(lines)
+
+
+def bot_done(texts: Texts, result: TradeResult, icons: EmojiSet = NO_ICONS) -> str:
+    return texts.get(
+        "camp.bot_shop.done", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=result.quantity,
+        nome=result.name, total=cp(result.total),
+    )

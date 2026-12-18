@@ -4,7 +4,7 @@ Estilo: formas chapadas com contorno escuro grosso, para ler bem a 22 px no
 Discord, no tema escuro e no claro. Desenha a 512 px e reduz (antisserrilhado).
 
 Uso (na raiz do repositório):  python ferramentas/hud/draw_icons.py bisbo/assets/hud_icons
-Mudou um ícone? Apague o emoji mh_hud_<nome> no Developer Portal e ligue o bot de novo.
+Mudou um ícone? Ao ligar, o bot nota que o PNG mudou e recria o emoji sozinho.
 """
 
 from __future__ import annotations
@@ -619,5 +619,121 @@ cp_coin()
 stat_hp()
 stat_def()
 stat_power()
+
+# --- ícones das telas (no lugar dos emojis do sistema) -------------------------------------------
+# A bolsa usa o mesmo desenho do botão Item da caçada (act_item); a venda usa a moeda (cp_coin).
+
+
+def ui_backpack():
+    """Inventário: mochila de couro com bolso e alças."""
+    img, d = new()
+    d.arc([176, 40, 336, 200], 180, 360, fill=OL, width=56)
+    d.arc([176, 40, 336, 200], 180, 360, fill="#6b4a2e", width=26)
+    rrect(d, [96, 120, 416, 470], 90, "#8a5a36")
+    rrect(d, [96, 120, 416, 250], 80, "#a8714a")
+    rrect(d, [150, 290, 362, 430], 40, "#6b4a2e")
+    rrect(d, [150, 290, 362, 340], 24, "#7d5636")
+    circle(d, 256, 250, 26, "#e8b931")
+    shine(d, [150, 150, 250, 184], 17, 55)
+    save(img, "ui_backpack")
+
+
+def ui_book():
+    """Guia: livro aberto."""
+    img, d = new()
+    poly(d, [(256, 140), (440, 100), (440, 400), (256, 440)], "#eef0f3")
+    poly(d, [(256, 140), (72, 100), (72, 400), (256, 440)], "#dfe3ea")
+    for i in range(3):
+        y = 190 + i * 62
+        d.line([(110, y - 8), (220, y + 14)], fill="#9aa3ad", width=16)
+        d.line([(292, y + 14), (402, y - 8)], fill="#9aa3ad", width=16)
+    d.line([(256, 140), (256, 440)], fill=OL, width=W)
+    poly(d, [(330, 112), (380, 102), (380, 230), (355, 208), (330, 230)], "#e5533d", width=16)
+    save(img, "ui_book")
+
+
+def ui_check():
+    img, d = new()
+    circle(d, 256, 256, 200, "#3fbf5f")
+    pts = [(150, 262), (226, 338), (370, 186)]
+    d.line(pts, fill=OL, width=86, joint="curve")
+    d.line(pts, fill="#ffffff", width=50, joint="curve")
+    for x, y in (pts[0], pts[-1]):
+        d.ellipse([x - 25, y - 25, x + 25, y + 25], fill="#ffffff")
+    save(img, "ui_check")
+
+
+def ui_cross():
+    img, d = new()
+    circle(d, 256, 256, 200, "#e5384f")
+    lines = (((176, 176), (336, 336)), ((336, 176), (176, 336)))
+    for a, b in lines:  # os contornos primeiro, para o branco ficar por cima no cruzamento
+        d.line([a, b], fill=OL, width=86)
+    for a, b in lines:
+        d.line([a, b], fill="#ffffff", width=50)
+    save(img, "ui_cross")
+
+
+def ui_warning():
+    img, d = new()
+    poly(d, [(256, 60), (470, 440), (42, 440)], "#f0a42c")
+    rrect(d, [232, 170, 280, 330], 22, OL, outline=OL, width=1)
+    circle(d, 256, 384, 28, OL, outline=OL, width=1)
+    save(img, "ui_warning")
+
+
+def ui_forge():
+    """Forja: martelo sobre a bigorna, com faíscas."""
+    img, d = new()
+    poly(d, [(80, 300), (432, 300), (400, 360), (330, 360), (360, 440), (152, 440), (182, 360), (112, 360)], "#6d7480")
+    d.polygon([(96, 306), (420, 306), (406, 330), (106, 330)], fill="#9aa3ad")
+    poly(d, [(250, 90), (290, 110), (150, 300), (110, 280)], "#8a5a36")  # cabo
+    poly(d, [(220, 60), (380, 140), (340, 220), (180, 140)], "#c0c4cc")  # cabeça
+    d.polygon([(226, 74), (370, 146), (358, 170), (214, 98)], fill="#eef0f3")
+    for x, y, r in ((410, 250, 16), (450, 200, 12), (380, 210, 10)):
+        circle(d, x, y, r, "#f5d36b", width=8)
+    save(img, "ui_forge")
+
+
+def ui_shop():
+    """Loja de itens: cesta com dois frascos."""
+    img, d = new()
+    for x, color in ((190, "#3fbf5f"), (320, "#e5533d")):
+        rrect(d, [x - 46, 120, x + 46, 300], 30, color)
+        rrect(d, [x - 26, 80, x + 26, 130], 10, "#c99a3a")
+    poly(d, [(70, 250), (442, 250), (400, 450), (112, 450)], "#b07a48")
+    for x in (170, 256, 342):
+        d.line([(x, 270), (x - 8 if x < 256 else x + 8 if x > 256 else x, 430)], fill="#8a5a36", width=14)
+    rrect(d, [60, 230, 452, 280], 20, "#c99a5c")
+    save(img, "ui_shop")
+
+
+def ui_stall():
+    """Loja do bot: barraca com toldo listrado."""
+    img, d = new()
+    rrect(d, [110, 220, 130, 460], 8, "#8a5a36", width=14)
+    rrect(d, [382, 220, 402, 460], 8, "#8a5a36", width=14)
+    rrect(d, [90, 330, 422, 400], 16, "#b07a48")
+    poly(d, [(60, 230), (110, 70), (402, 70), (452, 230)], "#eef0f3")
+    for i in range(4):
+        x0, x1 = 110 + i * 73, 110 + i * 73 + 36
+        d.polygon([(x0, 70), (x1, 70), (x1 + (x1 - 256) * 0.17 + 0, 230), (x0 + (x0 - 256) * 0.17, 230)], fill="#e5533d")
+    poly(d, [(60, 230), (110, 70), (402, 70), (452, 230)], None)
+    for i in range(5):
+        cx = 92 + i * 82
+        d.pieslice([cx - 41, 190, cx + 41, 272], 0, 180, fill="#e5533d" if i % 2 == 0 else "#eef0f3", outline=OL, width=14)
+    circle(d, 200, 312, 22, "#e8b931", width=12)
+    circle(d, 300, 312, 22, "#3d8bff", width=12)
+    save(img, "ui_stall")
+
+
+ui_backpack()
+ui_book()
+ui_check()
+ui_cross()
+ui_warning()
+ui_forge()
+ui_shop()
+ui_stall()
 
 print(len(list(OUTDIR.glob("*.png"))), "ícones em", OUTDIR)

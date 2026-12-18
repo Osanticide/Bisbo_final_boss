@@ -1,4 +1,4 @@
-"""/camp: o acampamento do Monster Hunting (forja, loja de itens e venda ao bot).
+"""/camp: o acampamento do Monster Hunting (forja, loja de itens, venda ao bot e Loja do bot).
 
 Só no canal de caçada e nas threads dele, como o /hunter. A tela é só de quem usou.
 """
@@ -46,7 +46,7 @@ class CampCog(commands.Cog):
         )
         return False
 
-    @app_commands.command(name="camp", description="Monster Hunting: o acampamento (forja, loja de itens e venda ao bot).")
+    @app_commands.command(name="camp", description="Monster Hunting: o acampamento (forja, lojas e venda ao bot).")
     async def camp(self, interaction: discord.Interaction) -> None:
         if not await self._guard(interaction):
             return

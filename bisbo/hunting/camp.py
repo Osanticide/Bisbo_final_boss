@@ -1,11 +1,12 @@
-"""O /camp: forja, loja de itens e venda ao bot (a Loja do bot chega na próxima parte).
+"""O /camp: forja, loja de itens, venda ao bot e Loja do bot.
 
 A forja fabrica armas e armaduras de monstros já caçados (CP + materiais) e faz o upgrade
 no lugar: o mesmo equipamento sobe de rank e continua equipado.
 
 Forja e loja de itens pagam pelo plano da loja (carteira; senão banco; senão os dois) e o CP
 vai para a carteira do Bisbo. A venda ao bot cria o CP na hora, na carteira de quem vende,
-e o que foi vendido entra no estoque da Loja do bot. Cada uma tem o seu tipo no extrato.
+e o que foi vendido entra no estoque da Loja do bot, que revende por 3× o que pagou e zera
+toda segunda à 0h (Brasília). Cada uma tem o seu tipo no extrato.
 Tudo numa transação só: CP, estoque e equipamento.
 """
 
@@ -13,7 +14,9 @@ from __future__ import annotations
 
 import logging
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -165,6 +168,23 @@ class TradeResult:
     have_after: int  # quanto ficou (estoque do item, do material ou do grupo de equipamentos)
 
 
+@dataclass(frozen=True, slots=True)
+class BotShopLine:
+    """Um item à venda na Loja do bot: o que caçadores venderam a ele nesta semana."""
+
+    key: str  # "<kind>:<item>:<rank>:<preço pago>"
+    kind: str  # material, weapon ou armor
+    item_key: str
+    rank: int  # equipamento; 0 no material
+    level: int  # material; 0 no equipamento
+    name: str
+    monster_key: str
+    type_key: str
+    unit_paid: Decimal
+    unit_price: Decimal  # 3× o que o bot pagou
+    available: int
+
+
 def _check_quantity(quantity: int) -> None:
     if not 1 <= quantity <= MAX_QUANTITY:
         raise HuntingError("camp_bad_quantity", maximo=MAX_QUANTITY)
@@ -178,7 +198,9 @@ class CampService:
         economy: EconomyRepository,
         *,
         bot_user_id: int,
+        clock: Callable[[], datetime] | None = None,
     ):
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
         self.hunting = hunting
         self.catalog = hunting.catalog
         self._repository = repository
@@ -555,6 +577,98 @@ class CampService:
 
         log.info("%s vendeu %s ao bot por %s.", user_id, note, total)
         return TradeResult(line.name, quantity, total, line.have - quantity)
+
+
+    # --- Loja do bot ----------------------------------------------------------------------------
+
+    def bot_shop_reset(self) -> datetime:
+        """Quando o estoque zera de novo (segunda à 0h de Brasília)."""
+
+        return rules.bot_shop_week(self._clock())[1]
+
+    def _bot_line(self, kind: str, item_key: str, rank: int, unit_paid: Decimal, available: int) -> BotShopLine | None:
+        if kind == "material":
+            material = self.catalog.materials.get(item_key)
+            if material is None:
+                return None
+            name, monster, level, type_key = material.name, material.monster, material.level, ""
+        else:
+            source = self.catalog.weapons if kind == "weapon" else self.catalog.armors
+            line = source.get(item_key)
+            if line is None:
+                return None
+            name = line.name_for(rank) if kind == "weapon" else line.name
+            monster, level, type_key = line.monster, 0, line.type_key if kind == "weapon" else ""
+        return BotShopLine(
+            key=f"{kind}:{item_key}:{rank}:{unit_paid}", kind=kind, item_key=item_key, rank=rank, level=level,
+            name=name, monster_key=monster, type_key=type_key, unit_paid=unit_paid,
+            unit_price=rules.bot_shop_price(unit_paid), available=available,
+        )
+
+    async def bot_shop_lines(self, user_id: int, tab: str) -> list[BotShopLine]:
+        """tab materials ou equipment. Apaga antes o estoque de semanas passadas."""
+
+        await self.hunting.require_hunter(user_id)
+        since = rules.bot_shop_week(self._clock())[0]
+        await self._repository.purge_bot_stock(since)
+        lines = []
+        for row in await self._repository.bot_stock_totals(since):
+            if (row["kind"] == "material") != (tab == "materials"):
+                continue
+            line = self._bot_line(row["kind"], row["item_key"], row["rank"], Decimal(row["unit_paid"]), row["quantity"])
+            if line is not None and line.available > 0:
+                lines.append(line)
+        if tab == "materials":
+            return sorted(lines, key=lambda s: (self.catalog.materials[s.item_key].tier, s.monster_key, s.level, s.name))
+        return sorted(lines, key=lambda s: (s.kind != "weapon", -s.unit_price, s.name))
+
+    async def bot_shop_buy(self, user_id: int, key: str, quantity: int) -> TradeResult:
+        """Compra da Loja do bot. Paga pelo plano da loja; o CP vai para o Bisbo."""
+
+        _check_quantity(quantity)
+        try:
+            kind, item_key, rank_text, paid_text = key.split(":")
+            rank, unit_paid = int(rank_text), Decimal(paid_text)
+        except ValueError:
+            raise HuntingError("bot_shop_gone") from None
+        line = self._bot_line(kind, item_key, rank, unit_paid, quantity)
+        if line is None or kind not in ("material", *KINDS):
+            raise HuntingError("bot_shop_gone")
+        since = rules.bot_shop_week(self._clock())[0]
+        total = line.unit_price * quantity
+        note = f"{quantity}× {line.name}" if kind == "material" else f"{quantity}× {line.name} (rank {rank})"
+
+        async with self._economy.lock([user_id, self.bot_user_id]) as (connection, balances):
+            if await self._repository.lock_hunter(connection, user_id) is None:
+                raise HuntingError("no_hunter")
+            balance = balances[user_id]
+            # Erro daqui em diante desfaz a transação inteira, estoque tirado incluído.
+            taken = await self._repository.take_bot_stock(
+                connection, kind=kind, item_key=item_key, rank=rank, unit_paid=unit_paid, quantity=quantity, since=since
+            )
+            if taken < quantity:  # alguém comprou antes, ou a semana virou
+                raise HuntingError("bot_shop_not_enough", nome=line.name, tem=taken)
+            if balance.total < total:
+                raise HuntingError("forge_no_cp", preco=total, faltam=total - balance.total)
+            changes = purchase_changes(
+                buyer_id=user_id,
+                bot_user_id=self.bot_user_id,
+                balance=balance,
+                price=total,
+                note=note,
+                kind=EntryKind.BOT_SHOP,
+                income_kind=EntryKind.BOT_SHOP_INCOME,
+            )
+            await self._economy.apply(connection, changes)
+            if kind == "material":
+                have = await self._repository.add_stock(connection, user_id, item_key, quantity)
+            else:
+                for _ in range(quantity):
+                    await self._repository.add_equipment(connection, user_id, kind, item_key, rank)
+                have = quantity
+
+        log.info("%s comprou %s na Loja do bot por %s.", user_id, note, total)
+        return TradeResult(line.name, quantity, total, have)
 
 
 @dataclass(frozen=True, slots=True)

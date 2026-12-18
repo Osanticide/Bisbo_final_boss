@@ -11,12 +11,14 @@ Ao ligar, o bot cria os que faltam, apaga os do formato antigo (mh_<monstro>, de
 da separação por região) e guarda o texto de cada um ("<:mh_hud_phial:123>") para as telas.
 Faltou um ícone? O emoji fica de fora, a tela usa o texto de reserva e o log avisa.
 
-Trocar um ícone não atualiza o emoji já criado: apague o emoji no Developer Portal
-(Bisbo Final Boss → Emojis) e ligue o bot de novo.
+Trocou um ícone? O bot guarda no banco o hash do PNG de cada emoji; ao ligar, se o PNG
+mudou, ele apaga o emoji e cria de novo. Emoji sem hash guardado (de antes disso) é
+mantido como está, menos os de FORCE_RECREATE, que se sabe que saíram de um PNG errado.
 """
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -30,6 +32,9 @@ WEAPON_ICONS_DIR = ASSETS_DIR / "weapon_icons"
 HUD_ICONS_DIR = ASSETS_DIR / "hud_icons"
 PREFIX = "mh_"
 NAME_LIMIT = 32  # máximo do Discord para nome de emoji
+# Emojis criados a partir de um PNG errado antes de existir o hash (a Charge Blade e a
+# Lançarma estavam com os ícones trocados). Sem hash guardado, eles são recriados uma vez.
+FORCE_RECREATE = frozenset({"mh_wpn_charge_blade", "mh_wpn_gunlance"})
 
 
 def region_dir(region: str, kind: str, assets: Path = ASSETS_DIR) -> Path:
@@ -82,6 +87,8 @@ class EmojiSet:
     monsters: dict[tuple[str, str], str] = field(default_factory=dict)
     weapons: dict[str, str] = field(default_factory=dict)
     hud: dict[str, str] = field(default_factory=dict)
+    # Hash do PNG de cada emoji, para guardar no banco depois de sincronizar (nome -> sha256).
+    hashes: dict[str, str] = field(default_factory=dict)
 
     def monster(self, monster_key: str, region: str) -> str:
         return self.monsters.get((region, monster_key), "")
@@ -121,30 +128,60 @@ def build_specs(
     return specs
 
 
-async def sync_emojis(client: Any, specs: list[EmojiSpec], old_names: Iterable[str] = ()) -> EmojiSet:
+def file_hash(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+async def sync_emojis(
+    client: Any,
+    specs: list[EmojiSpec],
+    old_names: Iterable[str] = (),
+    known: dict[str, str] | None = None,
+    force: Iterable[str] = FORCE_RECREATE,
+) -> EmojiSet:
     """Garante um emoji por item de specs, apaga os de old_names e devolve a EmojiSet.
 
     client é o bot (discord.Client): usa fetch_application_emojis e
     create_application_emoji. Um ícone faltando só deixa aquele item sem emoji.
+    known: hash do PNG de cada emoji já criado (do banco). PNG diferente = emoji recriado.
+    A EmojiSet volta com os hashes atuais em .hashes, para guardar.
     """
 
     existing = {emoji.name: emoji for emoji in await client.fetch_application_emojis()}
+    known = known or {}
+    force = set(force)
     result = EmojiSet()
-    created = 0
+    created = recreated = 0
     missing: dict[str, list[str]] = {}
 
     for spec in specs:
         emoji = existing.get(spec.name)
+        data = spec.path.read_bytes() if spec.path.exists() else None
+        digest = file_hash(data) if data is not None else None
+
+        if emoji is not None and digest is not None:
+            recorded = known.get(spec.name)
+            stale = recorded != digest if recorded is not None else spec.name in force
+            if stale:
+                try:
+                    await emoji.delete()
+                    emoji = None
+                    recreated += 1
+                except Exception:  # noqa: BLE001 — fica o emoji antigo
+                    log.warning("Não consegui apagar o emoji %s para recriar.", spec.name, exc_info=True)
+
         if emoji is None:
-            if not spec.path.exists():
+            if data is None:
                 missing.setdefault(spec.family, []).append(spec.name)
                 continue
             try:
-                emoji = await client.create_application_emoji(name=spec.name, image=spec.path.read_bytes())
+                emoji = await client.create_application_emoji(name=spec.name, image=data)
             except Exception:  # noqa: BLE001 — um emoji falhar não pode derrubar o bot
                 log.warning("Não consegui criar o emoji %s.", spec.name, exc_info=True)
                 continue
             created += 1
+        if digest is not None:
+            result.hashes[spec.name] = digest
         text = str(emoji)
         if spec.family == "monster":
             result.monsters[spec.key] = text  # type: ignore[index]
@@ -165,8 +202,10 @@ async def sync_emojis(client: Any, specs: list[EmojiSpec], old_names: Iterable[s
         except Exception:  # noqa: BLE001
             log.warning("Não consegui apagar o emoji antigo %s.", name, exc_info=True)
 
-    if created:
-        log.info("Emojis do Monster Hunting criados: %d.", created)
+    if recreated:
+        log.info("Emojis recriados porque o PNG mudou: %d.", recreated)
+    if created - recreated > 0:
+        log.info("Emojis do Monster Hunting criados: %d.", created - recreated)
     if removed:
         log.info("Emojis do formato antigo apagados: %d.", removed)
     for family, names in missing.items():

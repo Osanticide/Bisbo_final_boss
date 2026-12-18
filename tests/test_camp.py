@@ -160,7 +160,8 @@ def test_cartao_e_menus_da_forja(setup):
     text = ct.card(TEXTS, CATALOG, plan, es)
     assert "{" not in text and "Chata Strongarm II" in text and "rank 2" in text
     assert "Poder **210** → **360** (+150)" in text and "sai do banco" in text
-    assert "✅ <:mh_wilds_chatacabra:1><:mh_hud_mat_2:1> Chatacabra Scale · **7** / 7" in text
+    assert "<:mh_hud_ui_check:1> <:mh_wilds_chatacabra:1><:mh_hud_mat_2:1> Chatacabra Scale · **7** / 7" in text
+    assert "✅" not in text and "❌" not in text
     assert ct.action_label(TEXTS, plan) == "Fabricar · 1.530 CP"
 
     for monster in run(camp.forge_monsters(1)):
@@ -171,7 +172,7 @@ def test_cartao_e_menus_da_forja(setup):
         assert len(label) <= 100 and len(description) <= 100 and "<:" not in label
 
     result = run(camp.forge(1, "weapon", plan.line_key, "2"))
-    assert ct.done_message(TEXTS, result.plan) == "✅ Fabricado: **Chata Strongarm II** (rank 2). Está no inventário."
+    assert ct.done_message(TEXTS, result.plan, es) == "<:mh_hud_ui_check:1> Fabricado: **Chata Strongarm II** (rank 2). Está no inventário."
     assert ct.cp(D("12.5")) == "12,50 CP" and ct.cp(850) == "850 CP"
 
 
@@ -279,3 +280,91 @@ def test_textos_da_loja_e_da_venda(setup):
     assert ct.sell_option(TEXTS, CATALOG, armor) == ("Chatacabra · rank 3 · você tem 1", "Armadura · 765 CP cada")
     assert "você recebe **124 CP**" in ct.sell_summary(TEXTS, material, 4)
     assert "30% do custo" in ct.sell_summary(TEXTS, armor, 1)
+
+
+# --- MH3d: Loja do bot ----------------------------------------------------------------------------
+
+
+def test_semana_da_loja_do_bot_comeca_na_segunda():
+    from datetime import datetime, timezone
+
+    from bisbo.rewards.rules import BRASILIA
+
+    # Quinta, 17/12/2026, 15h em Brasília.
+    start, reset = rules.bot_shop_week(datetime(2026, 12, 17, 18, 0, tzinfo=timezone.utc))
+    assert start == datetime(2026, 12, 14, 0, 0, tzinfo=BRASILIA)
+    assert reset == datetime(2026, 12, 21, 0, 0, tzinfo=BRASILIA)
+    # Domingo 23h59 de Brasília ainda é a mesma semana; segunda 0h já é a seguinte.
+    assert rules.bot_shop_week(datetime(2026, 12, 21, 2, 59, tzinfo=timezone.utc))[0].day == 14
+    assert rules.bot_shop_week(datetime(2026, 12, 21, 3, 0, tzinfo=timezone.utc))[0].day == 21
+
+
+def test_loja_do_bot_revende_por_3x_o_que_foi_vendido(setup):
+    camp, hunting, repo, economy = setup
+    run(hunting.create(2, "bow"))
+    run(hunting.give_stock(2, "chatacabra_baixo_1", 9))
+    run(hunting.give_equipment(2, "weapon:chatacabra_baixo_hammer", 1))
+    economy.set(2)
+    run(camp.sell(2, "chatacabra_baixo_1", 9))
+    hammer = run(camp.sell_lines(2, "equipment"))[0]
+    run(camp.sell(2, hammer.key, 1))
+
+    assert run(camp.bot_shop_lines(1, "materials"))[0].unit_price == 51  # 17 × 3
+    line = run(camp.bot_shop_lines(1, "equipment"))[0]
+    assert (line.name, line.rank, line.unit_price, line.available) == ("Chata Clobberer I", 1, 765, 1)
+
+    economy.set(1, wallet="200", bank="1000")
+    material = run(camp.bot_shop_lines(1, "materials"))[0]
+    result = run(camp.bot_shop_buy(1, material.key, 4))
+    assert (result.total, result.have_after) == (204, 4)
+    assert repo.stocks[1]["chatacabra_baixo_1"] == 4
+    assert run(camp.bot_shop_lines(1, "materials"))[0].available == 5
+    assert economy.wallet(BOT) == 204
+    assert {c.kind for c in economy.ledger[-2:]} == {EntryKind.BOT_SHOP, EntryKind.BOT_SHOP_INCOME}
+
+    run(camp.bot_shop_buy(1, line.key, 1))
+    assert any(e.item_key == "chatacabra_baixo_hammer" and e.user_id == 1 for e in repo.equipment.values())
+    assert run(camp.bot_shop_lines(1, "equipment")) == []
+
+    with pytest.raises(HuntingError) as error:
+        run(camp.bot_shop_buy(1, material.key, 6))  # só sobraram 5
+    assert error.value.key == "bot_shop_not_enough" and error.value.fields["tem"] == 5
+    assert run(camp.bot_shop_lines(1, "materials"))[0].available == 5
+
+
+def test_estoque_da_semana_passada_some(setup):
+    from datetime import datetime, timedelta, timezone
+
+    camp, _hunting, repo, _economy = setup
+    old = datetime.now(timezone.utc) - timedelta(days=8)
+    repo.bot_stock.append(
+        {"kind": "material", "item_key": "chatacabra_baixo_2", "rank": 0, "unit_paid": D(31), "quantity": 3,
+         "seller_id": 2, "created_at": old}
+    )
+    assert run(camp.bot_shop_lines(1, "materials")) == []
+    assert repo.bot_stock == []
+    with pytest.raises(HuntingError) as error:
+        run(camp.bot_shop_buy(1, "material:chatacabra_baixo_2:0:31", 1))
+    assert error.value.key == "bot_shop_not_enough"
+    with pytest.raises(HuntingError):
+        run(camp.bot_shop_buy(1, "lixo", 1))
+
+
+def test_textos_da_loja_do_bot(setup):
+    from datetime import datetime, timezone
+
+    from bisbo.economy.models import Balance
+    from bisbo.hunting.camp import BotShopLine
+    from bisbo.ui import camp_text as ct
+    from tests.test_hunting import TEXTS
+
+    line = BotShopLine(
+        key="weapon:chatacabra_baixo_hammer:2:459", kind="weapon", item_key="chatacabra_baixo_hammer", rank=2,
+        level=0, name="Chata Clobberer II", monster_key="chatacabra", type_key="hammer", unit_paid=D(459),
+        unit_price=D(1377), available=2,
+    )
+    assert ct.bot_option(TEXTS, CATALOG, line) == ("Chata Clobberer II · rank 2 · 2 à venda", "Hammer · 1.377 CP cada")
+    text = ct.bot_summary(TEXTS, line, 2, Balance(D(1000), D(0)))
+    assert "total **2.754 CP**" in text and "Faltam **1.754 CP**" in text
+    reset = datetime(2026, 12, 21, 3, 0, tzinfo=timezone.utc)
+    assert "<t:1797822000:R>" in ct.bot_reset_line(TEXTS, reset)

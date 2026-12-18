@@ -19,6 +19,18 @@ MATERIAL_ICONS = {1: "mat_1", 2: "mat_2", 3: "mat_3"}  # raridade: cinza, azul, 
 STAT_ICONS = {"power": "stat_power", "hp": "stat_hp", "defense": "stat_def"}
 XP_FULL, XP_HALF, XP_EMPTY = "xp_blue", "xp_blue_half", "hp_empty"
 PIP_FULL, PIP_EMPTY = "gauge_amber", "gauge_empty"
+# Desenhos das telas (no lugar dos emojis do sistema). Sem o emoji, a tela fica sem desenho.
+BAG = "act_item"  # o mesmo do botão Item da caçada
+INVENTORY = "ui_backpack"
+GUIDE = "ui_book"
+CHECK = "ui_check"
+CROSS = "ui_cross"
+WARNING = "ui_warning"
+FORGE = "ui_forge"
+SHOP = "ui_shop"
+SELL = "cp_coin"
+BOT_SHOP = "ui_stall"
+UPGRADE = "buff_up"
 BAR_SIZE = 10
 PIP_LIMIT = 10  # acima disso a bolsa não desenha marcadores
 

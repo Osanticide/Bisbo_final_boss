@@ -386,6 +386,23 @@ class HuntingRepository:
             int(top["wins"]) if top else 0,
         )
 
+    # --- emojis ----------------------------------------------------------------------------------
+
+    async def emoji_hashes(self) -> dict[str, str]:
+        rows = await self._pool.fetch("SELECT name, sha256 FROM bot_emoji_hashes;")
+        return {row["name"]: row["sha256"] for row in rows}
+
+    async def save_emoji_hashes(self, hashes: dict[str, str]) -> None:
+        if not hashes:
+            return
+        await self._pool.executemany(
+            """
+            INSERT INTO bot_emoji_hashes (name, sha256) VALUES ($1, $2)
+            ON CONFLICT (name) DO UPDATE SET sha256 = EXCLUDED.sha256, updated_at = now();
+            """,
+            list(hashes.items()),
+        )
+
     # --- Loja do bot ---------------------------------------------------------------------------
 
     async def add_bot_stock(
@@ -413,6 +430,65 @@ class HuntingRepository:
             quantity,
             seller_id,
         )
+
+    async def purge_bot_stock(self, before: datetime) -> int:
+        """Apaga o estoque de semanas anteriores (a Loja do bot zera toda segunda)."""
+
+        status = await self._pool.execute("DELETE FROM bot_shop_stock WHERE created_at < $1;", before)
+        return int(status.split()[-1])
+
+    async def bot_stock_totals(self, since: datetime) -> list[asyncpg.Record]:
+        """Estoque da semana, agrupado por item, rank e preço pago."""
+
+        return await self._pool.fetch(
+            """
+            SELECT kind, item_key, rank, unit_paid, SUM(quantity)::int AS quantity
+            FROM bot_shop_stock
+            WHERE created_at >= $1
+            GROUP BY kind, item_key, rank, unit_paid;
+            """,
+            since,
+        )
+
+    async def take_bot_stock(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        kind: str,
+        item_key: str,
+        rank: int,
+        unit_paid: Decimal,
+        quantity: int,
+        since: datetime,
+    ) -> int:
+        """Tira até quantity do estoque, do mais antigo para o mais novo. Devolve quanto tirou."""
+
+        rows = await connection.fetch(
+            """
+            SELECT id, quantity FROM bot_shop_stock
+            WHERE kind = $1 AND item_key = $2 AND rank = $3 AND unit_paid = $4 AND created_at >= $5
+            ORDER BY created_at, id
+            FOR UPDATE;
+            """,
+            kind,
+            item_key,
+            rank,
+            unit_paid,
+            since,
+        )
+        taken = 0
+        for row in rows:
+            if taken >= quantity:
+                break
+            use = min(row["quantity"], quantity - taken)
+            if use == row["quantity"]:
+                await connection.execute("DELETE FROM bot_shop_stock WHERE id = $1;", row["id"])
+            else:
+                await connection.execute(
+                    "UPDATE bot_shop_stock SET quantity = quantity - $2 WHERE id = $1;", row["id"], use
+                )
+            taken += use
+        return taken
 
     async def hunted_tiers(self, user_id: int) -> dict[str, set[int]]:
         """Monstros com pelo menos uma vitória: monstro -> tiers em que venceu."""

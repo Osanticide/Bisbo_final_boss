@@ -19,6 +19,7 @@ from bisbo.hunting.models import BagLine, HunterSheet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
 from bisbo.ui.embeds import error_embed
+from bisbo.ui import icons as ic
 from bisbo.ui.icons import NO_ICONS, item_icon
 
 PANEL_TIMEOUT = 300  # telas com botões (inventário, bolsa, criação): 5 minutos
@@ -152,14 +153,16 @@ class SheetView(OwnedLayout):
             items += [discord.ui.Separator(), discord.ui.TextDisplay("\n".join(closing))]
 
         buttons = []
-        for label_key, opener in (
-            ("hunting.sheet.button_inventory", self.on_inventory),
-            ("hunting.sheet.button_bag", self.on_bag),
-            ("hunting.sheet.button_guide", self.on_guide),
+        for label_key, opener, icon in (
+            ("hunting.sheet.button_inventory", self.on_inventory, ic.INVENTORY),
+            ("hunting.sheet.button_bag", self.on_bag, ic.BAG),
+            ("hunting.sheet.button_guide", self.on_guide, ic.GUIDE),
         ):
             if opener is None or self.expired:
                 continue
-            button = discord.ui.Button(label=texts.get(label_key), style=discord.ButtonStyle.secondary)
+            button = discord.ui.Button(
+                label=texts.get(label_key), style=discord.ButtonStyle.secondary, emoji=_emoji(self.icons.icon(icon))
+            )
             button.callback = opener  # type: ignore[method-assign]
             buttons.append(button)
         if buttons:
@@ -413,8 +416,10 @@ class InventoryView(OwnedLayout):
         load: InventoryLoader,
         equip: EquipAction,
         notes: dict[str, str] | None = None,
+        icons: EmojiSet = NO_ICONS,
     ):
         super().__init__(texts, owner_id)
+        self.icons = icons
         self.color = color
         self.notes = notes or {}  # linha fixa por aba (a legenda da raridade dos materiais)
         self.tabs, self.counts = data
@@ -449,7 +454,9 @@ class InventoryView(OwnedLayout):
             button.callback = self._tab_callback(tab)  # type: ignore[method-assign]
             tab_buttons.append(button)
 
-        items: list[discord.ui.Item] = [discord.ui.TextDisplay(texts.get("hunting.inventory.title"))]
+        items: list[discord.ui.Item] = [
+            discord.ui.TextDisplay(texts.get("hunting.inventory.title", icone=ht.title_icon(self.icons, ic.INVENTORY)))
+        ]
         if self.notice:
             items.append(discord.ui.TextDisplay(self.notice))
         items += [
@@ -482,11 +489,11 @@ class InventoryView(OwnedLayout):
         )
         if self.pages > 1:
             previous = discord.ui.Button(
-                emoji="◀️", style=discord.ButtonStyle.secondary, disabled=self.expired or self.page <= 0
+                label="◀", style=discord.ButtonStyle.secondary, disabled=self.expired or self.page <= 0
             )
             previous.callback = self._page_callback(-1)  # type: ignore[method-assign]
             following = discord.ui.Button(
-                emoji="▶️",
+                label="▶",
                 style=discord.ButtonStyle.secondary,
                 disabled=self.expired or self.page >= self.pages - 1,
             )
@@ -561,7 +568,10 @@ class BagView(OwnedLayout):
         self.clear_items()
 
         items: list[discord.ui.Item] = [
-            discord.ui.TextDisplay(f"{texts.get('hunting.bag.title')}\n{texts.get('hunting.bag.description')}"),
+            discord.ui.TextDisplay(
+                f"{texts.get('hunting.bag.title', icone=ht.title_icon(self.icons, ic.BAG))}\n"
+                f"{texts.get('hunting.bag.description')}"
+            ),
             discord.ui.Separator(),
             discord.ui.TextDisplay(ht.bag_body(texts, self.lines, self.icons)),
         ]

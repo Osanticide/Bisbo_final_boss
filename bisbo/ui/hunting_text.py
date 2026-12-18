@@ -238,7 +238,7 @@ def sheet_parts(
             **stats,
         )
         weapon_emoji = w.emoji
-        hint = texts.get("hunting.sheet.guide_hint", arma=w.type_name)
+        hint = texts.get("hunting.sheet.guide_hint", arma=w.type_name, icone=icon_prefix(icons.icon(ic.GUIDE)))
     else:
         weapon, weapon_emoji, hint = texts.get("hunting.sheet.weapon_none"), "", ""
 
@@ -270,13 +270,14 @@ def sheet_parts(
         if sheet.bag:
             bag = texts.get(
                 "hunting.sheet.bag",
+                icone=icon_prefix(icons.icon(ic.BAG)),
                 itens=texts.get("hunting.sheet.bag_separator").join(
                     bag_summary_item(texts, icons, line)
                     for line in sheet.bag
                 ),
             )
         else:
-            bag = texts.get("hunting.sheet.bag_empty")
+            bag = texts.get("hunting.sheet.bag_empty", icone=icon_prefix(icons.icon(ic.BAG)))
 
     return SheetParts(
         header="\n".join(header_lines),
@@ -334,7 +335,13 @@ def guide_page(
             ),
         ]
     )
-    return header, texts.get(f"weapon_guide.{weapon_type.key}.{tab}")
+    return header, guide_marks(texts.get(f"weapon_guide.{weapon_type.key}.{tab}"), icons)
+
+
+def guide_marks(text: str, icons: EmojiSet) -> str:
+    """No guia, ✅ (vantagem) e ❌ (desvantagem) viram os desenhos do bot; sem eles, um ponto."""
+
+    return text.replace("✅", icons.icon(ic.CHECK, "•")).replace("❌", icons.icon(ic.CROSS, "•"))
 
 
 # --- inventário --------------------------------------------------------------------------------
@@ -375,7 +382,9 @@ def equipment_line(texts: Texts, line: EquipmentLine, icons: EmojiSet = NO_ICONS
         ),
         "vida": line.hp,
         "defesa": line.defense,
-        "equipado": texts.get("hunting.inventory.equipped_mark") if line.equipped else "",
+        "equipado": (
+            texts.get("hunting.inventory.equipped_mark", icone=icon_prefix(icons.icon(ic.CHECK))) if line.equipped else ""
+        ),
         **stat_fields(texts, icons),
     }
     key = "line_weapon" if line.is_weapon else "line_armor"
@@ -460,6 +469,12 @@ def stock_entries(
     ]
 
 
+def title_icon(icons: EmojiSet, name: str) -> str:
+    """Campo {icone} dos títulos: o desenho e um espaço, ou vazio."""
+
+    return icon_prefix(icons.icon(name))
+
+
 def materials_legend(texts: Texts, icons: EmojiSet) -> str:
     """Legenda das cores de raridade (só quando os três ícones existem)."""
 
@@ -483,7 +498,10 @@ def equip_message(
 
     lines = [
         texts.get(
-            "hunting.equip.done", nome=equipment_name(texts, line, icons), detalhe=equipment_detail(texts, line, icons)
+            "hunting.equip.done",
+            icone=icon_prefix(icons.icon(ic.CHECK)),
+            nome=equipment_name(texts, line, icons),
+            detalhe=equipment_detail(texts, line, icons),
         )
     ]
     old_damage = before.weapon.damage if before.weapon else 0
@@ -519,7 +537,11 @@ def bag_icon_fields(icons: EmojiSet, line: BagLine) -> dict[str, object]:
     """Campos {icone} e {marcas} da bolsa (vazios sem os emojis)."""
 
     marks = ic.pips(icons, line.wanted, line.limit)
-    return {"icone": icon_prefix(ic.item_icon(icons, line.key)), "marcas": f"{marks} " if marks else ""}
+    return {
+        "icone": icon_prefix(ic.item_icon(icons, line.key)),
+        "marcas": f"{marks} " if marks else "",
+        "aviso": icon_prefix(icons.icon(ic.WARNING)),
+    }
 
 
 def bag_line(texts: Texts, line: BagLine, icons: EmojiSet = NO_ICONS) -> str:

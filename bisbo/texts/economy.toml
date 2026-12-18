@@ -75,6 +75,8 @@ forge_income = "Forja · {item} de {outro}"
 camp_shop = "Loja do acampamento · {item}"
 camp_shop_income = "Loja do acampamento · {item} de {outro}"
 camp_sale = "Venda ao bot · {item}"
+bot_shop = "Loja do bot · {item}"
+bot_shop_income = "Loja do bot · {item} de {outro}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -97,6 +99,8 @@ forge_income = "🏛️"
 camp_shop = "🧪"
 camp_shop_income = "🏛️"
 camp_sale = "💰"
+bot_shop = "🛒"
+bot_shop_income = "🏛️"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

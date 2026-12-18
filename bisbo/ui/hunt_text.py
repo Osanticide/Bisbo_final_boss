@@ -462,7 +462,7 @@ def summary_blocks(
             ),
         ]
         if outcome.levels_gained:
-            xp.append(t("hunt.summary.level_up", nivel=outcome.level))
+            xp.append(t("hunt.summary.level_up", nivel=outcome.level, icone=ht.icon_prefix(icons.icon(ic.UPGRADE))))
         xp.append(t("hunt.summary.social_xp", xp=ht.thousands(outcome.social_xp)))
         blocks.append("\n".join(xp))
     foot = []

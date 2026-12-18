@@ -24,6 +24,7 @@ from bisbo.economy.money import EconomyError, format_money
 from bisbo.hunting.service import HuntingError, HuntingService
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
+from bisbo.ui.icons import item_icon
 from bisbo.ui.economy_embed import build_economy_error_embed
 from bisbo.ui.embeds import error_embed, warning_embed
 from bisbo.ui.hunting_views import (
@@ -122,6 +123,9 @@ class HuntingCog(commands.Cog):
             ephemeral=ephemeral,
             allowed_mentions=discord.AllowedMentions.none(),
         )
+
+    def _item_icon(self, line) -> dict[str, str]:
+        return {"icone": ht.icon_prefix(item_icon(self.hunting.emojis, line.key))}
 
     async def _owner_only(self, interaction: discord.Interaction) -> bool:
         if await self.bot.is_owner(interaction.user):
@@ -234,7 +238,7 @@ class HuntingCog(commands.Cog):
 
         color = await self.bot.person_color(user_id)
         notes = {"materials": ht.materials_legend(self.texts, self.hunting.emojis)}
-        view = InventoryView(self.texts, user_id, color, data, load, equip, notes)
+        view = InventoryView(self.texts, user_id, color, data, load, equip, notes, self.hunting.emojis)
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
@@ -379,7 +383,7 @@ class HuntingCog(commands.Cog):
         except HuntingError as error:
             await self._error(interaction, error)
             return
-        await self._notice(interaction, self.texts.get("hunting.bag.added", **ht.bag_fields(line)))
+        await self._notice(interaction, self.texts.get("hunting.bag.added", **ht.bag_fields(line), **self._item_icon(line)))
 
     @bag.command(name="remove", description="Tira um item da bolsa.")
     @app_commands.describe(item="Qual item.", quantidade="Quantos (vazio: tira todos).")
@@ -397,7 +401,7 @@ class HuntingCog(commands.Cog):
         except HuntingError as error:
             await self._error(interaction, error)
             return
-        await self._notice(interaction, self.texts.get("hunting.bag.removed", **ht.bag_fields(line)))
+        await self._notice(interaction, self.texts.get("hunting.bag.removed", **ht.bag_fields(line), **self._item_icon(line)))
 
     @bag.command(name="view", description="Abre a bolsa: veja o que leva e mude pelos botões.")
     async def bag_view(self, interaction: discord.Interaction) -> None:

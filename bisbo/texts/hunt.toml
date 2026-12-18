@@ -267,8 +267,8 @@ no_drops = "Nenhum material desta vez."
 hunter_xp = "**XP de caçador** +{xp}"
 # Campos: {barra} (emojis, ou a barra de texto em código), {nivel}, {atual}, {proximo}
 hunter_bar = "{barra} nível {nivel} · {atual} / {proximo}"
-# Campo: {nivel}
-level_up = "⬆️ Subiu para o **nível {nivel}** de caçador!"
+# Campos: {icone} (desenho da seta e espaço, ou vazio), {nivel}
+level_up = "{icone}Subiu para o **nível {nivel}** de caçador!"
 # Campo: {xp}
 social_xp = "**XP de perfil** +{xp}"
 # Campos: {nome}, {quantidade}

@@ -7,7 +7,10 @@ mesma entrega (REGRAS_DO_MONSTER_HUNTING.md, seção 0).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+
+from bisbo.rewards.rules import BRASILIA
 
 # --- tiers -----------------------------------------------------------------------------------
 
@@ -301,3 +304,20 @@ def roll_drops(materials: dict[int, str], stars: int, rng) -> dict[str, int]:
         if key:
             out[key] = out.get(key, 0) + 1
     return out
+
+
+# --- Loja do bot ---------------------------------------------------------------------------------
+
+BOT_SHOP_MARKUP = 3  # o bot revende por 3× o que pagou (fixo; oferta e demanda vêm com o mercado)
+
+
+def bot_shop_price(unit_paid: Decimal) -> Decimal:
+    return unit_paid * BOT_SHOP_MARKUP
+
+
+def bot_shop_week(now: datetime) -> tuple[datetime, datetime]:
+    """(começo da semana do estoque, próxima zerada): toda segunda à 0h de Brasília."""
+
+    local = now.astimezone(BRASILIA)
+    start = (local - timedelta(days=local.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    return start, start + timedelta(days=7)

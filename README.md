@@ -150,6 +150,25 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH3d (Loja do bot)
+- **Loja do bot** no `/camp`: vende só o que os caçadores venderam ao bot nesta semana, por
+  3× o que ele pagou (material 1 do tier 1: 17 → 51 CP). Abas Materiais e Armas e
+  armaduras, quantidade com +1, +5, +10, Tudo e Zerar, total antes de comprar.
+- O estoque zera toda segunda à 0h (Brasília); a tela mostra quando. O estoque velho é
+  apagado na primeira abertura da semana. Sem migração nova (usa a tabela do MH3c).
+- Paga pelo plano da loja; o CP vai para o Bisbo, com o tipo "Loja do bot" no `/extrato`.
+  Se outra pessoa comprou antes, a compra não acontece e a tela mostra o que sobrou.
+- Com isso o `/camp` fica completo para o MH3: Forja, Loja de itens, Vender e Loja do bot.
+
+### Monster Hunting — ajustes depois do MH3c
+- **Sem emojis do sistema** na ficha, no inventário, na bolsa, no guia das armas, no
+  equipar, no resumo da caçada e no `/camp`: no lugar entram desenhos do bot (mochila,
+  bolsa, livro, visto, x, aviso, forja, cesta, barraca; 8 ícones novos, 70 no total).
+  Sem o emoji do bot, a tela fica sem desenho (Poder, vida e defesa usam ⚔️ ❤️ 🛡️ de reserva).
+- **Emoji de ícone trocado é recriado sozinho:** o bot guarda o hash do PNG de cada emoji
+  (migração `017_emoji_hashes.sql`). Ao ligar, PNG diferente = emoji apagado e criado de
+  novo. Na primeira vez, recria os da Charge Blade e da Lançarma, que estavam trocados.
+
 ### Monster Hunting — entrega MH3c (loja de itens e venda ao bot)
 - **Loja de itens** no `/camp`: lista com preço e quanto você tem; escolhe o item, ajusta
   com +1, +5, +10 e Zerar e vê o total antes de comprar (até 99 por vez). Vende sempre;
@@ -382,7 +401,7 @@ bisbo/
     repository.py           SQL da ficha, equipamentos, estoque e bolsa
     service.py              ponto de acesso usado pelo cog
     emojis.py               cria os emojis (monstros por região, armas, HUD) ao ligar
-    camp.py                 o /camp: forja, loja de itens e venda ao bot
+    camp.py                 o /camp: forja, loja de itens, venda ao bot e Loja do bot
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
@@ -402,7 +421,7 @@ bisbo/
     casino.py               /cassino ... e /jackpot ... (e o sorteio de segunda)
     admin_tools.py          /admin dar-cp (temporário) e /admin cassino
     hunting.py              /hunter ... (Monster Hunting)
-    camp.py                 /camp (menu do acampamento, forja, loja e venda)
+    camp.py                 /camp (menu do acampamento, forja, lojas e venda)
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual
 tests/                      testes com pytest
