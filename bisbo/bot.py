@@ -389,7 +389,9 @@ class BisboBot(commands.Bot):
         )
         hunting_repository = HuntingRepository(self.db.pool)
         self._hunting = HuntingService(self.hunting_catalog, hunting_repository)
-        self._hunts = HuntManager(self.hunting_catalog, self._hunting, hunting_repository)
+        self._hunts = HuntManager(
+            self.hunting_catalog, self._hunting, hunting_repository, economy_repository, bot_user_id=self.user.id
+        )
         self._camp = CampService(self._hunting, hunting_repository, economy_repository, bot_user_id=self.user.id)
         self._market = MarketService(self._camp, hunting_repository, economy_repository)
         self._prices = PriceService(hunting_repository)

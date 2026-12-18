@@ -75,6 +75,7 @@ class CampView(OwnedLayout):
         name_of: Callable[[int], str | None] = lambda _user_id: None,
         notify: Callable[[int, str], Awaitable[None]] | None = None,
         prices: PriceService | None = None,
+        announce: Callable[[str], Awaitable[None]] | None = None,
     ):
         super().__init__(texts, owner_id, timeout=CAMP_TIMEOUT)
         self.color = color
@@ -88,6 +89,7 @@ class CampView(OwnedLayout):
         self.name_of = name_of  # nome do caçador no servidor (para "À venda por")
         self.notify = notify  # mensagem direta ao vendedor
         self.prices = prices  # histórico de preço (gráfico)
+        self.announce = announce  # aviso no canal de caçada (equipamento rank 3 forjado)
         # mercado
         self.market_mode = "buy"
         self.market_tab = "materials"
@@ -976,6 +978,7 @@ class CampView(OwnedLayout):
         if plan is None:
             await interaction.response.defer()
             return
+        result = None
         try:
             result = await self.camp.forge(self.owner_id, plan.kind, plan.line_key, plan.mode)
         except HuntingError as error:
@@ -984,3 +987,8 @@ class CampView(OwnedLayout):
             self.notice = ct.done_message(self.texts, result.plan, self.icons)
         await self._reload()
         await self._show(interaction)
+        if result is not None and result.plan.rank == 3 and self.announce is not None:
+            item = result.plan.name if result.plan.kind == "weapon" else f"{result.plan.name} (armadura)"
+            await self.announce(
+                self.texts.get("hunt.promotion.announce_rank3", membro=f"<@{self.owner_id}>", item=item)
+            )

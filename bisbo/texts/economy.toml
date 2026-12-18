@@ -80,6 +80,9 @@ bot_shop_income = "Loja do bot · {item} de {outro}"
 market_buy = "Mercado · {item} de {outro}"
 market_sale = "Mercado · {item} para {outro}"
 market_fee = "Taxa do mercado · {item} de {outro}"
+promotion = "Missão de promoção · {item}"
+promotion_income = "Missão de promoção · {item} de {outro}"
+promotion_refund = "Promoção perdida: metade de volta · {item}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -107,6 +110,9 @@ bot_shop_income = "🏛️"
 market_buy = "🏪"
 market_sale = "🏪"
 market_fee = "🏛️"
+promotion = "🏆"
+promotion_income = "🏛️"
+promotion_refund = "↩️"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

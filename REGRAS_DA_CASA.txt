@@ -293,3 +293,10 @@ Chance da resposta por estrela:
 Golpes híbridos contam como a evasão deles (Carregar do Martelo, Salto
 Aéreo, Recarga Evasiva e Corte Iai = Esquiva; Guarda Poderosa, Apoiar,
 Recarga com Guarda e Estocada de Contra-ataque = Bloqueio).
+
+
+M3. ALÍVIO DE ESTRELAS
+----------------------
+Depois de 3 caçadas seguidas com ★★★★ ou mais, a próxima vem com o mínimo
+de estrelas do tier (RELIEF_STREAK e RELIEF_FROM em bisbo/hunting/hunts.py).
+A missão de promoção não conta para essa sequência.

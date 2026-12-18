@@ -7,6 +7,8 @@
 started = "Sua caçada começou: {thread}"
 # Nome da thread. Campos: {monstro}, {nome}
 thread = "{monstro} · {nome}"
+# Nome da thread da missão de promoção. Campos: {monstro}, {nome}
+thread_promotion = "Promoção · {monstro} · {nome}"
 # Comando de teste. Campos: {membro}, {regiao}, {tier}
 tier_set = "{membro} agora tem o {regiao} liberado até o **{tier}**."
 
@@ -246,6 +248,41 @@ paused = "## Caçada pausada\nA luta com {monstro} está guardada. Use `/hunt co
 # A pausa passou de 24 horas. Campo: {monstro}
 expired = "## Caçada expirada\nA luta com {monstro} ficou pausada por mais de 24 horas e conta como derrota."
 
+[promotion]
+# Missão de promoção (/hunt promotion). Resposta só para quem usou. Campos: {thread}, {custo}
+started = "Sua missão de promoção começou ({custo} pagos): {thread}"
+# Linha no alto do resumo. Campos: {icone}, {tier}
+won = "{icone}**Promoção conquistada!** O **{tier}** está liberado. XP e drops vieram em dobro."
+# Campos: {icone}, {devolvido}
+lost = "{icone}A promoção falhou. Metade do custo, **{devolvido}**, voltou para a carteira."
+# Anúncio no canal de caçada. Campos: {membro}, {chefe}, {arma}, {turnos}, {tier}
+announce = "🏆 {membro} venceu **{chefe}** com **{arma}** em {turnos} turnos e foi promovido ao **{tier}**!"
+# Anúncio de equipamento rank 3 fabricado. Campos: {membro}, {item}
+announce_rank3 = "⚒️ {membro} forjou **{item}**, rank 3!"
+# Informação do /hunt promotion quando não dá. Campos: {tier}, {chefe}, {nivel}, {custo}
+info = "Promoção do **{tier}**: chefe **{chefe}** ★★★, a partir do nível **{nivel}**, custa **{custo}** (metade volta se perder)."
+
+[history]
+title = "## Histórico de caçadas"
+recent = "Últimas caçadas"
+monsters = "Por monstro"
+weapons = "Por arma"
+empty = "Ainda nenhuma caçada."
+# Uma caçada. Campos: {quando}, {resultado}, {monstro}, {estrelas}, {tier}, {arma}, {turnos}, {promocao}
+line = "{quando} · {resultado} · {monstro} {estrelas} · {tier} · {arma} · {turnos} turnos{promocao}"
+promotion_mark = " · promoção"
+result_vitoria = "vitória"
+result_derrota = "derrota"
+result_desistencia = "desistência"
+result_expirada = "expirada"
+# Contagem. Campos: {nome}, {regiao}, {vitorias}, {derrotas}
+monster_line = "{nome} · {regiao} · **{vitorias}** vitórias · {derrotas} derrotas"
+# Campos: {nome}, {vitorias}, {derrotas}
+weapon_line = "{nome} · **{vitorias}** vitórias · {derrotas} derrotas"
+# Campo: {n}
+more = "-# e mais {n}"
+note = "-# Em detalhe ficam as 15 últimas caçadas; as contagens são para sempre."
+
 [summary]
 # Resumo do fim da caçada, numa mensagem nova na thread.
 title_victory = "## Vitória!"
@@ -283,6 +320,11 @@ cooldown = "-# Você pode caçar de novo {quando}."
 closing = "-# Esta thread será trancada e arquivada {quando}."
 
 [errors]
+promotion_none = "Não há promoção para fazer agora: o próximo tier ainda não existe."
+# Campo: {nivel}
+promotion_level = "A promoção libera no nível **{nivel}** de caçador."
+# Campos: {preco}, {faltam}
+promotion_cp = "A promoção custa **{preco}**. Faltam **{faltam}** (carteira e banco juntos)."
 hunt_active = "Você já tem uma caçada em andamento. Termine-a ou use `/hunt continue`."
 # Campo: {tier}
 tier_locked = "Você ainda não liberou o tier {tier} nesta região."

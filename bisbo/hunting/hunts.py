@@ -19,6 +19,7 @@ import random
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from . import rules
 from .catalog import HuntingCatalog
@@ -30,22 +31,31 @@ REGIONS = ("wilds",)
 PROMOTION_ONLY = ("zoh_shia",)  # só aparece na missão de promoção (MH4)
 STAR_RANGES: dict[int, tuple[int, int]] = {
     1: (1, 1), 2: (1, 1), 3: (1, 2), 4: (1, 2), 5: (2, 3),
-    6: (2, 2), 7: (2, 3), 8: (2, 4), 9: (3, 4), 10: (3, 5), 11: (4, 5),
+    6: (2, 2), 7: (2, 3), 8: (2, 4), 9: (3, 4), 10: (3, 5),
 }
 RELIEF_STREAK = 3  # lutas seguidas de ★★★★ ou mais…
 RELIEF_FROM = 4  # …a partir destas estrelas
 LOG_TURNS = 3  # turnos mostrados na tela
 TURN_SECONDS = 45
 AUTO_PAUSE_AFTER = 3  # turnos seguidos sem resposta
-TEMPERED_LEVEL_SPAN = 10  # Temperados não têm teto de tier: até 10 níveis acima do piso
 
 
 
 
 def tier_ceiling(tier: int) -> int:
+    """Nível mais alto de monstro no tier (os Temperados, tier 11, ainda não existem)."""
+
     if tier >= rules.TEMPERED_TIER:
-        return rules.TIER_MIN_LEVEL[tier] + TEMPERED_LEVEL_SPAN
+        return rules.TIER_MIN_LEVEL[tier]
     return rules.TIER_MIN_LEVEL[tier + 1] - 1
+
+
+def promotion_boss(catalog: HuntingCatalog, tier: int) -> str | None:
+    """O chefe da promoção do tier (o Zoh Shia fecha o Rank Baixo e o Rank Alto)."""
+
+    if tier == rules.LAST_PLAYABLE_TIER:
+        return "zoh_shia" if "zoh_shia" in catalog.monsters else None
+    return next((m.key for m in catalog.monsters.values() if m.boss_of_tier == tier and m.active and m.maps), None)
 
 
 def monster_level(hunter_level: int, tier: int, rng: random.Random) -> int:
@@ -118,6 +128,7 @@ class HuntSession:
     items_used: dict[str, int] = field(default_factory=dict)
     ending: str = ""  # resultado final (vitoria, derrota, desistencia, expirada)
     compact: bool = False  # tela compacta (o caçador escolhe; o bot lembra para as próximas)
+    promotion_cost: int = 0  # missão de promoção: quanto custou (0 = caçada comum)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     @property
@@ -149,6 +160,7 @@ class HuntSession:
             "started_at": self.started_at,
             "items_used": self.items_used,
             "compact": self.compact,
+            "promotion_cost": self.promotion_cost,
         }
 
     @classmethod
@@ -173,7 +185,12 @@ class HuntSession:
             started_at=data.get("started_at", time.time()),
             items_used=dict(data.get("items_used", {})),
             compact=data.get("compact", False),
+            promotion_cost=data.get("promotion_cost", 0),
         )
+
+    @property
+    def promotion(self) -> bool:
+        return self.promotion_cost > 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,6 +208,8 @@ class HuntOutcome:
     xp_needed: int
     levels_gained: int
     cooldown_until: datetime | None
+    promoted_to: int = 0  # promoção vencida: o tier liberado
+    refund: int = 0  # promoção perdida: o CP que voltou
 
     @property
     def victory(self) -> bool:
@@ -200,7 +219,16 @@ class HuntOutcome:
 class HuntManager:
     """Guarda as caçadas ativas (memória + banco) e entrega as recompensas."""
 
-    def __init__(self, catalog: HuntingCatalog, service: HuntingService, repository: HuntingRepository):
+    def __init__(
+        self,
+        catalog: HuntingCatalog,
+        service: HuntingService,
+        repository: HuntingRepository,
+        economy=None,
+        bot_user_id: int = 0,
+    ):
+        self.economy = economy  # EconomyRepository: cobra a promoção e devolve a metade
+        self.bot_user_id = bot_user_id
         self.catalog = catalog
         self.service = service
         self.repo = repository
@@ -247,8 +275,7 @@ class HuntManager:
 
     # --- começo ----------------------------------------------------------------------------------
 
-    async def start(self, user_id: int, region: str, tier: int, rng: random.Random | None = None) -> HuntSession:
-        rng = rng or random.Random()
+    async def _can_hunt(self, user_id: int, region: str):
         if region not in REGIONS:
             raise HuntingError("unknown_region")
         current = self.sessions.get(user_id)
@@ -258,6 +285,11 @@ class HuntManager:
         until = await self.repo.cooldown_until(user_id)
         if until and until > datetime.now(timezone.utc):
             raise HuntingError("cooldown", quando=f"<t:{int(until.timestamp())}:R>")
+        return hunter
+
+    async def start(self, user_id: int, region: str, tier: int, rng: random.Random | None = None) -> HuntSession:
+        rng = rng or random.Random()
+        hunter = await self._can_hunt(user_id, region)
         tiers = await self.service.region_tiers(user_id)
         if tier > tiers.get(region, 1) or tier < 1:
             raise HuntingError("tier_locked", tier=tier)
@@ -265,6 +297,52 @@ class HuntManager:
         monster_key, map_key = pick_monster(self.catalog, tier, rng)
         recent = await self.repo.recent_stars(user_id)
         stars = stars_for(tier, recent, rng)
+        return await self._begin(user_id, region, tier, monster_key, map_key, level, stars)
+
+    async def promotion_info(self, user_id: int, region: str) -> tuple[int, str | None, int, Decimal]:
+        """(tier atual, chefe, nível pedido para o próximo tier, custo) da promoção da região."""
+
+        tier = (await self.service.region_tiers(user_id)).get(region, 1)
+        return tier, promotion_boss(self.catalog, tier), rules.TIER_MIN_LEVEL.get(tier + 1, 0), rules.promotion_cost(tier)
+
+    async def start_promotion(self, user_id: int, region: str, rng: random.Random | None = None) -> HuntSession:
+        """Missão de promoção: o chefe do tier, ★★★, no nível mais alto. Cobra o custo na hora."""
+
+        rng = rng or random.Random()
+        hunter = await self._can_hunt(user_id, region)
+        tier, boss, needed, cost = await self.promotion_info(user_id, region)
+        if tier >= rules.LAST_PLAYABLE_TIER or boss is None:
+            raise HuntingError("promotion_none")
+        if hunter.level < needed:
+            raise HuntingError("promotion_level", nivel=needed)
+        if self.economy is None:
+            raise HuntingError("action_invalid")
+
+        from bisbo.economy.models import EntryKind
+        from bisbo.economy.money import EconomyError
+        from bisbo.economy.purchase import purchase_changes
+
+        async with self.economy.lock([user_id, self.bot_user_id]) as (connection, balances):
+            balance = balances[user_id]
+            try:
+                changes = purchase_changes(
+                    buyer_id=user_id, bot_user_id=self.bot_user_id, balance=balance, price=cost,
+                    note=f"tier {tier} → {tier + 1}", kind=EntryKind.PROMOTION, income_kind=EntryKind.PROMOTION_INCOME,
+                )
+            except EconomyError:
+                raise HuntingError("promotion_cp", preco=cost, faltam=cost - balance.total) from None
+            await self.economy.apply(connection, changes)
+        session = await self._begin(
+            user_id, region, tier, boss, rng.choice(self.catalog.monsters[boss].maps), tier_ceiling(tier),
+            rules.PROMOTION_STARS, promotion_cost=int(cost),
+        )
+        return session
+
+    async def _begin(
+        self, user_id: int, region: str, tier: int, monster_key: str, map_key: str, level: int, stars: int,
+        *, promotion_cost: int = 0,
+    ) -> HuntSession:
+        recent = await self.repo.recent_stars(user_id)
         loadout = await self.service.loadout(user_id)
         combat = new_combat(self.catalog, loadout, monster_key, tier, level, stars)
         session = HuntSession(
@@ -275,10 +353,12 @@ class HuntManager:
             combat=combat,
             known_weak=await self.repo.knowledge(user_id, monster_key),
             compact=await self.repo.hunt_compact(user_id),
+            promotion_cost=promotion_cost,
         )
         self.sessions[user_id] = session
         await self.save(session)
-        await self.repo.set_recent_stars(user_id, (recent + [stars])[-RELIEF_STREAK:])
+        if not promotion_cost:  # a promoção não entra no alívio de estrelas
+            await self.repo.set_recent_stars(user_id, (recent + [stars])[-RELIEF_STREAK:])
         return session
 
     # --- turnos ----------------------------------------------------------------------------------
@@ -368,9 +448,16 @@ class HuntManager:
         hunter_xp = social = 0
         if victory:
             materials = self._materials.get(monster.key, {}).get(rules.hunt_rank(session.tier), {})
-            drops = rules.roll_drops(materials, monster.stars, rng)
+            rolls = rules.PROMOTION_DROP_ROLLS if session.promotion else 1
+            for _ in range(rolls):
+                for key, qty in rules.roll_drops(materials, monster.stars, rng).items():
+                    drops[key] = drops.get(key, 0) + qty
             hunter_xp = rules.hunter_xp(session.tier, monster.stars, monster.level)
+            if session.promotion:
+                hunter_xp *= rules.PROMOTION_XP_MULTIPLIER
             social = rules.social_xp(session.tier)
+        promoted_to = session.tier + 1 if victory and session.promotion else 0
+        refund = rules.promotion_refund(Decimal(session.promotion_cost)) if session.promotion and not victory else 0
         cooldown = None
         if not victory:
             cooldown = datetime.now(timezone.utc) + timedelta(minutes=rules.DEFEAT_COOLDOWN_MINUTES)
@@ -401,10 +488,15 @@ class HuntManager:
                     "hunter_xp": hunter_xp,
                     "social_xp": social,
                     "started_at": datetime.fromtimestamp(session.started_at, timezone.utc),
+                    "promotion": session.promotion,
                 })
                 await self.repo.set_cooldown(connection, session.user_id, cooldown)
+                if promoted_to:
+                    await self.repo.set_region_tier(session.user_id, session.region, promoted_to, connection=connection)
             await self.repo.delete_hunt(connection, session.user_id)
         self.sessions.pop(session.user_id, None)
+        if refund and hunter is not None and self.economy is not None:
+            await self._refund(session, Decimal(refund))
         return HuntOutcome(
             result=result,
             turns=session.combat.turn,
@@ -417,7 +509,22 @@ class HuntManager:
             xp_needed=rules.xp_required(level),
             levels_gained=gained,
             cooldown_until=cooldown,
+            promoted_to=promoted_to,
+            refund=int(refund),
         )
+
+    async def _refund(self, session: HuntSession, amount: Decimal) -> None:
+        """Promoção perdida: metade do custo volta para a carteira (CP criado na hora)."""
+
+        import uuid
+
+        from bisbo.economy.models import Account, Change, EntryKind
+
+        async with self.economy.lock([session.user_id]) as (connection, _balances):
+            await self.economy.apply(connection, [
+                Change(session.user_id, Account.WALLET, amount, EntryKind.PROMOTION_REFUND, uuid.uuid4(),
+                       counterparty_id=self.bot_user_id, note=f"tier {session.tier}")
+            ])
 
     async def expired(self) -> list[HuntSession]:
         """Caçadas pausadas há mais de 24 h (o cog encerra como expirada)."""
@@ -445,4 +552,4 @@ class HuntManager:
         await self.repo.remove_thread_close(thread_id)
 
     async def purge_history(self) -> int:
-        return await self.repo.purge_history(rules.HISTORY_DAYS)
+        return await self.repo.purge_history(rules.HISTORY_KEEP)

@@ -24,6 +24,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands, tasks
 
+from bisbo.hunting import rules
 from bisbo.hunting.engine import EngineError
 from bisbo.hunting.emojis import render_path
 from bisbo.hunting.hunts import REGIONS, TURN_SECONDS, HuntManager, HuntSession
@@ -32,6 +33,7 @@ from bisbo.texts import Texts
 from bisbo.ui import hunt_text as tx
 from bisbo.ui import hunting_text as ht
 from bisbo.ui.embeds import error_embed, warning_embed
+from bisbo.ui.hunt_info_views import GuideView, HistoryView, history_monsters, history_recent, history_weapons
 from bisbo.ui.hunt_views import RENDER_NAME, HuntSummaryView, HuntView
 
 if TYPE_CHECKING:
@@ -99,8 +101,11 @@ class HuntCog(commands.Cog):
                 continue
         return self.texts.get("hunt.errors.action_invalid")
 
-    async def _error(self, interaction: discord.Interaction, key: str, **fields) -> None:
-        embed = error_embed(self.texts, self._error_text(key, fields), title=self.texts.get("hunting.errors.title"))
+    async def _error(self, interaction: discord.Interaction, key: str, extra: str = "", **fields) -> None:
+        text = self._error_text(key, fields)
+        if extra:
+            text = f"{text}\n{extra}"
+        embed = error_embed(self.texts, text, title=self.texts.get("hunting.errors.title"))
         if interaction.response.is_done():
             await interaction.followup.send(embed=embed, ephemeral=True)
         else:
@@ -180,26 +185,7 @@ class HuntCog(commands.Cog):
         except HuntingError as error:
             await self._error(interaction, error.key, **error.fields)
             return
-
-        await interaction.response.defer(ephemeral=True, thinking=True)
-        sheet = await self.bot.hunting.sheet(user.id)
-        weapon = sheet.weapon
-        session.hunter_name = user.display_name
-        session.weapon_name = ht.plain_name(self.texts, weapon.name, weapon.monster) if weapon else ""
-
-        name = self.texts.get("hunt.start.thread", monstro=session.combat.monster.name, nome=user.display_name)
-        try:
-            thread = await channel.create_thread(
-                name=name[:100], type=discord.ChannelType.public_thread, auto_archive_duration=THREAD_ARCHIVE_MINUTES
-            )
-        except discord.HTTPException:
-            log.exception("Não consegui criar a thread da caçada")
-            await self.hunts.discard(user.id)
-            await interaction.followup.send(self._error_text("action_invalid", {}), ephemeral=True)
-            return
-        session.thread_id = thread.id
-        await self._post(session, thread)
-        await interaction.followup.send(self.texts.get("hunt.start.started", thread=thread.mention), ephemeral=True)
+        await self._open_thread(interaction, session, promotion=False)
 
     @hunt_start.autocomplete("tier")
     async def tier_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[int]]:
@@ -228,6 +214,97 @@ class HuntCog(commands.Cog):
         message = await thread.send(**kwargs, allowed_mentions=discord.AllowedMentions(users=True))
         session.message_id = message.id
         await self.hunts.save(session)
+
+    # --- /hunt promotion -----------------------------------------------------------------------
+
+    @hunt.command(name="promotion", description="Missão de promoção: enfrente o chefe do seu tier para liberar o próximo.")
+    @app_commands.describe(regiao="Região (jogo).")
+    @app_commands.choices(regiao=[app_commands.Choice(name="Wilds", value="wilds")])
+    async def hunt_promotion(self, interaction: discord.Interaction, regiao: str) -> None:
+        if not await self._guard(interaction):
+            return
+        user = interaction.user
+        channel = self.bot.hunt_channel
+        if channel is None:
+            await self._warn(interaction, self.texts.get("hunting.channel.unset"))
+            return
+        try:
+            session = await self.hunts.start_promotion(user.id, regiao)
+        except HuntingError as error:
+            if error.key in ("promotion_level", "promotion_cp"):
+                tier, boss, level, cost = await self.hunts.promotion_info(user.id, regiao)
+                info = self.texts.get(
+                    "hunt.promotion.info", tier=ht.tier_text(self.texts, tier),
+                    chefe=self.bot.hunting_catalog.monsters[boss].name if boss else "?", nivel=level,
+                    custo=f"{ht.thousands(int(cost))} CP",
+                )
+                await self._error(interaction, error.key, **error.fields, extra=info)
+                return
+            await self._error(interaction, error.key, **error.fields)
+            return
+        await self._open_thread(interaction, session, promotion=True)
+
+    async def _open_thread(self, interaction: discord.Interaction, session: HuntSession, *, promotion: bool) -> None:
+        """Abre a thread e a tela da luta (caçada comum ou promoção)."""
+
+        user = interaction.user
+        channel = self.bot.hunt_channel
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        sheet = await self.bot.hunting.sheet(user.id)
+        weapon = sheet.weapon
+        session.hunter_name = user.display_name
+        session.weapon_name = ht.plain_name(self.texts, weapon.name, weapon.monster) if weapon else ""
+        key = "hunt.start.thread_promotion" if promotion else "hunt.start.thread"
+        name = self.texts.get(key, monstro=session.combat.monster.name, nome=user.display_name)
+        try:
+            thread = await channel.create_thread(
+                name=name[:100], type=discord.ChannelType.public_thread, auto_archive_duration=THREAD_ARCHIVE_MINUTES
+            )
+        except discord.HTTPException:
+            log.exception("Não consegui criar a thread da caçada")
+            await self.hunts.discard(user.id)
+            await interaction.followup.send(self._error_text("action_invalid", {}), ephemeral=True)
+            return
+        session.thread_id = thread.id
+        await self._post(session, thread)
+        if promotion:
+            text = self.texts.get(
+                "hunt.promotion.started", thread=thread.mention, custo=f"{ht.thousands(session.promotion_cost)} CP"
+            )
+        else:
+            text = self.texts.get("hunt.start.started", thread=thread.mention)
+        await interaction.followup.send(text, ephemeral=True)
+
+    # --- /hunt historico e /hunt guide ---------------------------------------------------------
+
+    @hunt.command(name="historico", description="Suas últimas 15 caçadas e as contagens por monstro e por arma.")
+    async def hunt_history(self, interaction: discord.Interaction) -> None:
+        if not await self._guard(interaction):
+            return
+        user_id = interaction.user.id
+        try:
+            await self.bot.hunting.require_hunter(user_id)
+        except HuntingError as error:
+            await self._error(interaction, error.key, **error.fields)
+            return
+        repo, catalog, icons = self.hunts.repo, self.bot.hunting_catalog, self.bot.hunting.emojis
+        bodies = {
+            "recent": history_recent(self.texts, catalog, await repo.recent_history(user_id, rules.HISTORY_KEEP), icons),
+            "monsters": history_monsters(self.texts, catalog, await repo.monster_counts(user_id), icons),
+            "weapons": history_weapons(self.texts, catalog, await repo.weapon_counts(user_id), icons),
+        }
+        view = HistoryView(self.texts, user_id, await self.bot.person_color(user_id), bodies)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    @hunt.command(name="guide", description="Guia do Monster Hunting: combate, armas, status, progressão e forja.")
+    async def hunt_guide(self, interaction: discord.Interaction) -> None:
+        if not await self._guard(interaction):
+            return
+        user_id = interaction.user.id
+        view = GuideView(self.texts, user_id, await self.bot.person_color(user_id))
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
 
     # --- /hunt continue ------------------------------------------------------------------------
 
@@ -322,6 +399,9 @@ class HuntCog(commands.Cog):
         except discord.HTTPException:
             log.warning("Não consegui mandar o resumo da caçada de %s", session.user_id)
 
+        if outcome.promoted_to:
+            await self._announce_promotion(session, outcome)
+
         if outcome.social_xp:
             try:
                 progress = await self.bot.profiles.add_xp(session.user_id, outcome.social_xp)
@@ -331,6 +411,23 @@ class HuntCog(commands.Cog):
             await self.bot.handle_level_up(
                 session.user_id, progress, member=await self._member(session.user_id), channel=thread
             )
+
+    async def _announce_promotion(self, session: HuntSession, outcome) -> None:
+        channel = self.bot.hunt_channel
+        if channel is None:
+            return
+        text = self.texts.get(
+            "hunt.promotion.announce",
+            membro=f"<@{session.user_id}>",
+            chefe=session.combat.monster.name,
+            arma=session.weapon_name or "?",
+            turnos=outcome.turns,
+            tier=ht.tier_text(self.texts, outcome.promoted_to),
+        )
+        try:
+            await channel.send(text, allowed_mentions=discord.AllowedMentions(users=True))
+        except discord.HTTPException:
+            log.warning("Não consegui anunciar a promoção de %s", session.user_id)
 
     # --- turno automático ----------------------------------------------------------------------
 

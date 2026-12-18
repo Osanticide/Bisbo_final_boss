@@ -246,7 +246,7 @@ SOCIAL_XP_TEMPERED = 55
 DROP_COUNT_WEIGHTS = {3: 40, 4: 40, 5: 20}  # média de 3,8 drops por vitória
 DEFEAT_COOLDOWN_MINUTES = 5
 PAUSE_EXPIRES_HOURS = 24
-HISTORY_DAYS = 15
+HISTORY_KEEP = 15  # caçadas guardadas em detalhe por caçador (as contagens ficam para sempre)
 THREAD_CLOSE_MINUTES = 5
 
 
@@ -367,3 +367,22 @@ def priced(base: Decimal, factor: Decimal) -> Decimal:
     """Preço base × fator, em CP inteiros (nunca menos de 1)."""
 
     return max(Decimal(1), (base * factor).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+# --- missão de promoção (MH4) ----------------------------------------------------------------------
+
+PROMOTION_STARS = 3  # o chefe vem sempre com ★★★, no nível mais alto do tier
+PROMOTION_REFUND = Decimal("0.5")  # na derrota, metade do custo volta (CP criado na hora)
+PROMOTION_XP_MULTIPLIER = 2
+PROMOTION_DROP_ROLLS = 2  # drops em dobro
+LAST_PLAYABLE_TIER = 10  # os Temperados ainda não existem: a promoção do tier 10 espera
+
+
+def promotion_cost(tier: int) -> Decimal:
+    """Custo da promoção do tier: a arma rank 1 do próximo tier."""
+
+    return crafting_cost(tier + 1, 1)
+
+
+def promotion_refund(cost: Decimal) -> Decimal:
+    return (cost * PROMOTION_REFUND).quantize(Decimal(1), rounding=ROUND_HALF_UP)

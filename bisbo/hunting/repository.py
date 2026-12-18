@@ -91,8 +91,10 @@ class HuntingRepository:
         )
         return {row["region"]: row["tier"] for row in rows}
 
-    async def set_region_tier(self, user_id: int, region: str, tier: int) -> None:
-        await self._pool.execute(
+    async def set_region_tier(
+        self, user_id: int, region: str, tier: int, connection: asyncpg.Connection | None = None
+    ) -> None:
+        await (connection or self._pool).execute(
             """
             INSERT INTO hunter_regions (user_id, region, tier) VALUES ($1, $2, $3)
             ON CONFLICT (user_id, region) DO UPDATE SET tier = EXCLUDED.tier;
@@ -329,9 +331,9 @@ class HuntingRepository:
             """
             INSERT INTO hunt_history (
                 user_id, region, tier, monster_key, map_key, stars, level, weapon_type, result,
-                turns, drops, items_used, hunter_xp, social_xp, started_at
+                turns, drops, items_used, hunter_xp, social_xp, started_at, promotion
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15);
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, $15, $16);
             """,
             record["user_id"],
             record["region"],
@@ -348,8 +350,21 @@ class HuntingRepository:
             record["hunter_xp"],
             record["social_xp"],
             record["started_at"],
+            record.get("promotion", False),
         )
         victory = record["result"] == "vitoria"
+        await connection.execute(
+            """
+            INSERT INTO hunt_weapon_counts (user_id, weapon_type, victories, defeats) VALUES ($1, $2, $3, $4)
+            ON CONFLICT (user_id, weapon_type) DO UPDATE SET
+                victories = hunt_weapon_counts.victories + EXCLUDED.victories,
+                defeats = hunt_weapon_counts.defeats + EXCLUDED.defeats;
+            """,
+            record["user_id"],
+            record["weapon_type"],
+            int(victory),
+            int(not victory),
+        )
         await connection.execute(
             """
             INSERT INTO hunt_counts (user_id, region, monster_key, tier, victories, defeats)
@@ -689,11 +704,50 @@ class HuntingRepository:
             out.setdefault(row["monster_key"], set()).add(row["tier"])
         return out
 
-    async def purge_history(self, days: int) -> int:
+    async def purge_history(self, keep: int) -> int:
+        """Deixa só as keep caçadas mais recentes de cada caçador (as contagens ficam)."""
+
         result = await self._pool.execute(
-            "DELETE FROM hunt_history WHERE ended_at < now() - make_interval(days => $1);", days
+            """
+            DELETE FROM hunt_history h
+            USING (
+                SELECT id, row_number() OVER (PARTITION BY user_id ORDER BY ended_at DESC, id DESC) AS position
+                FROM hunt_history
+            ) ranked
+            WHERE h.id = ranked.id AND ranked.position > $1;
+            """,
+            keep,
         )
         return int(result.split()[-1])
+
+    async def recent_history(self, user_id: int, limit: int) -> list[asyncpg.Record]:
+        return await self._pool.fetch(
+            "SELECT * FROM hunt_history WHERE user_id = $1 ORDER BY ended_at DESC, id DESC LIMIT $2;",
+            user_id,
+            limit,
+        )
+
+    async def monster_counts(self, user_id: int) -> list[asyncpg.Record]:
+        """Vitórias e derrotas por monstro e região (somando os tiers)."""
+
+        return await self._pool.fetch(
+            """
+            SELECT region, monster_key, SUM(victories)::int AS victories, SUM(defeats)::int AS defeats
+            FROM hunt_counts WHERE user_id = $1
+            GROUP BY region, monster_key
+            ORDER BY SUM(victories + defeats) DESC, monster_key;
+            """,
+            user_id,
+        )
+
+    async def weapon_counts(self, user_id: int) -> list[asyncpg.Record]:
+        return await self._pool.fetch(
+            """
+            SELECT weapon_type, victories, defeats FROM hunt_weapon_counts WHERE user_id = $1
+            ORDER BY victories + defeats DESC, weapon_type;
+            """,
+            user_id,
+        )
 
     async def schedule_thread_close(self, thread_id: int, close_at: datetime) -> None:
         await self._pool.execute(

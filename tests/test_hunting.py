@@ -166,6 +166,7 @@ class FakeRepository:
         self.compact: dict[int, bool] = {}
         self.bot_stock: list[dict] = []
         self.listings: dict[int, dict] = {}
+        self.weapons_count: dict = {}
         self.price_moves: list[dict] = []
         self.factors: dict = {}
         self.price_hist: dict = {}
@@ -211,7 +212,7 @@ class FakeRepository:
     async def region_tiers(self, user_id):
         return dict(self.regions.get(user_id, {}))
 
-    async def set_region_tier(self, user_id, region, tier):
+    async def set_region_tier(self, user_id, region, tier, connection=None):
         self.regions.setdefault(user_id, {})[region] = tier
 
     async def add_equipment(self, connection, user_id, kind, item_key, rank):
@@ -451,7 +452,10 @@ class FakeRepository:
         self.cooldowns[user_id] = until
 
     async def add_history(self, connection, record):
-        self.history.append(dict(record))
+        self.history.append(dict(record, id=len(self.history) + 1))
+        wkey = (record["user_id"], record["weapon_type"])
+        w, l = self.weapons_count.get(wkey, (0, 0))
+        self.weapons_count[wkey] = (w + (record["result"] == "vitoria"), l + (record["result"] != "vitoria"))
         key = (record["user_id"], record["region"], record["monster_key"], record["tier"])
         wins, losses = self.counts.get(key, (0, 0))
         win = record["result"] == "vitoria"
@@ -467,8 +471,30 @@ class FakeRepository:
         best = sorted(((-w, m) for m, w in per.items() if w > 0))
         return hunts, wins, (best[0][1] if best else ""), (-best[0][0] if best else 0)
 
-    async def purge_history(self, days):
-        return 0
+    async def purge_history(self, keep):
+        removed = 0
+        for uid in {h["user_id"] for h in self.history}:
+            mine = [h for h in self.history if h["user_id"] == uid]
+            for old in mine[:-keep]:
+                self.history.remove(old)
+                removed += 1
+        return removed
+
+    async def recent_history(self, user_id, limit):
+        return list(reversed([h for h in self.history if h["user_id"] == user_id]))[:limit]
+
+    async def monster_counts(self, user_id):
+        out = {}
+        for (uid, region, monster, _tier), (w, l) in self.counts.items():
+            if uid == user_id:
+                a, b = out.get((region, monster), (0, 0))
+                out[(region, monster)] = (a + w, b + l)
+        rows = [{"region": r, "monster_key": m, "victories": w, "defeats": l} for (r, m), (w, l) in out.items()]
+        return sorted(rows, key=lambda x: (-(x["victories"] + x["defeats"]), x["monster_key"]))
+
+    async def weapon_counts(self, user_id):
+        rows = [{"weapon_type": t, "victories": w, "defeats": l} for (u, t), (w, l) in self.weapons_count.items() if u == user_id]
+        return sorted(rows, key=lambda x: (-(x["victories"] + x["defeats"]), x["weapon_type"]))
 
     async def schedule_thread_close(self, thread_id, close_at):
         self.closes[thread_id] = close_at

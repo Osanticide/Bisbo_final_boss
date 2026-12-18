@@ -1,0 +1,50 @@
+# Guia do Monster Hunting (/hunt guide): 5 páginas, só para quem usou.
+# Não mente, mas omite as regras escondidas (REGRAS_DA_CASA.txt).
+# As regras de edição estão no começo do common.toml.
+
+title = "## Guia do Monster Hunting"
+# Campos: {pagina}, {paginas}
+footer = "-# Página {pagina} de {paginas}"
+
+[pages]
+combat_label = "Combate"
+combat = """
+### Combate
+- A caçada acontece numa thread sua, em turnos de **45 segundos**. Sem resposta, o bot age por você; três turnos seguidos sem resposta pausam a luta (`/hunt continue` volta).
+- A cada turno você escolhe: **Atacar** (os golpes da sua arma), **Bloquear**, **Esquivar**, usar um **Item** ou **Pausar**.
+- O monstro também escolhe um golpe por turno. Bloqueio reduz o dano; Esquiva evita, mas pode falhar.
+- **Fúria** deixa o monstro mais forte por alguns turnos; **Cansaço** deixa ele mais lento e fácil de acertar.
+- **Por um fio:** ao cair, você tem uma chance de ficar de pé com um pouco de vida e +10% de dano por 2 turnos. A chance é 50% × a fração da vida do monstro que você já tirou.
+- **Desistir** conta como derrota. Derrota dá 5 minutos de espera para caçar de novo.
+"""
+weapons_label = "Armas"
+weapons = """
+### Armas
+- São 14 tipos, cada um com golpes, recursos (frascos, medidores, notas…) e um Especial próprios. O `/weapon guide` explica cada um.
+- **Poder** é o dano de um golpe de 100%: igual para todos os tipos no mesmo tier e rank. O que muda entre as armas é a potência dos golpes e as passivas.
+- Cada arma tem **elemento**, **status** ou nada. Acertar o elemento que o monstro sente aumenta o dano; a fraqueza aparece na tela depois do primeiro acerto.
+- Cada tipo favorece Bloqueio ou Esquiva. Usar o lado certo da sua arma faz diferença.
+"""
+status_label = "Status"
+status = """
+### Status e itens
+- **Veneno** tira vida a cada turno; **Sangramento** dói ao agir; **Sono** faz o alvo perder turnos até acordar; **Paralisia** faz perder a ação; **Explosão** causa um estouro de dano.
+- O monstro também aplica status em você. Os itens curam: **Antidote** (veneno), **Deodorant** (paralisia e explosão), **Wild Jerky** (sangramento).
+- **Potion** cura 30% da vida e **Mega Potion** 60%. A bolsa leva até o limite de cada item e é reabastecida do estoque antes de cada caçada (`/hunter bag`).
+"""
+progression_label = "Progressão"
+progression = """
+### Progressão
+- Vencer dá **XP de caçador** (mais com mais estrelas e monstro de nível maior) e XP de perfil do servidor. Subir de nível libera monstros mais fortes do tier.
+- O Wilds tem **10 tiers**: 1 a 5 em Rank Baixo, 6 a 10 em Rank Alto. Cada tier tem um chefe.
+- **Missão de promoção** (`/hunt promotion`): contra o chefe do seu tier, ★★★, no nível mais alto. Custa o preço da arma rank 1 do próximo tier; vencer libera o próximo tier e dá XP e drops em dobro; perder devolve metade.
+- **Histórico** (`/hunt historico`): as 15 últimas caçadas e a contagem por monstro e por arma.
+"""
+forge_label = "Forja e economia"
+forge = """
+### Forja e economia
+- **Drops:** cada vitória dá 3 a 5 materiais do monstro (material 1, 2 ou 3; mais estrelas, mais raros). Rank Alto dá materiais +.
+- **Forja** (`/camp`): arma e armadura de monstro custam CP e materiais. O material 1 serve ao rank 1, o 2 ao rank 2, o 3 ao rank 3. O **upgrade** sobe o mesmo equipamento de rank e pede menos material.
+- **Lojas:** a Loja de itens vende sempre. Vender ao bot paga barato; a **Loja do bot** revende o que os caçadores venderam por 3× e zera toda segunda.
+- **Mercado:** venda para outros caçadores por 2× o que o bot pagaria (você fica com 90%). Os preços mudam um pouco por dia, pela procura; o histórico de preço mostra o gráfico.
+"""

@@ -43,6 +43,17 @@ class CampCog(commands.Cog):
         except Exception:  # noqa: BLE001 — aviso é extra; a venda já aconteceu
             log.info("Não consegui mandar mensagem direta para %s.", user_id)
 
+    async def _announce(self, text: str) -> None:
+        """Aviso público no canal de caçada (equipamento rank 3 forjado)."""
+
+        channel = self.bot.hunt_channel
+        if channel is None:
+            return
+        try:
+            await channel.send(text, allowed_mentions=discord.AllowedMentions(users=True))
+        except discord.HTTPException:
+            log.warning("Não consegui mandar o anúncio no canal de caçada.")
+
     def _name_of(self, guild: discord.Guild | None):
         def name_of(user_id: int) -> str | None:
             member = guild.get_member(user_id) if guild else None
@@ -116,6 +127,7 @@ class CampCog(commands.Cog):
             name_of=self._name_of(interaction.guild),
             notify=self._dm,
             prices=self.bot.prices,
+            announce=self._announce,
         )
         kwargs = {"file": file} if file else {}
         await interaction.response.send_message(view=view, ephemeral=True, **kwargs)

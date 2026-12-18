@@ -150,6 +150,25 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH4 (progressão e fechamento da v1)
+- `/hunt promotion regiao`: missão de promoção contra o chefe do seu tier, sem sorteio.
+  - Precisa ter o nível mínimo do próximo tier. Custa o preço de forja da arma rank 1 do
+    próximo tier (pago como na loja: carteira, depois banco, depois os dois).
+  - Chefe sempre em ★★★, no nível do topo do tier. Tiers 5 e 10: Zoh Shia.
+  - Vitória: libera o próximo tier, XP em dobro e drops em dobro.
+  - Derrota: devolve metade do custo e aplica o tempo de espera normal (5 min);
+    dá para tentar de novo pagando outra vez.
+  - Tier 10 ainda não tem promoção (os Temperados não existem).
+- Anúncios no canal de caçada: promoção conquistada (caçador, chefe, arma, turnos) e
+  equipamento rank 3 forjado no `/camp`.
+- `/hunt historico`: só para quem usou, com três abas: últimas 15 caçadas, vitórias e
+  derrotas por monstro e por arma. O histórico guarda as 15 últimas de cada caçador;
+  as contagens são permanentes.
+- `/hunt guide`: guia em 5 páginas com botões (Combate, Armas, Status, Progressão,
+  Forja e economia).
+- `REGRAS_DA_CASA.txt` ganhou a regra M3 (alívio de estrelas).
+- Constantes de reserva dos Temperados removidas. Migração `020_hunt_history_mh4.sql`.
+
 ### Monster Hunting — entrega MH3.5b e MH3.5c (oferta e demanda e histórico de preços)
 - **Oferta e demanda:** cada item (material; arma e armadura por linha e rank) tem um fator
   que multiplica o preço base da venda ao bot, e com ele o anúncio do mercado (2×) e a Loja
@@ -274,7 +293,7 @@ sobre um núcleo comum.
 - No fim, um resumo novo na thread (resultado, drops, XP, itens gastos, cooldown) e,
   5 minutos depois, a thread é trancada e arquivada. **O bot precisa da permissão
   "Gerenciar tópicos" no canal de caçada para trancar**; sem ela, só arquiva.
-- Histórico detalhado por 15 dias; a contagem por monstro, região e tier fica para sempre.
+- Histórico detalhado das últimas 15 caçadas (desde o MH4); a contagem por monstro, região e tier fica para sempre.
   Uma checagem a cada minuto cuida da expiração, das threads e da limpeza.
 
 ### Monster Hunting — entrega MH2b (a caçada no Discord)

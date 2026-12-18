@@ -38,6 +38,9 @@ class EntryKind(StrEnum):
     MARKET_BUY = "market_buy"  # compra no mercado entre caçadores
     MARKET_SALE = "market_sale"  # venda no mercado (o vendedor recebe 90%)
     MARKET_FEE = "market_fee"  # os 10% de taxa do mercado, para o Bisbo
+    PROMOTION = "promotion"  # missão de promoção do Monster Hunting
+    PROMOTION_INCOME = "promotion_income"  # o Bisbo recebendo o valor da promoção
+    PROMOTION_REFUND = "promotion_refund"  # metade devolvida da promoção perdida (CP criado)
 
 
 @dataclass(frozen=True, slots=True)

@@ -444,6 +444,14 @@ def summary_blocks(
             ),
         ])
     ]
+    if getattr(outcome, "promoted_to", 0):
+        blocks[0] += "\n" + t(
+            "hunt.promotion.won", icone=ht.icon_prefix(icons.icon(ic.UPGRADE)), tier=ht.tier_text(texts, outcome.promoted_to)
+        )
+    elif getattr(outcome, "refund", 0):
+        blocks[0] += "\n" + t(
+            "hunt.promotion.lost", icone=ht.icon_prefix(icons.icon(ic.SELL)), devolvido=f"{ht.thousands(outcome.refund)} CP"
+        )
     if outcome.victory:
         drops = sorted(outcome.drops.items(), key=lambda kv: (catalog.materials[kv[0]].level, kv[0]))
         lines = [t("hunt.summary.drops_title")]
