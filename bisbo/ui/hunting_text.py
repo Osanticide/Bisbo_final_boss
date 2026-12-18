@@ -234,10 +234,22 @@ def sheet_parts(texts: Texts, sheet: HunterSheet, name: str, *, own: bool) -> Sh
         armor=f"{texts.get('hunting.sheet.armor_label')}\n{armor}",
         armor_emoji=armor_emoji,
         stats=texts.get("hunting.sheet.stats", vida=thousands(sheet.max_hp), reducao=sheet.defense_percent),
-        history=f"{texts.get('hunting.sheet.history_label')}\n{texts.get('hunting.sheet.history_empty')}",
+        history=f"{texts.get('hunting.sheet.history_label')}\n{history_text(texts, sheet.history)}",
         bag=bag,
         hint=hint,
     )
+
+
+def history_text(texts: Texts, totals) -> str:
+    """Linha do histórico na ficha (o histórico completo chega com o /hunt historico, no MH4)."""
+
+    if totals is None:
+        return texts.get("hunting.sheet.history_empty")
+    line = texts.get("hunting.sheet.history_line", cacadas=thousands(totals.hunts), vitorias=thousands(totals.victories))
+    if totals.top_monster:
+        icon = f"{totals.top_emoji} " if totals.top_emoji else ""
+        line += texts.get("hunting.sheet.history_top", icone=icon, monstro=totals.top_monster, n=totals.top_victories)
+    return line
 
 
 # --- guia das armas ----------------------------------------------------------------------------

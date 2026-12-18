@@ -150,6 +150,24 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH2.5 (HUD com emojis e ajustes)
+- **HUD com emojis:** barras de vida em segmentos (verde, âmbar abaixo de 30%,
+  vermelho no monstro), ícone do monstro e da arma, frascos, cartuchos, medidores,
+  notas, status, elementos, itens e ícones nos botões. Os 53 ícones do HUD foram
+  desenhados por `ferramentas/hud/draw_icons.py`; os 14 de arma vieram do jogo.
+  Sem os emojis (Discord recusou), a tela volta ao texto de antes.
+- **Modo compacto:** botão Compactar/Expandir no alto, ao lado do nome do monstro.
+  Sem o render, a linha do caçador vira uma só e o histórico mostra só o último
+  turno, resumido. O bot lembra a escolha (migração `015_hunt_compact.sql`).
+- **Por região:** ícones e renders em `bisbo/assets/wilds/`; emojis
+  `mh_wilds_<monstro>`. Os emojis antigos (`mh_<monstro>`) são apagados ao ligar.
+- **Por um fio:** agora é uma chance, metade da vida que você já tirou do monstro;
+  a Adrenalina caiu para +10% por 2 turnos.
+- **Dual Blades:** o Especial não enche mais o próprio Arquidemônio.
+- **Guias das armas:** crítico em chance real (+6% por nível da lâmina da Long
+  Sword, +9% na Estocada etc.).
+- **Ficha:** a linha do histórico mostra caçadas, vitórias e o monstro mais caçado.
+
 ### Monster Hunting — entrega MH2c (recompensas, banco e histórico)
 - Migração `014_monster_hunts.sql`: caçada ativa, histórico, contagem por monstro e tier,
   fraquezas descobertas, threads a fechar; `hunters` ganha `recent_stars` e o cooldown.
@@ -178,7 +196,7 @@ sobre um núcleo comum.
   seguidos sem resposta pausam a caçada. `/hunt continue` volta para ela.
 - A fraqueza do monstro só aparece na tela depois que você acerta ele com ela.
 - `/hunter test give-tier`: libera tiers para testar (a promoção chega no MH4).
-- Renders dos 32 monstros em `bisbo/assets/monster_renders/` (vindos do Estúdio).
+- Renders dos 32 monstros em `bisbo/assets/wilds/monster_renders/` (vindos do Estúdio).
 - Desde o MH2c a caçada fica no banco (veja a entrega MH2c).
 
 ### Monster Hunting — entrega MH2a (motor de turnos)
@@ -219,7 +237,7 @@ sobre um núcleo comum.
 - Armas de monstro mostram o monstro entre parênteses ("Red Wing II (Rathalos)");
   armaduras também, quando o nome não traz o monstro inteiro ("Conga (Congalala)").
 - Emojis dos monstros: criados sozinhos como emojis do aplicativo do bot, ao ligar,
-  a partir de `bisbo/assets/monster_icons/` (um PNG 128×128 por monstro).
+  a partir de `bisbo/assets/wilds/monster_icons/` (um PNG 128×128 por monstro).
 - `/hunter test give-cp | give-item | remove-item | give-equipment | remove-equipment |
   give-level | reset`: só o dono do bot.
 - Interface em Components V2 (discord.py 2.6+), com a cor de perfil da pessoa; telas
@@ -315,13 +333,16 @@ bisbo/
   catalog/                  catálogos (titles.toml, colors.toml, jobs.toml) e leitor
     monster_hunting/        catálogos GERADOS do Monster Hunting (não editar)
   assets/
-    monster_icons/          ícones dos monstros (viram os emojis do bot)
+    wilds/monster_icons/    ícones dos monstros do Wilds (viram emojis mh_wilds_<monstro>)
+    wilds/monster_renders/  renders dos monstros do Wilds (a imagem grande da caçada)
+    weapon_icons/           ícones dos 14 tipos de arma (emojis mh_wpn_<tipo>)
+    hud_icons/              os 53 ícones do HUD da caçada (emojis mh_hud_<nome>)
   hunting/                  Monster Hunting (sem Discord)
     catalog.py              leitor e conferência dos catálogos gerados
     rules.py                tiers, XP do caçador, atributos, preços, bolsa
     repository.py           SQL da ficha, equipamentos, estoque e bolsa
     service.py              ponto de acesso usado pelo cog
-    emojis.py               cria os emojis dos monstros ao ligar
+    emojis.py               cria os emojis (monstros por região, armas, HUD) ao ligar
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos

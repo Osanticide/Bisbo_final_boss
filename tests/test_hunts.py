@@ -9,6 +9,7 @@ import pytest
 from decimal import Decimal as D
 
 from bisbo.hunting import hunts, rules
+from bisbo.hunting.engine import choices
 from bisbo.hunting.hunts import HuntManager
 from bisbo.hunting.service import HuntingError, HuntingService
 from bisbo.ui import hunt_text as tx
@@ -135,10 +136,10 @@ def test_barra_de_vida():
 
 
 def test_todos_os_monstros_tem_render():
-    from bisbo.hunting.hunts import render_path
+    from bisbo.hunting.emojis import render_path
 
     for key in CATALOG.monsters:
-        path = render_path(key)
+        path = render_path(key, "wilds")
         assert path.exists(), key
         assert path.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
@@ -281,3 +282,92 @@ def test_texto_do_resumo(manager):
     outcome = run(manager.finish(session, "derrota"))
     text = "\n".join(tx.summary_blocks(TEXTS, CATALOG, session, outcome, 1800000000))
     assert "Derrota" in text and "caçar de novo" in text and "Drops" not in text and "0 turnos" in text
+
+
+# --- MH2.5: HUD com emojis, modo compacto, histórico na ficha ------------------------------------
+
+
+def _real_icons():
+    """Emojis com o tamanho real do Discord (id de 19 dígitos), para medir a tela."""
+
+    from bisbo.hunting.emojis import EmojiSet, build_specs
+
+    es = EmojiSet()
+    for spec in build_specs({"wilds": list(CATALOG.monsters)}, list(CATALOG.weapon_types)):
+        tag = f"<:{spec.name}:1234567890123456789>"
+        if spec.family == "monster":
+            es.monsters[spec.key] = tag
+        elif spec.family == "weapon":
+            es.weapons[spec.key] = tag
+        else:
+            es.hud[spec.key] = tag
+    return es
+
+
+def test_tela_com_emojis_cabe_no_discord(manager, repo):
+    icons = _real_icons()
+    for weapon in CATALOG.weapon_types:
+        run(manager.service.reset(1))
+        manager.forget(1)
+        repo.hunts_db.clear()
+        repo.cooldowns.clear()
+        repo.bags.clear()
+        repo.stocks.clear()
+        run(manager.service.create(1, weapon))
+        run(manager.service.give_stock(1, "potion", 4))
+        run(manager.service.bag_add(1, "potion", 4))
+        session = run(manager.start(1, "wilds", 1, random.Random(50)))
+        rng = random.Random(51)
+        for _ in range(3):
+            key = next(c.key for c in choices(session.combat) if c.key.startswith("ataque:") and c.available)
+            run(manager.act(session, key, rng))
+            if session.finished:
+                break
+        session.known_weak = set(session.combat.monster.weak)
+        for compact in (False, True):
+            text = "\n".join([
+                tx.header_lines(TEXTS, CATALOG, session, "<@123456789012345678>", icons),
+                tx.monster_block(TEXTS, session, icons),
+                tx.hunter_block(TEXTS, CATALOG, session, "Nome Comprido De Caçador", "Arma Com Nome Grande II", icons, compact=compact),
+                tx.log_block(TEXTS, CATALOG, session, icons, compact=compact),
+            ])
+            assert "{" not in text
+            assert len(text) < 3800, (weapon, compact, len(text))  # o Discord aceita 4.000 no total
+
+
+def test_barra_de_vida_com_emojis():
+    assert tx.hp_segments(100, 100) == (10, 0, 0)
+    assert tx.hp_segments(55, 100) == (5, 1, 4)
+    assert tx.hp_segments(1, 100) == (0, 1, 9)  # vivo nunca aparece vazio
+    assert tx.hp_segments(0, 100) == (0, 0, 10)
+    icons = _real_icons()
+    low = tx._hp(TEXTS, 20, 100, icons, "hunter")
+    assert "hp_amber" in low and "hp_green" not in low  # vida baixa fica âmbar
+    assert "hp_red" in tx._hp(TEXTS, 90, 100, icons, "monster")
+    assert tx._hp(TEXTS, 90, 100) .startswith("`")  # sem emojis, a barra de texto de antes
+
+
+def test_modo_compacto_e_lembrado(manager, repo):
+    session = run(manager.start(1, "wilds", 1, random.Random(60)))
+    assert not session.compact
+    run(manager.set_compact(session, True))
+    assert repo.compact[1] is True and repo.hunts_db[1]["state"]["compact"] is True
+    run(manager.finish(session, "vitoria"))
+    again = run(manager.start(1, "wilds", 1, random.Random(61)))
+    assert again.compact  # a próxima caçada já começa compacta
+
+
+def test_historico_na_ficha(manager, repo):
+    from bisbo.ui import hunting_text as ht
+
+    assert run(manager.service.sheet(1)).history is None
+    session = run(manager.start(1, "wilds", 1, random.Random(62)))
+    run(manager.finish(session, "vitoria"))
+    repo.cooldowns.clear()
+    session2 = run(manager.start(1, "wilds", 1, random.Random(63)))
+    run(manager.finish(session2, "derrota"))
+    totals = run(manager.service.sheet(1)).history
+    assert totals.hunts == 2 and totals.victories == 1
+    assert totals.top_monster == CATALOG.monsters[session.monster_key].name
+    line = ht.history_text(TEXTS, totals)
+    assert line.startswith("Caçadas: 2 · vitórias: 1 · mais caçado:")

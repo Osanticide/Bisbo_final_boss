@@ -12,6 +12,7 @@ from collections.abc import Awaitable, Callable
 import discord
 
 from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.emojis import EmojiSet
 from bisbo.hunting.engine import choices
 from bisbo.hunting.hunts import HuntSession
 from bisbo.texts import Texts
@@ -28,6 +29,29 @@ def _rows(buttons: list[discord.ui.Button]) -> list[discord.ui.ActionRow]:
     return [discord.ui.ActionRow(*buttons[i:i + ROW]) for i in range(0, len(buttons), ROW)]
 
 
+def move_icon(icons: EmojiSet, s: HuntSession, move: str) -> str:
+    """Ícone do botão de um golpe: elemento, modo, frasco, revestimento ou o da arma no Especial."""
+
+    h = s.combat.hunter
+    if "elemental" in move:
+        return icons.icon(tx.ELEMENT_ICONS.get(h.attribute, ""))
+    if move.startswith("revestir_"):
+        return icons.icon(tx.COATING_ICONS.get(move.removeprefix("revestir_"), ""))
+    if move == "modo_demonio":
+        return icons.icon("demon")
+    if move in ("trocar_modo", "transformacao_machado", "transformacao_espada"):
+        if h.weapon_type == "charge_blade":
+            return icons.icon("mode_sword_shield" if h.res.get("machado") else "mode_axe")
+        return icons.icon("mode_axe" if h.res.get("espada") else "act_attack")
+    if move == "corte_do_frasco" or move == "carregar_frascos":
+        return icons.icon("phial")
+    if move.startswith("recarga"):
+        return icons.icon("shell")
+    if move.startswith("especial"):
+        return icons.weapon(h.weapon_type)
+    return ""
+
+
 class HuntView(discord.ui.LayoutView):
     def __init__(
         self,
@@ -42,6 +66,8 @@ class HuntView(discord.ui.LayoutView):
         has_render: bool = True,
         final: str = "",  # vitoria, derrota, gave_up ou paused: tela sem botões
         confirm_giveup: bool = False,
+        icons: EmojiSet | None = None,
+        compact: bool = False,  # modo compacto: sem render, linha do caçador única, só o último turno
     ):
         super().__init__(timeout=None)
         self.texts = texts
@@ -49,15 +75,25 @@ class HuntView(discord.ui.LayoutView):
         self.session = session
         self.owner_id = session.user_id
         self.handler = handler
-        items: list[discord.ui.Item] = [discord.ui.TextDisplay(tx.header(texts, catalog, session, mention))]
-        if has_render:
+        self.icons = icons or EmojiSet()
+        ic = self.icons
+        head = discord.ui.TextDisplay(tx.header_lines(texts, catalog, session, mention, ic))
+        if final:
+            items: list[discord.ui.Item] = [head]
+        else:
+            # O botão de compactar fica no alto, ao lado do nome do monstro, longe dos botões de ação.
+            toggle = self._button(texts.get("hunt.buttons.expand" if compact else "hunt.buttons.compact"), "compact")
+            items = [discord.ui.Section(head, accessory=toggle)]
+        if has_render and not compact:
             items.append(discord.ui.MediaGallery(discord.MediaGalleryItem(f"attachment://{RENDER_NAME}")))
         items += [
-            discord.ui.TextDisplay(tx.monster_block(texts, session)),
+            discord.ui.TextDisplay(tx.monster_block(texts, session, ic)),
             discord.ui.Separator(),
-            discord.ui.TextDisplay(tx.hunter_block(texts, catalog, session, session.hunter_name, session.weapon_name)),
+            discord.ui.TextDisplay(tx.hunter_block(
+                texts, catalog, session, session.hunter_name, session.weapon_name, ic, compact=compact
+            )),
             discord.ui.Separator(),
-            discord.ui.TextDisplay(tx.log_block(texts, catalog, session)),
+            discord.ui.TextDisplay(tx.log_block(texts, catalog, session, ic, compact=compact)),
         ]
         if final:
             items += [discord.ui.Separator(), discord.ui.TextDisplay(tx.end_text(texts, session, final))]
@@ -72,8 +108,10 @@ class HuntView(discord.ui.LayoutView):
 
     # --- botões --------------------------------------------------------------------------------
 
-    def _button(self, label: str, command: str, style=discord.ButtonStyle.secondary, disabled: bool = False):
-        button = discord.ui.Button(label=label[:80], style=style, disabled=disabled)
+    def _button(
+        self, label: str, command: str, style=discord.ButtonStyle.secondary, disabled: bool = False, icon: str = ""
+    ):
+        button = discord.ui.Button(label=label[:80], style=style, disabled=disabled, emoji=icon or None)
 
         async def callback(interaction: discord.Interaction) -> None:
             if self.handler is not None:
@@ -101,7 +139,8 @@ class HuntView(discord.ui.LayoutView):
                 else:
                     label = name
                     style = discord.ButtonStyle.primary if c.kind == "golpe" else discord.ButtonStyle.secondary
-                buttons.append(self._button(label, f"action:{key}", style, not c.available))
+                icon = move_icon(self.icons, s, move)
+                buttons.append(self._button(label, f"action:{key}", style, not c.available, icon))
             buttons.append(self._button(t("hunt.buttons.back"), "mode:main"))
             return [discord.ui.TextDisplay(t("hunt.screen.attack_title")), *_rows(buttons)]
         if s.mode == "item":
@@ -111,22 +150,25 @@ class HuntView(discord.ui.LayoutView):
                     continue
                 item = key.removeprefix("item:")
                 label = t("hunt.buttons.item_button", nome=self.catalog.items[item].name, quantidade=s.combat.hunter.bag[item])
-                buttons.append(self._button(label, f"action:{key}", discord.ButtonStyle.primary, not c.available))
+                icon = self.icons.icon(tx.ITEM_ICONS.get(item, ""))
+                buttons.append(self._button(label, f"action:{key}", discord.ButtonStyle.primary, not c.available, icon))
             buttons.append(self._button(t("hunt.buttons.back"), "mode:main"))
             return [discord.ui.TextDisplay(t("hunt.screen.item_title")), *_rows(buttons)]
 
         has_items = any(k.startswith("item:") for k in opts)
         block = opts.get("bloqueio")
+        ic = self.icons.icon
         main = [
-            self._button(t("hunt.buttons.attack"), "mode:attack", discord.ButtonStyle.primary),
-            self._button(t("hunt.buttons.block"), "action:bloqueio", disabled=not (block and block.available)),
-            self._button(t("hunt.buttons.dodge"), "action:esquiva"),
-            self._button(t("hunt.buttons.item"), "mode:item", disabled=not has_items),
+            self._button(t("hunt.buttons.attack"), "mode:attack", discord.ButtonStyle.primary, icon=ic("act_attack")),
+            self._button(t("hunt.buttons.block"), "action:bloqueio", disabled=not (block and block.available), icon=ic("act_block")),
+            self._button(t("hunt.buttons.dodge"), "action:esquiva", icon=ic("act_dodge")),
+            self._button(t("hunt.buttons.item"), "mode:item", disabled=not has_items, icon=ic("act_item")),
         ]
         giveup_label = t("hunt.buttons.giveup_confirm") if confirm_giveup else t("hunt.buttons.giveup")
         second = [
-            self._button(t("hunt.buttons.pause"), "pause"),
-            self._button(giveup_label, "giveup:confirm" if confirm_giveup else "giveup", discord.ButtonStyle.danger),
+            self._button(t("hunt.buttons.pause"), "pause", icon=ic("act_pause")),
+            self._button(giveup_label, "giveup:confirm" if confirm_giveup else "giveup", discord.ButtonStyle.danger,
+                         icon=ic("act_giveup")),
         ]
         out: list[discord.ui.Item] = [discord.ui.ActionRow(*main), discord.ui.ActionRow(*second)]
         if confirm_giveup:

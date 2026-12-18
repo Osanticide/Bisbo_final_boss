@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from bisbo.hunting.catalog import HuntingCatalog
+from bisbo.hunting.emojis import EmojiSet
 from bisbo.hunting.engine.model import Event
 from bisbo.hunting.engine.weapons import SHELLING
 from bisbo.hunting.hunts import HuntSession
@@ -10,6 +11,18 @@ from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
 
 BAR_SIZE = 10
+LOW_HP = 0.30  # abaixo disso a barra do caçador fica âmbar
+
+STATUS_ICONS = {"veneno": "st_poison", "sono": "st_sleep", "paralisia": "st_paralysis",
+                "sangramento": "st_bleed", "explosão": "st_blast"}
+ELEMENT_ICONS = {"fogo": "el_fire", "água": "el_water", "trovão": "el_thunder", "gelo": "el_ice", "dragão": "el_dragon"}
+ITEM_ICONS = {"potion": "item_potion", "mega_potion": "item_mega_potion", "antidote": "item_antidote",
+              "deodorant": "item_deodorant", "wild_jerky": "item_wild_jerky"}
+COATING_ICONS = {"veneno": "st_poison", "paralisia": "st_paralysis", "sono": "st_sleep", "explosão": "st_blast"}
+NOTE_ICONS = {"branca": "note_white", "vermelha": "note_red", "azul": "note_blue"}
+EXTRACT_ICONS = {"vermelho": "gauge_red", "branco": "gauge_white", "laranja": "gauge_orange", "verde": "gauge_blue"}
+BLADE_LEVELS = ("gauge_empty", "gauge_white", "gauge_yellow", "gauge_red")  # lâmina da Long Sword, nível 0 a 3
+NO_ICONS = EmojiSet()
 
 
 def hp_bar(hp: int, max_hp: int) -> str:
@@ -19,16 +32,49 @@ def hp_bar(hp: int, max_hp: int) -> str:
     return "▰" * filled + "▱" * (BAR_SIZE - filled)
 
 
+def hp_segments(hp: int, max_hp: int) -> tuple[int, int, int]:
+    """Barra de emojis: (cheios, meio, vazios), somando 10. Vida acima de zero mostra pelo menos meio."""
+
+    tenths = 0.0 if max_hp <= 0 else max(0.0, min(BAR_SIZE, hp * BAR_SIZE / max_hp))
+    full = int(tenths)
+    half = 1 if full < BAR_SIZE and (tenths - full >= 0.5 or (hp > 0 and full == 0)) else 0
+    return full, half, BAR_SIZE - full - half
+
+
+def _tag(icons: EmojiSet, name: str, text: str, fallback: str = "") -> str:
+    """Texto com o ícone do HUD na frente (ou o emoji comum de reserva, ou nada)."""
+
+    icon = icons.icon(name, fallback)
+    return f"{icon} {text}" if icon else text
+
+
+def pips(icons: EmojiSet, n: int, total: int, color: str, fallback: str) -> str:
+    """Marcadores de um medidor (n cheios de total). Sem os emojis, volta ao texto ("2/3")."""
+
+    full, empty = icons.icon(f"gauge_{color}"), icons.icon("gauge_empty")
+    if not (full and empty):
+        return fallback
+    n = max(0, min(n, total))
+    return full * n + empty * (total - n)
+
+
 def move_name(texts: Texts, weapon_type: str, key: str) -> str:
     return texts.get(f"hunt.moves.{weapon_type}.{key}")
 
 
-def _hp(texts: Texts, hp: int, max_hp: int) -> str:
-    return texts.get("hunt.screen.hp", barra=hp_bar(hp, max_hp), vida=ht.thousands(hp), maxima=ht.thousands(max_hp))
+def _hp(texts: Texts, hp: int, max_hp: int, icons: EmojiSet = NO_ICONS, side: str = "hunter") -> str:
+    vida, maxima = ht.thousands(hp), ht.thousands(max_hp)
+    color = "red" if side == "monster" else ("amber" if max_hp and hp / max_hp < LOW_HP else "green")
+    cheio, meio, vazio = icons.icon(f"hp_{color}"), icons.icon(f"hp_{color}_half"), icons.icon("hp_empty")
+    if not (cheio and meio and vazio):
+        return texts.get("hunt.screen.hp", barra=hp_bar(hp, max_hp), vida=vida, maxima=maxima)
+    full, half, empty = hp_segments(hp, max_hp)
+    return texts.get("hunt.screen.hp_icons", barra=cheio * full + meio * half + vazio * empty, vida=vida, maxima=maxima)
 
 
-def header(texts: Texts, catalog: HuntingCatalog, s: HuntSession, mention: str) -> str:
+def header_lines(texts: Texts, catalog: HuntingCatalog, s: HuntSession, mention: str, icons: EmojiSet = NO_ICONS) -> str:
     m = s.combat.monster
+    emoji = icons.monster(m.key, s.region)
     return "\n".join([
         texts.get(
             "hunt.screen.header",
@@ -37,109 +83,186 @@ def header(texts: Texts, catalog: HuntingCatalog, s: HuntSession, mention: str) 
             tier=ht.tier_text(texts, s.tier),
             mencao=mention,
         ),
-        texts.get("hunt.screen.title", monstro=m.name),
+        texts.get("hunt.screen.title", icone=f"{emoji} " if emoji else "", monstro=m.name),
         texts.get("hunt.screen.subtitle", estrelas="★" * m.stars, nivel=m.level),
     ])
 
 
-def monster_block(texts: Texts, s: HuntSession) -> str:
+header = header_lines  # nome antigo
+
+
+def status_text(texts: Texts, icons: EmojiSet, name: str) -> str:
+    return _tag(icons, STATUS_ICONS.get(name, ""), texts.get("hunt.screen.status", status=name))
+
+
+def element_text(icons: EmojiSet, name: str) -> str:
+    return _tag(icons, ELEMENT_ICONS.get(name, ""), name)
+
+
+def monster_block(texts: Texts, s: HuntSession, icons: EmojiSet = NO_ICONS) -> str:
     m = s.combat.monster
     states = []
     if m.fury:
-        states.append(texts.get("hunt.screen.fury"))
+        states.append(_tag(icons, "fury", texts.get("hunt.screen.fury"), "😡"))
     if m.tired:
-        states.append(texts.get("hunt.screen.tired"))
+        states.append(_tag(icons, "tired", texts.get("hunt.screen.tired"), "😮‍💨"))
     if m.status.name:
-        states.append(texts.get("hunt.screen.status", status=m.status.name))
+        states.append(status_text(texts, icons, m.status.name))
     conc = len(m.concussion_next) or len(m.concussion)
     if conc:
-        states.append(texts.get("hunt.screen.concussion", n=conc))
+        states.append(_tag(icons, "concussion", texts.get("hunt.screen.concussion", n=conc)))
     weak = [e for e in (*m.weak_strong, *m.weak) if e in s.known_weak]
     if weak:
-        states.append(texts.get("hunt.screen.weak", lista=ht.join_list(texts, weak)))
-    lines = [_hp(texts, m.hp, m.max_hp)]
+        states.append(texts.get("hunt.screen.weak", lista=ht.join_list(texts, [element_text(icons, e) for e in weak])))
+    lines = [_hp(texts, m.hp, m.max_hp, icons, "monster")]
     if states:
         lines.append("-# " + " · ".join(states))
     return "\n".join(lines)
 
 
-def resources(texts: Texts, s: HuntSession) -> list[str]:
+def resources(texts: Texts, s: HuntSession, icons: EmojiSet = NO_ICONS) -> list[str]:
     h = s.combat.hunter
     r = h.res
     t = h.weapon_type
     g = lambda key, **f: texts.get(f"hunt.resources.{key}", **f)  # noqa: E731
+    lbl = lambda key: g(f"lbl_{key}")  # noqa: E731
+    has = bool(icons.icon("gauge_empty"))  # a tela tem os emojis do HUD?
+
+    def gauge(key: str, n: int, total: int, color: str, fallback: str) -> str:
+        return f"{lbl(key)} {pips(icons, n, total, color, '')}" if has else fallback
+
     out: list[str] = []
     if t in ("great_sword", "hammer"):
-        out.append(g("carga", n=r["carga"]))
+        out.append(gauge("carga", r["carga"], 3, "amber", g("carga", n=r["carga"])))
     elif t == "long_sword":
-        out.append(g("medidor_espiritual", n=r["medidor"], nivel=r["nivel"]))
+        if has:
+            out.append(f"{gauge('medidor', r['medidor'], 3, 'white', '')} · {lbl('lamina')} {icons.icon(BLADE_LEVELS[min(r['nivel'], 3)])}")
+        else:
+            out.append(g("medidor_espiritual", n=r["medidor"], nivel=r["nivel"]))
     elif t == "dual_blades":
         if r["demonio"]:
-            out.append(g("demonio", turnos=r["turnos_demonio"]))
-        out.append(g("arquidemonio", n=r["arquidemonio"]))
+            out.append(_tag(icons, "demon", g("demonio", turnos=r["turnos_demonio"])))
+        out.append(gauge("arquidemonio", r["arquidemonio"], 5, "purple", g("arquidemonio", n=r["arquidemonio"])))
     elif t == "hunting_horn":
-        notes = "".join(g(f"nota_{n}") for n in r["notas"])
+        notes = "".join(icons.icon(NOTE_ICONS.get(n, ""), g(f"nota_{n}")) for n in r["notas"])
         out.append(g("partitura", notas=notes) if notes else g("partitura_vazia"))
     elif t == "lance":
-        out.append(g("guarda", n=r["guarda"]))
+        out.append(gauge("guarda", r["guarda"], 3, "blue", g("guarda", n=r["guarda"])))
     elif t == "gunlance":
-        out.append(g("cartuchos", n=r["cartuchos"], maximo=SHELLING[r["disparo"]][0], tipo=g(f"disparo_{r['disparo']}")))
+        total, tipo = SHELLING[r["disparo"]][0], g(f"disparo_{r['disparo']}")
+        full, empty = icons.icon("shell"), icons.icon("shell_empty")
+        if full and empty:
+            out.append(f"{lbl('cartuchos')} {full * r['cartuchos']}{empty * (total - r['cartuchos'])} ({tipo})")
+        else:
+            out.append(g("cartuchos", n=r["cartuchos"], maximo=total, tipo=tipo))
     elif t == "switch_axe":
-        out.append(g("espada") if r["espada"] else g("machado"))
-        out.append(g("medidor_troca", n=r["medidor"]))
-        out.append(g("amplificada", turnos=r["amplificada"]) if r["amplificada"] else g("amplificacao", n=r["amplificacao"]))
+        out.append(_tag(icons, "act_attack", g("espada")) if r["espada"] else _tag(icons, "mode_axe", g("machado")))
+        out.append(gauge("medidor", r["medidor"], 5, "blue", g("medidor_troca", n=r["medidor"])))
+        if r["amplificada"]:
+            out.append(_tag(icons, "phial_double", g("amplificada", turnos=r["amplificada"])))
+        else:
+            out.append(gauge("amplificacao", r["amplificacao"], 3, "orange", g("amplificacao", n=r["amplificacao"])))
     elif t == "charge_blade":
-        out.append(g("machado") if r["machado"] else g("espada_escudo"))
-        dots = "●" * r["frascos"] + "○" * (5 - r["frascos"])
-        out.append(g("frascos", bolinhas=dots))
-        if r["duplos"]:
-            out.append(g("duplos", n=r["duplos"]))
+        out.append(_tag(icons, "mode_axe", g("machado")) if r["machado"] else _tag(icons, "mode_sword_shield", g("espada_escudo")))
+        normal, double, empty = icons.icon("phial"), icons.icon("phial_double"), icons.icon("phial_empty")
+        f, d = r["frascos"], min(r["duplos"], r["frascos"])
+        if normal and double and empty:
+            out.append(double * d + normal * (f - d) + empty * (5 - f))
+        else:
+            out.append(g("frascos", bolinhas="●" * f + "○" * (5 - f)))
+            if d:
+                out.append(g("duplos", n=d))
         if r.get("troca_livre"):
             out.append(g("troca_livre"))
     elif t == "insect_glaive":
-        active = [g("extrato", cor=g(k), turnos=v) for k, v in r["extratos"].items() if v]
-        out.append(g("extratos", lista=", ".join(active)) if active else g("extratos_vazio"))
+        active = [
+            f"{icons.icon(EXTRACT_ICONS[k])}{v}" if has else g("extrato", cor=g(k), turnos=v)
+            for k, v in r["extratos"].items() if v
+        ]
+        joined = (" ".join(active) if has else ", ".join(active))
+        out.append(g("extratos", lista=joined) if active else g("extratos_vazio"))
         if r["duplo"]:
             out.append(g("golpe_duplo"))
-    elif t == "light_bowgun":
-        out.append(g("pente_leve", n=r["pente"]))
-    elif t == "heavy_bowgun":
-        out.append(g("pente_pesada", n=r["pente"], mira=r["mira"]))
+    elif t in ("light_bowgun", "heavy_bowgun"):
+        total = 4 if t == "light_bowgun" else 3
+        full, empty = icons.icon("shell"), icons.icon("shell_empty")
+        if full and empty:
+            text = f"{lbl('pente')} {full * r['pente']}{empty * (total - r['pente'])}"
+            if t == "heavy_bowgun":
+                text += f" · {gauge('mira', r['mira'], 2, 'yellow', '')}"
+            out.append(text)
+        elif t == "light_bowgun":
+            out.append(g("pente_leve", n=r["pente"]))
+        else:
+            out.append(g("pente_pesada", n=r["pente"], mira=r["mira"]))
     elif t == "bow":
-        out.append(g("carga", n=r["carga"]))
+        out.append(gauge("carga", r["carga"], 3, "amber", g("carga", n=r["carga"])))
         if r["disparos_revestidos"] > 0:
-            out.append(g("revestimento", nome=texts.get(f"hunt.coatings.{r['revestimento']}"), n=r["disparos_revestidos"]))
+            name = texts.get(f"hunt.coatings.{r['revestimento']}")
+            out.append(_tag(icons, COATING_ICONS.get(r["revestimento"], ""), g("revestimento", nome=name, n=r["disparos_revestidos"])))
         if r["critico_esquiva"]:
-            out.append(g("critico_esquiva"))
+            out.append(_tag(icons, "crit", g("critico_esquiva")))
     return out
 
 
-def hunter_block(texts: Texts, catalog: HuntingCatalog, s: HuntSession, name: str, weapon_name: str) -> str:
+def bag_text(texts: Texts, catalog: HuntingCatalog, s: HuntSession, icons: EmojiSet = NO_ICONS, *, compact: bool = False) -> str:
+    h = s.combat.hunter
+    if not h.bag:
+        return texts.get("hunt.screen.bag_empty")
+    parts = []
+    for k, q in h.bag.items():
+        icon = icons.icon(ITEM_ICONS.get(k, ""))
+        parts.append(f"{icon} {q}" if icon else texts.get("hunt.screen.bag_item", quantidade=q, nome=catalog.items[k].name))
+    sep = " " if all(icons.icon(ITEM_ICONS.get(k, "")) for k in h.bag) else ", "
+    return texts.get("hunt.screen.bag_compact" if compact else "hunt.screen.bag", itens=sep.join(parts))
+
+
+def hunter_block(
+    texts: Texts,
+    catalog: HuntingCatalog,
+    s: HuntSession,
+    name: str,
+    weapon_name: str,
+    icons: EmojiSet = NO_ICONS,
+    *,
+    compact: bool = False,
+) -> str:
     h = s.combat.hunter
     wtype = catalog.weapon_types[h.weapon_type]
-    small = resources(texts, s)
+    small = resources(texts, s, icons)
     if h.status.name:
-        small.append(texts.get("hunt.screen.status", status=h.status.name))
+        small.append(status_text(texts, icons, h.status.name))
     for buff, turns in h.buffs.items():
-        small.append(texts.get("hunt.screen.buff", nome=texts.get(f"hunt.buffs.{buff}"), turnos=turns))
-    if h.bag:
-        items = [texts.get("hunt.screen.bag_item", quantidade=q, nome=catalog.items[k].name) for k, q in h.bag.items()]
-        small.append(texts.get("hunt.screen.bag", itens=", ".join(items)))
+        small.append(_tag(icons, "buff_up", texts.get("hunt.screen.buff", nome=texts.get(f"hunt.buffs.{buff}"), turnos=turns)))
+    weapon_emoji = icons.weapon(h.weapon_type)
+    title = texts.get("hunt.screen.hunter", nome=name, arma=weapon_name, tipo=wtype.name)
+    lines = [f"{weapon_emoji} {title}" if weapon_emoji else title, _hp(texts, h.hp, h.max_hp, icons, "hunter")]
+    bag = bag_text(texts, catalog, s, icons, compact=compact)
+    if compact:
+        lines.append("-# " + " · ".join([*small, bag]))
     else:
-        small.append(texts.get("hunt.screen.bag_empty"))
-    lines = [
-        texts.get("hunt.screen.hunter", nome=name, arma=weapon_name, tipo=wtype.name),
-        _hp(texts, h.hp, h.max_hp),
-        "-# " + " · ".join(small),
-    ]
-    return "\n".join(lines)
+        lines.append("-# " + " · ".join(small) if small else "")
+        lines.append("-# " + bag)
+    return "\n".join(line for line in lines if line)
 
 
 # --- resumo dos turnos -------------------------------------------------------------------------
 
 
-def turn_lines(texts: Texts, catalog: HuntingCatalog, s: HuntSession, events: list[Event]) -> list[str]:
-    """Transforma os eventos de um turno em frases: primeiro o caçador, depois o monstro."""
+def turn_lines(
+    texts: Texts,
+    catalog: HuntingCatalog,
+    s: HuntSession,
+    events: list[Event],
+    icons: EmojiSet = NO_ICONS,
+    *,
+    compact: bool = False,
+) -> list[str]:
+    """Transforma os eventos de um turno em frases: primeiro o caçador, depois o monstro.
+
+    Com os emojis, as frases do caçador começam com o ícone da arma e as do monstro com
+    o do monstro. No modo compacto, os golpes viram frases curtas.
+    """
 
     m = s.combat.monster
     h = s.combat.hunter
@@ -168,19 +291,25 @@ def turn_lines(texts: Texts, catalog: HuntingCatalog, s: HuntSession, events: li
                 extra += g("crit")
             elif d.get("crits", 0) > 1:
                 extra += g("crits", n=d["crits"])
+            if d.get("crits") and icons.icon("crit"):
+                extra += " " + icons.icon("crit")
             if d.get("blocked"):
                 extra += g("blocked")
             if d.get("weak"):
                 extra += g("weakness")
             hits = g("hits", n=d["hits"]) if d["hits"] > 1 else ""
-            hunter.append(g("hunter_hit", golpe=hunter_move, acertos=hits, dano=ht.thousands(d["damage"]), extra=extra))
+            key = "compact_hunter_hit" if compact else "hunter_hit"
+            hunter.append(g(key, golpe=hunter_move, acertos=hits, dano=ht.thousands(d["damage"]), extra=extra))
         elif k == "miss" and e.who == "hunter":
             hunter.append(g("hunter_miss", golpe=hunter_move))
         elif k == "dodge" and e.who == "monster":
             hunter.append(g("monster_dodged", monstro=m.name, golpe=hunter_move))
         elif k == "hit" and e.who == "monster":
             extra = g("blocked") if d.get("blocked") else ""
-            monster.append(g("monster_hit", monstro=m.name, golpe=monster_move, dano=ht.thousands(d["damage"]), extra=extra))
+            if compact:
+                monster.append(g("compact_monster_hit", golpe=monster_move, dano=ht.thousands(d["damage"]), extra=extra))
+            else:
+                monster.append(g("monster_hit", monstro=m.name, golpe=monster_move, dano=ht.thousands(d["damage"]), extra=extra))
             monster_effect_seen = True
         elif k == "miss" and e.who == "monster":
             monster.append(g("monster_miss", monstro=m.name, golpe=monster_move))
@@ -252,16 +381,27 @@ def turn_lines(texts: Texts, catalog: HuntingCatalog, s: HuntSession, events: li
             else:
                 hunter.append(g("extract", cor=texts.get(f"hunt.resources.{d['color']}")))
     del kit
+    weapon_emoji = icons.weapon(h.weapon_type)
+    monster_emoji = icons.monster(m.key, s.region)
+    if weapon_emoji:
+        hunter = [f"{weapon_emoji} {line}" for line in hunter]
+    if monster_emoji:
+        monster = [f"{monster_emoji} {line}" for line in monster]
     return hunter + monster + other
 
 
-def log_block(texts: Texts, catalog: HuntingCatalog, s: HuntSession) -> str:
-    lines = [texts.get("hunt.screen.log_title")]
+def log_block(
+    texts: Texts, catalog: HuntingCatalog, s: HuntSession, icons: EmojiSet = NO_ICONS, *, compact: bool = False
+) -> str:
+    """Os últimos turnos (3 na tela inteira; só o último, resumido, no modo compacto)."""
+
+    lines = [] if compact else [texts.get("hunt.screen.log_title")]
     if not s.log:
         lines.append(texts.get("hunt.screen.log_empty"))
-    for entry in reversed(s.log):
+    entries = list(reversed(s.log))[:1] if compact else list(reversed(s.log))
+    for entry in entries:
         lines.append(texts.get("hunt.screen.log_turn", turno=entry.turn))
-        lines.extend(turn_lines(texts, catalog, s, entry.events))
+        lines.extend(turn_lines(texts, catalog, s, entry.events, icons, compact=compact))
     return "\n".join(lines)
 
 

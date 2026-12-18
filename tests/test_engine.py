@@ -209,12 +209,31 @@ def test_especial_sem_atributo_e_mais_forte():
 def test_por_um_fio_salva_uma_vez():
     c = combat()
     c.hunter.hp = 1
+    c.monster.hp = c.monster.max_hp // 5  # monstro com 20% de vida: 40% de chance
     c.monster.damage_unit = 10_000
     r = resolve_turn(c, CATALOG, "esquiva", Fixed([0.0, 0.0, 0.99] + [0.0] * 20))
     assert c.hunter.hp == 1 and c.result == ""
     assert "last_stand" in [e.kind for e in r.events]
-    assert c.hunter.buffs["adrenalina"] == 3
+    assert c.hunter.buffs["adrenalina"] == 2
     r = resolve_turn(c, CATALOG, "esquiva", Fixed([0.0, 0.0, 0.99] + [0.0] * 20))
+    assert c.result == "derrota"
+
+
+def test_por_um_fio_depende_do_merito():
+    from bisbo.hunting.engine.core import last_stand_chance
+
+    c = combat()
+    m = c.monster
+    assert last_stand_chance(m) == 0  # monstro inteiro: ninguém é salvo
+    m.hp = m.max_hp * 0.2
+    assert last_stand_chance(m) == pytest.approx(0.40)
+    m.hp = m.max_hp * 0.7
+    assert last_stand_chance(m) == pytest.approx(0.15)
+    # monstro inteiro: o golpe que mata, mata
+    c.monster.hp = c.monster.max_hp
+    c.hunter.hp = 1
+    c.monster.damage_unit = 10_000
+    resolve_turn(c, CATALOG, "esquiva", Fixed([0.0, 0.0, 0.99] + [0.0] * 20))
     assert c.result == "derrota"
 
 
@@ -226,3 +245,12 @@ def test_laminas_duplas_batem_mais_com_pouca_vida():
     full = w.damage_bonus(c.hunter)
     c.hunter.hp = int(c.hunter.max_hp * 0.29)
     assert w.damage_bonus(c.hunter) == pytest.approx(full + 0.15)
+
+
+def test_especial_das_laminas_nao_enche_o_proprio_arquidemonio():
+    c = combat(weapon="dual_blades")
+    c.hunter.res["demonio"] = True
+    c.hunter.res["arquidemonio"] = 5
+    c.monster.hp = c.monster.max_hp = 10**9
+    resolve_turn(c, CATALOG, "ataque:especial", Fixed([0.0] * 80))
+    assert c.hunter.res["arquidemonio"] == 0

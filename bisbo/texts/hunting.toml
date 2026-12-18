@@ -105,6 +105,10 @@ no_resists = "sem resistências"
 stats = "❤️ Vida total **{vida}** · a defesa reduz **{reducao}%** do dano físico"
 # Enquanto não existem caçadas (o histórico chega com o /hunt).
 history_empty = "Ainda nenhuma caçada. O histórico começa na primeira."
+# Linha do histórico na ficha. Campos: {cacadas}, {vitorias}
+history_line = "Caçadas: {cacadas} · vitórias: {vitorias}"
+# Complemento com o monstro mais caçado. Campos: {icone} (emoji e espaço, ou vazio), {monstro}, {n}
+history_top = " · mais caçado: {icone}{monstro} ({n})"
 # Resumo da bolsa (só na própria ficha). Campo: {itens}
 bag = "👜 Bolsa: {itens}"
 bag_empty = "👜 Bolsa vazia"

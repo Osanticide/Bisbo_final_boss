@@ -19,7 +19,6 @@ import random
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 from . import rules
 from .catalog import HuntingCatalog
@@ -27,7 +26,6 @@ from .engine import Combat, Event, TurnResult, default_action, new_combat, resol
 from .repository import HuntingRepository
 from .service import HuntingError, HuntingService
 
-RENDERS_DIR = Path(__file__).resolve().parents[1] / "assets" / "monster_renders"
 REGIONS = ("wilds",)
 PROMOTION_ONLY = ("zoh_shia",)  # só aparece na missão de promoção (MH4)
 STAR_RANGES: dict[int, tuple[int, int]] = {
@@ -42,8 +40,6 @@ AUTO_PAUSE_AFTER = 3  # turnos seguidos sem resposta
 TEMPERED_LEVEL_SPAN = 10  # Temperados não têm teto de tier: até 10 níveis acima do piso
 
 
-def render_path(monster_key: str) -> Path:
-    return RENDERS_DIR / f"{monster_key}.png"
 
 
 def tier_ceiling(tier: int) -> int:
@@ -121,6 +117,7 @@ class HuntSession:
     started_at: float = field(default_factory=time.time)
     items_used: dict[str, int] = field(default_factory=dict)
     ending: str = ""  # resultado final (vitoria, derrota, desistencia, expirada)
+    compact: bool = False  # tela compacta (o caçador escolhe; o bot lembra para as próximas)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     @property
@@ -151,6 +148,7 @@ class HuntSession:
             "weapon_name": self.weapon_name,
             "started_at": self.started_at,
             "items_used": self.items_used,
+            "compact": self.compact,
         }
 
     @classmethod
@@ -174,6 +172,7 @@ class HuntSession:
             weapon_name=data.get("weapon_name", ""),
             started_at=data.get("started_at", time.time()),
             items_used=dict(data.get("items_used", {})),
+            compact=data.get("compact", False),
         )
 
 
@@ -275,6 +274,7 @@ class HuntManager:
             map_key=map_key,
             combat=combat,
             known_weak=await self.repo.knowledge(user_id, monster_key),
+            compact=await self.repo.hunt_compact(user_id),
         )
         self.sessions[user_id] = session
         await self.save(session)
@@ -332,6 +332,13 @@ class HuntManager:
     async def pause(self, session: HuntSession) -> None:
         session.paused = True
         session.confirm_giveup = False
+        await self.save(session)
+
+    async def set_compact(self, session: HuntSession, compact: bool) -> None:
+        """Troca a tela entre inteira e compacta e lembra a escolha para as próximas caçadas."""
+
+        session.compact = compact
+        await self.repo.set_hunt_compact(session.user_id, compact)
         await self.save(session)
 
     async def resume(self, session: HuntSession) -> None:

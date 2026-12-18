@@ -11,7 +11,9 @@ from dataclasses import dataclass
 
 from bisbo.hunting import rules
 from bisbo.hunting.catalog import HuntingCatalog, Item
+from bisbo.hunting.emojis import EmojiSet
 from bisbo.hunting.models import (
+    HuntTotals,
     ArmorInfo,
     BagLine,
     Equipment,
@@ -52,7 +54,7 @@ class HuntingService:
         self._repository = repository
         # Emoji de cada monstro no Discord (chave do monstro -> "<:mh_x:123>").
         # Preenchido pelo bot ao ligar; vazio, as telas simplesmente não mostram emoji.
-        self.monster_emojis: dict[str, str] = {}
+        self.emojis = EmojiSet()  # preenchida ao ligar (bisbo/hunting/emojis.py)
 
     # --- nomes -----------------------------------------------------------------------------------
 
@@ -71,8 +73,10 @@ class HuntingService:
         name = self._monster_name(monster_key)
         return "" if not name or name.lower() in armor_name.lower() else name
 
-    def emoji_for(self, monster_key: str) -> str:
-        return self.monster_emojis.get(monster_key, "")
+    def emoji_for(self, monster_key: str, region: str = rules.REGION_WILDS) -> str:
+        """Emoji do monstro na região (equipamento e materiais de hoje são todos do Wilds)."""
+
+        return self.emojis.monster(monster_key, region)
 
     # --- ficha -----------------------------------------------------------------------------------
 
@@ -126,7 +130,14 @@ class HuntingService:
             equipment_count=len(equipment),
             material_count=sum(q for k, q in stock.items() if k in self.catalog.materials),
             bag=tuple(await self._bag_from(user_id, stock)),
+            history=await self._history(user_id),
         )
+
+    async def _history(self, user_id: int) -> HuntTotals | None:
+        hunts, wins, top, top_wins = await self._repository.hunt_totals(user_id)
+        if not hunts:
+            return None
+        return HuntTotals(hunts, wins, self._monster_name(top), top_wins, self.emoji_for(top) if top else "")
 
     async def _bag_from(self, user_id: int, stock: dict[str, int]) -> list[BagLine]:
         bag = await self._repository.bag(user_id)

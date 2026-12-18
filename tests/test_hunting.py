@@ -163,6 +163,7 @@ class FakeRepository:
         self.history: list[dict] = []
         self.counts: dict[tuple, tuple] = {}
         self.closes: dict[int, object] = {}
+        self.compact: dict[int, bool] = {}
         self._next_id = 1
 
     def _hunter(self, user_id):
@@ -292,6 +293,12 @@ class FakeRepository:
     async def set_recent_stars(self, user_id, stars):
         self.stars[user_id] = list(stars)
 
+    async def hunt_compact(self, user_id):
+        return self.compact.get(user_id, False)
+
+    async def set_hunt_compact(self, user_id, compact):
+        self.compact[user_id] = compact
+
     async def cooldown_until(self, user_id):
         return self.cooldowns.get(user_id)
 
@@ -304,6 +311,16 @@ class FakeRepository:
         wins, losses = self.counts.get(key, (0, 0))
         win = record["result"] == "vitoria"
         self.counts[key] = (wins + win, losses + (not win))
+
+    async def hunt_totals(self, user_id):
+        rows = [(k, v) for k, v in self.counts.items() if k[0] == user_id]
+        hunts = sum(w + l for _, (w, l) in rows)
+        wins = sum(w for _, (w, l) in rows)
+        per = {}
+        for k, (w, _l) in rows:
+            per[k[2]] = per.get(k[2], 0) + w
+        best = sorted(((-w, m) for m, w in per.items() if w > 0))
+        return hunts, wins, (best[0][1] if best else ""), (-best[0][0] if best else 0)
 
     async def purge_history(self, days):
         return 0
@@ -391,15 +408,15 @@ def test_nome_do_monstro_entre_parenteses(service):
 
 
 def test_emoji_aparece_nas_telas(service):
-    service.monster_emojis = {"chatacabra": "<:mh_chatacabra:1>"}
+    service.emojis.monsters = {("wilds", "chatacabra"): "<:mh_wilds_chatacabra:1>"}
     run(service.create(1, "lance"))
     line = run(service.give_equipment(1, "weapon:chatacabra_baixo_hammer", 1))
-    assert line.emoji == "<:mh_chatacabra:1>"
+    assert line.emoji == "<:mh_wilds_chatacabra:1>"
     run(service.give_stock(1, "chatacabra_baixo_1", 2))
     entry = ht.stock_entries(TEXTS, run(service.stock_lines(1, materials=True)), materials=True)[0]
-    assert entry.text.startswith("<:mh_chatacabra:1> **")
+    assert entry.text.startswith("<:mh_wilds_chatacabra:1> **")
     option = ht.equip_option(TEXTS, line)
-    assert option.emoji == "<:mh_chatacabra:1>" and "<:" not in option.label
+    assert option.emoji == "<:mh_wilds_chatacabra:1>" and "<:" not in option.label
 
 
 def test_inventario_agrupa_e_ordena(service):
@@ -567,46 +584,64 @@ def test_comandos_de_remover(service):
 # --- emojis --------------------------------------------------------------------------------------
 
 
-def test_todos_os_monstros_tem_icone():
+def test_todos_os_icones_existem():
     import struct
 
-    from bisbo.hunting.emojis import emoji_name, icon_path
+    from bisbo.hunting.emojis import build_specs
 
-    for key in CATALOG.monsters:
-        path = icon_path(key)
-        assert path.exists(), key
-        data = path.read_bytes()
+    specs = build_specs({"wilds": list(CATALOG.monsters)}, list(CATALOG.weapon_types))
+    families = {}
+    for spec in specs:
+        families[spec.family] = families.get(spec.family, 0) + 1
+        assert spec.path.exists(), spec.path
+        data = spec.path.read_bytes()
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
-        assert len(emoji_name(key)) <= 32
+        assert len(spec.name) <= 32
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 53}
+    assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 
 def test_sincroniza_emojis(tmp_path):
-    from bisbo.hunting.emojis import sync_monster_emojis
+    from bisbo.hunting.emojis import build_specs, old_emoji_name, sync_emojis
 
-    (tmp_path / "rathalos.png").write_bytes(b"png")
+    (tmp_path / "wilds" / "monster_icons").mkdir(parents=True)
+    (tmp_path / "wilds" / "monster_icons" / "rathalos.png").write_bytes(b"png")
+    (tmp_path / "weapon_icons").mkdir()
+    (tmp_path / "weapon_icons" / "bow.png").write_bytes(b"png")
+    (tmp_path / "hud_icons").mkdir()
+    (tmp_path / "hud_icons" / "phial.png").write_bytes(b"png")
 
     class Emoji:
-        def __init__(self, name, emoji_id):
-            self.name, self.id = name, emoji_id
+        def __init__(self, name, emoji_id, client=None):
+            self.name, self.id, self.client = name, emoji_id, client
 
         def __str__(self):
             return f"<:{self.name}:{self.id}>"
 
+        async def delete(self):
+            self.client.deleted.append(self.name)
+
     class Client:
-        created = []
+        created, deleted = [], []
 
         async def fetch_application_emojis(self):
-            return [Emoji("mh_chatacabra", 1)]
+            return [Emoji("mh_wilds_chatacabra", 1, self), Emoji("mh_rathalos", 9, self)]
 
         async def create_application_emoji(self, *, name, image):
             self.created.append(name)
-            return Emoji(name, 2)
+            return Emoji(name, 2, self)
 
     client = Client()
-    result = run(sync_monster_emojis(client, ["chatacabra", "rathalos", "gypceros"], tmp_path))
-    assert result == {"chatacabra": "<:mh_chatacabra:1>", "rathalos": "<:mh_rathalos:2>"}
-    assert client.created == ["mh_rathalos"]  # o que já existe não é recriado; sem ícone, fica sem
+    specs = build_specs({"wilds": ["chatacabra", "rathalos", "gypceros"]}, ["bow", "hammer"], tmp_path)
+    result = run(sync_emojis(client, specs, old_names=[old_emoji_name(k) for k in ("chatacabra", "rathalos")]))
+    assert result.monster("chatacabra", "wilds") == "<:mh_wilds_chatacabra:1>"
+    assert result.monster("rathalos", "wilds") == "<:mh_wilds_rathalos:2>"
+    assert result.monster("rathalos", "rise") == ""  # outra região, outro emoji
+    assert result.weapon("bow") == "<:mh_wpn_bow:2>" and result.weapon("hammer") == ""
+    assert result.icon("phial") == "<:mh_hud_phial:2>" and result.icon("crit", "*") == "*"
+    assert client.created == ["mh_wilds_rathalos", "mh_wpn_bow", "mh_hud_phial"]
+    assert client.deleted == ["mh_rathalos"]  # o formato antigo sai
 
 
 def test_canal_de_cacada_no_env(monkeypatch, tmp_path):

@@ -18,7 +18,7 @@ from bisbo.database.pool import Database
 from bisbo.economy.repository import EconomyRepository
 from bisbo.economy.service import EconomyService
 from bisbo.hunting.catalog import HuntingCatalog
-from bisbo.hunting.emojis import sync_monster_emojis
+from bisbo.hunting.emojis import build_specs, old_emoji_name, sync_emojis
 from bisbo.hunting.repository import HuntingRepository
 from bisbo.hunting.service import HuntingService
 from bisbo.hunting.hunts import HuntManager
@@ -193,17 +193,19 @@ class BisboBot(commands.Bot):
         return self._hunts
 
     async def _sync_monster_emojis(self) -> None:
-        """Cria os emojis dos monstros que faltam (emojis do próprio aplicativo do bot).
+        """Cria os emojis que faltam (monstros por região, armas e HUD) e apaga os antigos.
 
-        Se o Discord recusar, o bot liga normalmente e as telas ficam sem os emojis.
+        Se o Discord recusar, o bot liga normalmente e as telas usam o texto de reserva.
         """
 
+        catalog = self.hunting_catalog
         try:
-            self.hunting.monster_emojis = await sync_monster_emojis(
-                self, list(self.hunting_catalog.monsters)
+            specs = build_specs({"wilds": list(catalog.monsters)}, list(catalog.weapon_types))
+            self.hunting.emojis = await sync_emojis(
+                self, specs, old_names=[old_emoji_name(key) for key in catalog.monsters]
             )
         except Exception:  # noqa: BLE001 — emojis são enfeite, nunca motivo para não ligar
-            log.warning("Não consegui carregar os emojis dos monstros.", exc_info=True)
+            log.warning("Não consegui carregar os emojis do Monster Hunting.", exc_info=True)
 
     async def handle_level_up(
         self,

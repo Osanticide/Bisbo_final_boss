@@ -42,8 +42,9 @@ CLASS_HP = {"Comum": 1.0, "Forte": 1.12, "Chefe": 1.2, "Final": 1.3}
 MONSTER_BASE_HP = 4000
 REFERENCE_HIT = 0.095  # golpe de 100% tira 9,5% da vida (armadura rank 2 do tier, após a defesa)
 SPECIAL_POWER = 200
-LAST_STAND_TURNS = 3  # "Por um fio": Adrenalina por 3 turnos
-ADRENALINE = 0.20  # +20% de dano
+LAST_STAND_TURNS = 2  # "Por um fio": Adrenalina por 2 turnos
+ADRENALINE = 0.10  # +10% de dano
+LAST_STAND_SHARE = 0.5  # chance do "Por um fio" = metade da vida que o caçador já tirou do monstro
 NO_ATTRIBUTE_SPECIAL = 1.15  # Especial de arma sem elemento nem status: bruto e mais forte
 ATTACK_RATE = 0.60
 FURY_ATTACK_RATE = 0.75
@@ -454,6 +455,14 @@ def _hunter_action(c: Combat, key: str) -> Action:
     raise EngineError("acao_desconhecida")
 
 
+def last_stand_chance(m) -> float:
+    """Chance do "Por um fio": monstro com 20% de vida = 40%; com 70% = 15%; cheio = 0."""
+
+    if m.max_hp <= 0:
+        return 0.0
+    return LAST_STAND_SHARE * max(0.0, 1 - max(m.hp, 0) / m.max_hp)
+
+
 def resolve_turn(c: Combat, catalog: HuntingCatalog, action_key: str, rng: random.Random | None = None) -> TurnResult:
     if c.result:
         raise EngineError("luta_encerrada")
@@ -730,8 +739,9 @@ def resolve_turn(c: Combat, catalog: HuntingCatalog, action_key: str, rng: rando
         events.append(Event("fury", "monster", {}))
 
     h.hp = min(h.max_hp, h.hp)
-    if h.hp <= 0 and not h.last_stand_used:
-        # Por um fio: uma vez por caçada, o dano que mataria deixa 1 de vida e dá a Adrenalina.
+    if h.hp <= 0 and not h.last_stand_used and rng.random() < last_stand_chance(m):
+        # Por um fio: uma vez por caçada, às vezes o dano que mataria deixa 1 de vida e dá a
+        # Adrenalina. A chance vem do mérito: metade da vida que o caçador já tirou do monstro.
         h.hp = 1
         h.last_stand_used = True
         h.buffs["adrenalina"] = LAST_STAND_TURNS

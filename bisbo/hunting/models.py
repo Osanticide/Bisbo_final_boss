@@ -109,6 +109,18 @@ class HunterSheet:
     equipment_count: int
     material_count: int
     bag: tuple["BagLine", ...] = ()  # só os itens que estão na bolsa
+    history: "HuntTotals | None" = None  # contagem das caçadas (None: nenhuma ainda)
+
+
+@dataclass(frozen=True, slots=True)
+class HuntTotals:
+    """Resumo do histórico para a ficha: total, vitórias e o monstro mais caçado."""
+
+    hunts: int
+    victories: int
+    top_monster: str  # nome do monstro com mais vitórias ("" se nenhuma vitória)
+    top_victories: int
+    top_emoji: str = ""
 
 
 @dataclass(frozen=True, slots=True)

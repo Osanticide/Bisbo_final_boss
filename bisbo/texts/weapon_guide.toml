@@ -53,7 +53,7 @@ moves = """
 -# Gasta as Cargas"""
 special = """
 **Corte Carregado Verdadeiro** · 2 usos · 180% + 70% por Carga (até 390%) · 81%
--# Com 3 Cargas, +20 de crítico. Se errar, perde as Cargas.
+-# Com 3 Cargas, +12% de chance de crítico. Se errar, perde as Cargas.
 -# Com o buff de +20%, chega a cerca de 468% com 3 Cargas."""
 
 [long_sword]
@@ -61,18 +61,18 @@ summary = "Técnica e crítico: alimenta a lâmina e revida no tempo certo."
 overview = """
 **Passivas**
 ✅ Esquiva bem-sucedida enche 1 do Medidor
-✅ +15% de dano crítico
+✅ +15% de dano crítico (o crítico causa 140%), com 24% de chance de crítico de base
 ❌ −35% de Bloqueio (55%)
 ❌ −10% de vida
 
 **Recurso, em duas camadas**
 **Medidor Espiritual (0 a 3):** enche com acertos e esquivas, e perde 1 se você levar dano.
-**Nível da lâmina (0 a 3, branco → amarelo → vermelho):** cada nível dá +5% de dano e +10 de crítico. Perde 1 nível a cada 5 turnos sem usar o Giro Espiritual."""
+**Nível da lâmina (0 a 3, branco → amarelo → vermelho):** cada nível dá +5% de dano e +6% de chance de crítico. Perde 1 nível a cada 5 turnos sem usar o Giro Espiritual."""
 moves = """
 **Corte Vertical** · Físico · 90% · 95%
 -# +1 Medidor
 **Estocada** · Físico · 70% · 100%
--# +1 Medidor; +15 de crítico neste golpe
+-# +1 Medidor; +9% de chance de crítico neste golpe
 **Corte Espiritual** · Elemental · 120% · 90%
 -# Precisa de Medidor ≥ 1 e gasta 1
 **Giro Espiritual** · Físico · 150% · 85%
@@ -293,11 +293,11 @@ overview = """
 ❌ −10% de vida
 
 **Recurso: Extratos (cada um dura 5 turnos)**
-**Vermelho:** +10% de dano e +10 de crítico
+**Vermelho:** +10% de dano e +6% de chance de crítico
 **Branco:** +10% de Esquiva
 **Laranja:** −15% de dano recebido
 **Verde:** cura 10% da vida na hora (não fica guardado e não conta para o Triplo)
-**Triplo** (vermelho + branco + laranja): mais +15% de dano e +10 de crítico enquanto os três durarem"""
+**Triplo** (vermelho + branco + laranja): mais +15% de dano e +6% de chance de crítico enquanto os três durarem"""
 moves = """
 **Corte Duplo** · Físico · 2 × 45% · 95% cada
 **Lançar Kinsect** · Físico · 20% · 85%
@@ -308,7 +308,7 @@ moves = """
 -# Com o vermelho ativo, vira 2 × 60%"""
 special = """
 **Mergulho** · 3 usos · 120% + 40% por extrato ativo (até 240%) · 90%
--# Com o Triplo, gasta os três extratos e ganha +20 de crítico. Pode aplicar status pelo pó do kinsect."""
+-# Com o Triplo, gasta os três extratos e ganha +12% de chance de crítico. Pode aplicar status pelo pó do kinsect."""
 
 [light_bowgun]
 summary = "Mobilidade e munições: crítico médio-alto, especialista em status."
@@ -359,7 +359,7 @@ special = """
 summary = "Carga, esquiva e revestimentos: muito crítico. Quer o monstro atacando para poder esquivar."
 overview = """
 **Passivas**
-✅ Depois de uma Esquiva bem-sucedida, o próximo ataque ganha +25 de crítico
+✅ Depois de uma Esquiva bem-sucedida, o próximo ataque ganha +15% de chance de crítico
 ✅ +15% de dano elemental
 ❌ −35% de Bloqueio (55%)
 ❌ −15% de vida

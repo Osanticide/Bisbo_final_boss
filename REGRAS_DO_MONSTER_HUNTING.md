@@ -21,12 +21,16 @@ respostas que já demos, para servir de modelo.
 | Dados brutos, regras de adaptação e base provisória | `ferramentas/mhdados/` e a pasta `mh_dados/` | Claude escreve o código; Henrique roda |
 | Dados que o bot usa | catálogos TOML em `bisbo/catalog/monster_hunting/` | **gerados** por `python -m mhdados catalogo`, nunca editados à mão |
 | Decisões fixas do gerador (tipos de arma, itens da bolsa) | `ferramentas/mhdados/catalogo.py` | Claude, depois que o Henrique decide |
-| Ícones dos monstros (viram emojis do bot ao ligar) | `bisbo/assets/monster_icons/<chave>.png`, 128×128, menos de 256 KB | Claude, a partir dos ícones do Estúdio |
+| Ícones e renders dos monstros, **por região** (os ícones viram emojis `mh_<região>_<monstro>`) | `bisbo/assets/<região>/monster_icons/<chave>.png` (128×128, menos de 256 KB) e `bisbo/assets/<região>/monster_renders/<chave>.png` | Henrique garimpa; Claude prepara |
+| Ícones das armas (emojis `mh_wpn_<tipo>`) | `bisbo/assets/weapon_icons/<tipo>.png`, 128×128 | Henrique garimpa; Claude prepara |
+| Ícones do HUD da caçada (emojis `mh_hud_<nome>`) | `bisbo/assets/hud_icons/<nome>.png`, 128×128, desenhados por `ferramentas/hud/draw_icons.py` | Claude |
 | Regras escondidas | `REGRAS_DA_CASA.txt` | Claude, junto com o código |
 
 Regras:
 
 - O Guia guarda **só decisões definitivas**. O que está em aberto não entra.
+- Monstro repetido em outra região (o Rathalos do Rise) tem ícone e render próprios
+  daquela região. Sem o arquivo, fica sem: o bot avisa no log quando liga.
 - Um catálogo gerado nunca é editado à mão. Mudou um dado? Muda na origem
   (Estúdio ou regras do app) e gera de novo.
 - Mudou um número no código? Atualiza o Guia na mesma entrega.
@@ -115,6 +119,7 @@ simulação sair deles, ou se muda a coisa nova ou se decide mudar a referência
 - O nível do caçador é global; a progressão de tier é por região.
 - 5 tiers de Rank Baixo, 5 de Rank Alto e Temperados, cada tier com chefe fixo.
 - Os dados passam pelo app de dados (nova fonte se preciso) e pelo Estúdio.
+- Ícones e renders vão para `bisbo/assets/<região>/`, nunca reaproveitados de outra região.
 
 ---
 
@@ -126,6 +131,10 @@ simulação sair deles, ou se muda a coisa nova ou se decide mudar a referência
   pode aplicar, com a chance do kit.
 - Um status por vez; o mesmo não renova; um diferente substitui.
 - Elemento muda dano, nunca causa status.
+- **Por um fio:** uma vez por caçada, o golpe que mataria o caçador às vezes deixa
+  1 de vida. A chance é metade da vida que ele já tirou do monstro (monstro com 20%
+  de vida = 40%; inteiro = 0). Quando acontece, a Adrenalina dá +10% de dano por 2
+  turnos. A fórmula é pública.
 - Um número novo de status, dano ou chance passa pela seção 3.
 
 ---

@@ -25,7 +25,8 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from bisbo.hunting.engine import EngineError
-from bisbo.hunting.hunts import REGIONS, TURN_SECONDS, HuntManager, HuntSession, render_path
+from bisbo.hunting.emojis import render_path
+from bisbo.hunting.hunts import REGIONS, TURN_SECONDS, HuntManager, HuntSession
 from bisbo.hunting.service import HuntingError
 from bisbo.texts import Texts
 from bisbo.ui import hunt_text as tx
@@ -114,9 +115,11 @@ class HuntCog(commands.Cog):
             f"<@{session.user_id}>",
             None if final else self._on_button,
             deadline=session.deadline or None,
-            has_render=render_path(session.monster_key).exists(),
+            has_render=render_path(session.monster_key, session.region).exists(),
             final=final,
             confirm_giveup=session.confirm_giveup,
+            icons=self.bot.hunting.emojis,
+            compact=session.compact,
         )
 
     async def _thread(self, session: HuntSession) -> discord.Thread | None:
@@ -218,7 +221,7 @@ class HuntCog(commands.Cog):
         self._start_clock(session)
         color = await self.bot.person_color(session.user_id)
         view = self._view(session, color)
-        path = render_path(session.monster_key)
+        path = render_path(session.monster_key, session.region)
         kwargs = {"view": view}
         if path.exists():
             kwargs["file"] = discord.File(path, filename=RENDER_NAME)
@@ -257,6 +260,10 @@ class HuntCog(commands.Cog):
                 await self._error(interaction, "hunt_over")
                 return
             color = await self.bot.person_color(user_id)
+            if command == "compact":
+                await self.hunts.set_compact(session, not session.compact)
+                await interaction.response.edit_message(view=self._view(session, color))
+                return
             if command.startswith("mode:"):
                 session.mode = command.removeprefix("mode:")
                 session.confirm_giveup = False

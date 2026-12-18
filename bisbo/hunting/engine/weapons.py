@@ -381,7 +381,9 @@ class DualBlades(Weapon):
         events = []
         if act.key == "especial" and r["arquidemonio"] >= 5:
             r["arquidemonio"] = 0
-        if r["demonio"] and act.category == ATTACK and act.key != "modo_demonio":
+        # Os golpes do próprio Especial não enchem o Arquidemônio (senão a versão de 6
+        # golpes se recarregava sozinha dentro do Modo Demônio).
+        if r["demonio"] and act.category == ATTACK and act.key not in ("modo_demonio", "especial"):
             r["arquidemonio"] = min(5, r["arquidemonio"] + out.landed)
         if act.key == "modo_demonio":
             r["demonio"] = not r["demonio"]

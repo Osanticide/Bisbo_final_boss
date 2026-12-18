@@ -297,6 +297,12 @@ class HuntingRepository:
             "UPDATE hunters SET recent_stars = $2::smallint[] WHERE user_id = $1;", user_id, stars
         )
 
+    async def hunt_compact(self, user_id: int) -> bool:
+        return bool(await self._pool.fetchval("SELECT hunt_compact FROM hunters WHERE user_id = $1;", user_id))
+
+    async def set_hunt_compact(self, user_id: int, compact: bool) -> None:
+        await self._pool.execute("UPDATE hunters SET hunt_compact = $2 WHERE user_id = $1;", user_id, compact)
+
     async def cooldown_until(self, user_id: int) -> datetime | None:
         return await self._pool.fetchval(
             "SELECT hunt_cooldown_until FROM hunters WHERE user_id = $1;", user_id
@@ -347,6 +353,26 @@ class HuntingRepository:
             record["tier"],
             1 if victory else 0,
             0 if victory else 1,
+        )
+
+    async def hunt_totals(self, user_id: int) -> tuple[int, int, str, int]:
+        """(caçadas, vitórias, monstro mais vencido, vitórias nele), somando regiões e tiers."""
+
+        row = await self._pool.fetchrow(
+            "SELECT COALESCE(SUM(victories + defeats), 0) AS hunts, COALESCE(SUM(victories), 0) AS wins "
+            "FROM hunt_counts WHERE user_id = $1;",
+            user_id,
+        )
+        top = await self._pool.fetchrow(
+            "SELECT monster_key, SUM(victories) AS wins FROM hunt_counts WHERE user_id = $1 "
+            "GROUP BY monster_key HAVING SUM(victories) > 0 ORDER BY wins DESC, monster_key LIMIT 1;",
+            user_id,
+        )
+        return (
+            int(row["hunts"]),
+            int(row["wins"]),
+            top["monster_key"] if top else "",
+            int(top["wins"]) if top else 0,
         )
 
     async def purge_history(self, days: int) -> int:

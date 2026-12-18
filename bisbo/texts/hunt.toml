@@ -13,15 +13,18 @@ tier_set = "{membro} agora tem o {regiao} liberado até o **{tier}**."
 [screen]
 # Primeira linha da tela. Campos: {mapa}, {regiao}, {tier}, {mencao}
 header = "-# {mapa} · {regiao} {tier} · caçada de {mencao}"
-# Campo: {monstro}
-title = "## {monstro}"
+# Campos: {icone} (emoji do monstro e um espaço, ou vazio), {monstro}
+title = "## {icone}{monstro}"
 # Campos: {estrelas}, {nivel}
 subtitle = "{estrelas} · nível {nivel}"
 # Vida (monstro e caçador). Campos: {barra}, {vida}, {maxima}
 hp = "`{barra}` **{vida}** / {maxima}"
+# Vida com a barra de emojis (sem a crase, que estragaria os emojis). Campos: {barra}, {vida}, {maxima}
+hp_icons = "{barra} **{vida}** / {maxima}"
 # Estados do monstro, numa linha pequena (só os que valem no momento).
-fury = "😡 Fúria"
-tired = "😮‍💨 Cansado"
+# O ícone vem antes, pelo código (emoji do HUD ou, sem ele, um emoji comum).
+fury = "Fúria"
+tired = "Cansado"
 # Campo: {status}
 status = "{status}"
 # Campo: {n}
@@ -44,6 +47,8 @@ log_empty = "A luta começou. Escolha sua ação."
 # Rodapé. Campos: {turno}, {prazo} (contagem do Discord, "em 45 segundos")
 footer = "-# Turno {turno} · escolha {prazo} · Monster Hunting"
 attack_title = "-# **ATACAR**"
+# Rótulo da bolsa no modo compacto. Campo: {itens}
+bag_compact = "{itens}"
 item_title = "-# **ITENS**"
 giveup_confirm = "-# Clique de novo em **Desistir** para confirmar."
 
@@ -56,6 +61,9 @@ pause = "Pausar"
 giveup = "Desistir"
 giveup_confirm = "Confirmar desistência"
 back = "Voltar"
+# Botão no alto da tela, ao lado do nome do monstro.
+compact = "Compactar"
+expand = "Expandir"
 # Especial com os usos que restam. Campos: {nome}, {usos}
 special = "{nome} · {usos}"
 # Item. Campos: {nome}, {quantidade}
@@ -116,6 +124,16 @@ golpe_duplo = "golpe duplo pronto"
 pente_leve = "Pente {n}/4"
 # Campos: {n}, {mira}
 pente_pesada = "Pente {n}/3 · Mira {mira}/2"
+# Nomes dos medidores quando a tela mostra os emojis no lugar dos números.
+lbl_carga = "Carga"
+lbl_medidor = "Medidor"
+lbl_lamina = "lâmina"
+lbl_arquidemonio = "Arquidemônio"
+lbl_guarda = "Guarda"
+lbl_cartuchos = "Cartuchos"
+lbl_amplificacao = "Amplificação"
+lbl_pente = "Pente"
+lbl_mira = "Mira"
 # Campos: {nome}, {n}
 revestimento = "{nome} ({n})"
 critico_esquiva = "crítico pronto"
@@ -129,6 +147,10 @@ verde = "verde"
 # Linhas do resumo do turno. {monstro} é o nome do monstro; {golpe} o nome do golpe.
 # Campos: {golpe}, {acertos}, {dano}, {extra}
 hunter_hit = "Você usou **{golpe}**: {acertos}**{dano}** de dano{extra}."
+# Modo compacto (só o último turno, resumido). Campos: {golpe}, {acertos}, {dano}, {extra}
+compact_hunter_hit = "**{golpe}**: {acertos}**{dano}** de dano{extra}"
+# Campos: {golpe}, {dano}, {extra}
+compact_monster_hit = "**{golpe}**: você levou **{dano}**{extra}"
 # Campo: {n}
 hits = "{n} acertos, "
 crit = " · crítico"
@@ -187,7 +209,7 @@ wake_hunter = "Você acordou."
 wake_monster = "{monstro} acordou."
 # Campo: {monstro}
 knockout = "Big Bang completo: {monstro} perde a próxima ação."
-last_stand = "**Por um fio!** Você ficou com 1 de vida, e a Adrenalina deu +20% de dano por 3 turnos."
+last_stand = "**Por um fio!** Você resistiu com 1 de vida, e a Adrenalina deu +10% de dano por 2 turnos."
 # Campo: {monstro}
 tired = "{monstro} está cansado."
 # Campo: {monstro}
