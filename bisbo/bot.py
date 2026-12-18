@@ -20,6 +20,7 @@ from bisbo.economy.service import EconomyService
 from bisbo.hunting.camp import CampService
 from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.market import MarketService
+from bisbo.hunting.prices import PriceService
 from bisbo.hunting.emojis import build_specs, old_emoji_name, sync_emojis
 from bisbo.hunting.hunts import HuntManager
 from bisbo.hunting.repository import HuntingRepository
@@ -139,6 +140,7 @@ class BisboBot(commands.Bot):
         self._hunts: HuntManager | None = None
         self._camp: CampService | None = None
         self._market: MarketService | None = None
+        self._prices: PriceService | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -196,6 +198,12 @@ class BisboBot(commands.Bot):
         if self._camp is None:
             raise RuntimeError("O serviço do /camp ainda não foi iniciado.")
         return self._camp
+
+    @property
+    def prices(self) -> PriceService:
+        if self._prices is None:
+            raise RuntimeError("A oferta e demanda ainda não foi iniciada.")
+        return self._prices
 
     @property
     def market(self) -> MarketService:
@@ -384,6 +392,7 @@ class BisboBot(commands.Bot):
         self._hunts = HuntManager(self.hunting_catalog, self._hunting, hunting_repository)
         self._camp = CampService(self._hunting, hunting_repository, economy_repository, bot_user_id=self.user.id)
         self._market = MarketService(self._camp, hunting_repository, economy_repository)
+        self._prices = PriceService(hunting_repository)
         await self._sync_monster_emojis()
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()

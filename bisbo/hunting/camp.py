@@ -201,6 +201,7 @@ class CampService:
         clock: Callable[[], datetime] | None = None,
     ):
         self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._factors: dict[tuple[str, str, int], Decimal] = {}
         self.hunting = hunting
         self.catalog = hunting.catalog
         self._repository = repository
@@ -488,7 +489,10 @@ class CampService:
             return None
         return SellLine(
             key=key, kind="material", item_key=key, rank=0, level=material.level, name=material.name,
-            monster_key=material.monster, type_key="", unit_price=rules.material_price(material.tier, material.level),
+            monster_key=material.monster, type_key="",
+            unit_price=rules.priced(
+                rules.material_price(material.tier, material.level), self._factor("material", key, 0)
+            ),
             have=have,
         )
 
@@ -516,14 +520,34 @@ class CampService:
                     key=f"{kind}:{item_key}:{rank}", kind=kind, item_key=item_key, rank=rank, level=0,
                     name=line.name_for(rank) if kind == "weapon" else line.name, monster_key=line.monster,
                     type_key=line.type_key if kind == "weapon" else "",
-                    unit_price=rules.equipment_sale_price(line.tier, rank), have=count,
+                    unit_price=rules.priced(rules.equipment_sale_price(line.tier, rank), self._factor(kind, item_key, rank)),
+                    have=count,
                 )
             )
         return sorted(out, key=lambda s: (s.kind != "weapon", -s.unit_price, s.name))
 
+    def _factor(self, kind: str, item_key: str, rank: int) -> Decimal:
+        """Fator de oferta e demanda do item (1,00 sem registro). Ver prices.py."""
+
+        return Decimal(self._factors.get((kind, item_key, rank), 1))
+
+    async def refresh_factors(self) -> None:
+        self._factors = await self._repository.price_factors()
+
+    async def record_move(
+        self, connection, *, kind: str, item_key: str, rank: int, side: str, source: str, user_id: int, quantity: int
+    ) -> None:
+        """Guarda uma compra ou venda para a oferta e demanda (na mesma transação)."""
+
+        await self._repository.add_price_move(
+            connection, kind=kind, item_key=item_key, rank=rank, side=side, source=source, user_id=user_id,
+            quantity=quantity,
+        )
+
     async def sell_lines(self, user_id: int, tab: str) -> list[SellLine]:
         """tab materials: os materiais guardados; equipment: armas e armaduras que dá para vender."""
 
+        await self.refresh_factors()
         hunter = await self.hunting.require_hunter(user_id)
         if tab == "materials":
             stock = await self._repository.stock(user_id)
@@ -537,6 +561,7 @@ class CampService:
         """Vende ao bot. O CP é criado na carteira; o que foi vendido vai para a Loja do bot."""
 
         _check_quantity(quantity)
+        await self.refresh_factors()
         async with self._economy.lock([user_id]) as (connection, _balances):
             hunter = await self._repository.lock_hunter(connection, user_id)
             if hunter is None:
@@ -569,6 +594,10 @@ class CampService:
                         counterparty_id=self.bot_user_id, note=note,
                     )
                 ],
+            )
+            await self.record_move(
+                connection, kind=line.kind, item_key=line.item_key, rank=line.rank, side="supply",
+                source="bot_sale", user_id=user_id, quantity=quantity,
             )
             await self._repository.add_bot_stock(
                 connection, kind=line.kind, item_key=line.item_key, rank=line.rank, unit_paid=line.unit_price,
@@ -660,6 +689,10 @@ class CampService:
                 income_kind=EntryKind.BOT_SHOP_INCOME,
             )
             await self._economy.apply(connection, changes)
+            await self.record_move(
+                connection, kind=kind, item_key=item_key, rank=rank, side="demand", source="bot_shop",
+                user_id=user_id, quantity=quantity,
+            )
             if kind == "material":
                 have = await self._repository.add_stock(connection, user_id, item_key, quantity)
             else:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from bisbo.hunting.models import Equipment, Hunter
@@ -401,6 +401,107 @@ class HuntingRepository:
             ON CONFLICT (name) DO UPDATE SET sha256 = EXCLUDED.sha256, updated_at = now();
             """,
             list(hashes.items()),
+        )
+
+    # --- oferta e demanda e histórico de preços -------------------------------------------------
+
+    async def add_price_move(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        kind: str,
+        item_key: str,
+        rank: int,
+        side: str,
+        source: str,
+        user_id: int,
+        quantity: int,
+    ) -> None:
+        await connection.execute(
+            """
+            INSERT INTO price_moves (kind, item_key, rank, side, source, user_id, quantity)
+            VALUES ($1, $2, $3, $4, $5, $6, $7);
+            """,
+            kind,
+            item_key,
+            rank,
+            side,
+            source,
+            user_id,
+            quantity,
+        )
+
+    async def price_factors(self) -> dict[tuple[str, str, int], Decimal]:
+        rows = await self._pool.fetch("SELECT kind, item_key, rank, factor FROM price_factors;")
+        return {(r["kind"], r["item_key"], r["rank"]): r["factor"] for r in rows}
+
+    async def price_moves_since(self, since: datetime) -> list[asyncpg.Record]:
+        """Soma por item, lado e caçador desde since (para o recálculo do dia)."""
+
+        return await self._pool.fetch(
+            """
+            SELECT kind, item_key, rank, side, user_id, SUM(quantity)::int AS quantity
+            FROM price_moves WHERE created_at >= $1
+            GROUP BY kind, item_key, rank, side, user_id;
+            """,
+            since,
+        )
+
+    async def price_run_done(self, day: date) -> bool:
+        return await self._pool.fetchval("SELECT EXISTS (SELECT 1 FROM price_runs WHERE day = $1);", day)
+
+    async def save_price_run(self, day: date, factors: dict[tuple[str, str, int], Decimal], purge_before: datetime) -> None:
+        """Grava os fatores do dia, o histórico e marca o dia como feito (tudo junto)."""
+
+        async with self.transaction() as connection:
+            inserted = await connection.fetchval(
+                "INSERT INTO price_runs (day) VALUES ($1) ON CONFLICT DO NOTHING RETURNING day;", day
+            )
+            if inserted is None:  # outro processo já fez o dia
+                return
+            rows = [(k, i, r, f) for (k, i, r), f in factors.items()]
+            await connection.executemany(
+                """
+                INSERT INTO price_factors (kind, item_key, rank, factor) VALUES ($1, $2, $3, $4)
+                ON CONFLICT (kind, item_key, rank) DO UPDATE SET factor = EXCLUDED.factor, updated_at = now();
+                """,
+                rows,
+            )
+            await connection.executemany(
+                """
+                INSERT INTO price_history (kind, item_key, rank, day, factor) VALUES ($1, $2, $3, $5, $4)
+                ON CONFLICT (kind, item_key, rank, day) DO UPDATE SET factor = EXCLUDED.factor;
+                """,
+                [(k, i, r, f, day) for k, i, r, f in rows],
+            )
+            await connection.execute("DELETE FROM price_moves WHERE created_at < $1;", purge_before)
+
+    async def price_history(self, kind: str, item_key: str, rank: int, since: date) -> list[asyncpg.Record]:
+        return await self._pool.fetch(
+            """
+            SELECT day, factor FROM price_history
+            WHERE kind = $1 AND item_key = $2 AND rank = $3 AND day >= $4 ORDER BY day;
+            """,
+            kind,
+            item_key,
+            rank,
+            since,
+        )
+
+    async def market_volume(self, kind: str, item_key: str, rank: int, since: datetime) -> list[asyncpg.Record]:
+        """Unidades negociadas no mercado por dia (horário de Brasília)."""
+
+        return await self._pool.fetch(
+            """
+            SELECT (created_at AT TIME ZONE 'America/Sao_Paulo')::date AS day, SUM(quantity)::int AS quantity
+            FROM price_moves
+            WHERE kind = $1 AND item_key = $2 AND rank = $3 AND source = 'market' AND created_at >= $4
+            GROUP BY 1 ORDER BY 1;
+            """,
+            kind,
+            item_key,
+            rank,
+            since,
         )
 
     # --- mercado entre caçadores ---------------------------------------------------------------

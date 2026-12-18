@@ -339,3 +339,31 @@ def market_fee(total: Decimal) -> Decimal:
     """A taxa do Bisbo sobre uma venda, arredondada ao centavo."""
 
     return (total * MARKET_FEE).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+# --- oferta e demanda (MH3.5b) ---------------------------------------------------------------------
+# Cada item tem um fator que multiplica o preço base (venda ao bot; o mercado e a Loja do bot
+# vêm dele). Uma vez por dia, à 0h de Brasília, o fator anda na direção da procura dos últimos
+# 7 dias: demanda = compras no mercado e na Loja do bot; oferta = vendas ao bot e anúncios.
+
+FACTOR_MIN, FACTOR_MAX = Decimal("0.70"), Decimal("1.30")
+FACTOR_STEP = Decimal("0.05")  # o máximo que o fator anda por dia
+FACTOR_PULL = Decimal("0.30")  # procura toda de um lado só leva o alvo a ±30%
+FACTOR_DAMPING = 10  # amortecedor: pouca movimentação mexe pouco
+PRICE_WINDOW_DAYS = 7
+PRICE_USER_CAP = 20  # cada caçador conta no máximo 20 unidades por item na janela
+PRICE_HISTORY_DAYS = 30
+
+
+def next_factor(old: Decimal, demand: int, supply: int) -> Decimal:
+    """O fator de amanhã: um passo de no máximo 5% rumo ao alvo, entre 0,70 e 1,30."""
+
+    target = Decimal(1) + FACTOR_PULL * Decimal(demand - supply) / Decimal(demand + supply + FACTOR_DAMPING)
+    step = max(-FACTOR_STEP, min(FACTOR_STEP, target - old))
+    return max(FACTOR_MIN, min(FACTOR_MAX, old + step)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+
+
+def priced(base: Decimal, factor: Decimal) -> Decimal:
+    """Preço base × fator, em CP inteiros (nunca menos de 1)."""
+
+    return max(Decimal(1), (base * factor).quantize(Decimal(1), rounding=ROUND_HALF_UP))

@@ -2,7 +2,8 @@
 e mercado entre caçadores).
 
 Só no canal de caçada e nas threads dele, como o /hunter. A tela é só de quem usou.
-A manutenção devolve os anúncios vencidos do mercado e avisa o vendedor por mensagem direta.
+A manutenção (de minuto em minuto) devolve os anúncios vencidos do mercado, avisa o vendedor
+por mensagem direta e, uma vez por dia à 0h de Brasília, recalcula os preços pela procura.
 """
 
 from __future__ import annotations
@@ -51,6 +52,10 @@ class CampCog(commands.Cog):
 
     @tasks.loop(minutes=1)
     async def market_maintenance(self) -> None:
+        try:
+            await self.bot.prices.run_daily()
+        except Exception:  # tenta de novo no próximo minuto (log.exception mostra o erro)
+            log.exception("Falha ao recalcular os preços do dia.")
         try:
             returned = await self.bot.market.expire()
         except Exception:  # tenta de novo no próximo minuto (log.exception mostra o erro)
@@ -110,6 +115,7 @@ class CampCog(commands.Cog):
             market=self.bot.market,
             name_of=self._name_of(interaction.guild),
             notify=self._dm,
+            prices=self.bot.prices,
         )
         kwargs = {"file": file} if file else {}
         await interaction.response.send_message(view=view, ephemeral=True, **kwargs)

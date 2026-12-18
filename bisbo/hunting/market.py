@@ -134,6 +134,15 @@ class MarketService:
         name = line.name_for(rank) if kind == "weapon" else line.name
         return name, line.monster, 0, line.type_key if kind == "weapon" else ""
 
+    def base_market_price(self, kind: str, item_key: str, rank: int) -> Decimal:
+        """Preço de anúncio sem oferta e demanda (2× o preço base do bot), para o histórico."""
+
+        if kind == "material":
+            material = self.catalog.materials[item_key]
+            return rules.market_price(rules.material_price(material.tier, material.level))
+        source = self.catalog.weapons if kind == "weapon" else self.catalog.armors
+        return rules.market_price(rules.equipment_sale_price(source[item_key].tier, rank))
+
     @staticmethod
     def listing_price(line: SellLine) -> Decimal:
         """Preço de um anúncio: 2× o que o bot pagaria pelo item."""
@@ -252,6 +261,10 @@ class MarketService:
                     )
                 sales.append(MarketSale(seller_id, units, part - fee, fee))
             await self._economy.apply(connection, changes)
+            await self.camp.record_move(
+                connection, kind=kind, item_key=item_key, rank=rank, side="demand", source="market",
+                user_id=user_id, quantity=quantity,
+            )
 
             if kind == "material":
                 await self._repository.add_stock(connection, user_id, item_key, quantity)
@@ -273,6 +286,7 @@ class MarketService:
         """Anuncia: o item sai do inventário agora, ao preço de 2× o que o bot pagaria."""
 
         _check_quantity(quantity)
+        await self.camp.refresh_factors()
         now = self._clock()
         expires_at = now + timedelta(days=rules.MARKET_DAYS)
         async with self._repository.transaction() as connection:
@@ -303,6 +317,10 @@ class MarketService:
                     await self._repository.delete_equipment(connection, user_id, e.id)
 
             price = self.listing_price(line)
+            await self.camp.record_move(
+                connection, kind=line.kind, item_key=line.item_key, rank=line.rank, side="supply", source="listing",
+                user_id=user_id, quantity=quantity,
+            )
             await self._repository.add_listing(
                 connection, seller_id=user_id, kind=line.kind, item_key=line.item_key, rank=line.rank,
                 unit_price=price, quantity=quantity, expires_at=expires_at,
@@ -353,6 +371,11 @@ class MarketService:
             if row is None or row["seller_id"] != user_id:
                 raise HuntingError("market_gone")
             returned = await self._give_back(connection, row)
+            # Tirar desfaz a oferta do anúncio (vencer não: o item ficou sem comprador de verdade).
+            await self.camp.record_move(
+                connection, kind=row["kind"], item_key=row["item_key"], rank=row["rank"], side="supply",
+                source="listing_cancel", user_id=user_id, quantity=-row["quantity"],
+            )
         log.info("%s tirou do mercado %s× %s.", user_id, returned.quantity, returned.name)
         return returned
 

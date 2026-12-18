@@ -150,6 +150,22 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH3.5b e MH3.5c (oferta e demanda e histórico de preços)
+- **Oferta e demanda:** cada item (material; arma e armadura por linha e rank) tem um fator
+  que multiplica o preço base da venda ao bot, e com ele o anúncio do mercado (2×) e a Loja
+  do bot (3× o que o bot pagou). Uma vez por dia, à 0h de Brasília, o fator anda até 5% na
+  direção da procura dos últimos 7 dias e fica entre 0,70 e 1,30.
+  - Demanda: compras no mercado e na Loja do bot. Oferta: vendas ao bot e anúncios
+    (tirar o anúncio desfaz a oferta; vencer, não).
+  - Cada caçador conta no máximo 20 unidades por item na semana, e um amortecedor faz
+    pouca movimentação mexer pouco.
+  - Anúncio já publicado e estoque da Loja do bot mantêm o preço do dia em que entraram.
+- **Histórico de preço:** botão na tela do item do Mercado (comprar ou anunciar). Abre, só
+  para quem clicou, um gráfico dos últimos 30 dias: a linha do preço de anúncio e as barras
+  do que foi negociado por dia, com o ícone do monstro. Sem negociações, mostra o preço de
+  hoje e o aviso.
+- Dependência nova: **Pillow** (`requirements.txt`). Migração `019_prices.sql`.
+
 ### Monster Hunting — entrega MH3.5a (mercado entre caçadores)
 - **Mercado** no `/camp` (o botão deixou de ser "em breve"), com três modos:
   - **Comprar:** abas Materiais e Armas e armaduras; o mesmo item de vários vendedores
@@ -421,6 +437,7 @@ bisbo/
     emojis.py               cria os emojis (monstros por região, armas, HUD) ao ligar
     camp.py                 o /camp: forja, loja de itens, venda ao bot e Loja do bot
     market.py               o mercado entre caçadores (anúncios, compra, vencimento)
+    prices.py               oferta e demanda (fator diário) e histórico de preços
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos

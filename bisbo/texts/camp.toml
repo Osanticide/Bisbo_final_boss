@@ -239,6 +239,19 @@ done_cancel = "{icone}Tirado do mercado: **{quantidade} {nome}** voltou para o i
 # Páginas do menu (mais de 25). Campos: {pagina}, {paginas}
 page = "-# Página {pagina} de {paginas}"
 
+# Histórico de preço (botão na tela do item do mercado).
+[price]
+button = "Histórico de preço"
+# Texto junto do gráfico. Campos: {nome}, {hoje}, {minimo}, {maximo}, {negociados}
+summary = "**{nome}** · no mercado hoje: **{hoje}** · últimos 30 dias: de {minimo} a {maximo} · {negociados} negociados"
+# Campos: {nome}, {hoje}
+summary_empty = "**{nome}** · no mercado hoje: **{hoje}** · ainda sem negociações"
+# Legendas dentro da imagem.
+chart_price = "Preço de anúncio no mercado (CP)"
+chart_volume = "Negociados no mercado por dia"
+# Campo: {hoje}
+chart_today = "Hoje: {hoje} cada · o preço muda uma vez por dia, pela procura"
+
 # Mensagens diretas ao vendedor.
 [market_dm]
 # Campos: {quantidade}, {nome}, {comprador}, {recebe}, {taxa}

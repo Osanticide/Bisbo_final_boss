@@ -166,6 +166,10 @@ class FakeRepository:
         self.compact: dict[int, bool] = {}
         self.bot_stock: list[dict] = []
         self.listings: dict[int, dict] = {}
+        self.price_moves: list[dict] = []
+        self.factors: dict = {}
+        self.price_hist: dict = {}
+        self.price_runs: set = set()
         self._next_id = 1
 
     def _hunter(self, user_id):
@@ -276,6 +280,56 @@ class FakeRepository:
                 self.bot_stock.remove(r)
             taken += use
         return taken
+
+    # oferta e demanda
+    async def add_price_move(self, connection, **row):
+        from datetime import datetime, timezone
+
+        row.setdefault("created_at", getattr(self, "now", None) or datetime.now(timezone.utc))
+        self.price_moves.append(row)
+
+    async def price_factors(self):
+        return dict(self.factors)
+
+    async def price_moves_since(self, since):
+        sums = {}
+        for m in self.price_moves:
+            if m["created_at"] >= since:
+                key = (m["kind"], m["item_key"], m["rank"], m["side"], m["user_id"])
+                sums[key] = sums.get(key, 0) + m["quantity"]
+        return [
+            {"kind": k, "item_key": i, "rank": r, "side": sd, "user_id": u, "quantity": q}
+            for (k, i, r, sd, u), q in sums.items()
+        ]
+
+    async def price_run_done(self, day):
+        return day in self.price_runs
+
+    async def save_price_run(self, day, factors, purge_before):
+        if day in self.price_runs:
+            return
+        self.price_runs.add(day)
+        self.factors.update(factors)
+        for key, factor in factors.items():
+            self.price_hist[(*key, day)] = factor
+        self.price_moves[:] = [m for m in self.price_moves if m["created_at"] >= purge_before]
+
+    async def price_history(self, kind, item_key, rank, since):
+        return sorted(
+            ({"day": d, "factor": f} for (k, i, r, d), f in self.price_hist.items()
+             if (k, i, r) == (kind, item_key, rank) and d >= since),
+            key=lambda row: row["day"],
+        )
+
+    async def market_volume(self, kind, item_key, rank, since):
+        from bisbo.rewards.rules import BRASILIA
+
+        days = {}
+        for m in self.price_moves:
+            if (m["kind"], m["item_key"], m["rank"], m["source"]) == (kind, item_key, rank, "market") and m["created_at"] >= since:
+                day = m["created_at"].astimezone(BRASILIA).date()
+                days[day] = days.get(day, 0) + m["quantity"]
+        return [{"day": d, "quantity": q} for d, q in sorted(days.items())]
 
     # mercado
     async def add_listing(self, connection, **row):

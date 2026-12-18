@@ -500,3 +500,23 @@ def dm_sold(texts: Texts, name: str, sale: MarketSale, buyer: str) -> str:
 
 def dm_expired(texts: Texts, returned: ReturnedListing) -> str:
     return texts.get("camp.market_dm.expired", quantidade=returned.quantity, nome=returned.name)
+
+
+# --- histórico de preço ------------------------------------------------------------------------
+
+
+def price_summary(texts: Texts, name: str, history) -> str:
+    if not history.has_trades:
+        return texts.get("camp.price.summary_empty", nome=name, hoje=cp(history.today))
+    return texts.get(
+        "camp.price.summary", nome=name, hoje=cp(history.today), minimo=cp(min(history.prices)),
+        maximo=cp(max(history.prices)), negociados=history.traded,
+    )
+
+
+def chart_labels(texts: Texts, history) -> dict[str, str]:
+    return {
+        "price": texts.get("camp.price.chart_price"),
+        "volume": texts.get("camp.price.chart_volume"),
+        "today": texts.get("camp.price.chart_today", hoje=cp(history.today)),
+    }

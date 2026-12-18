@@ -22,8 +22,9 @@ from bisbo.hunting.camp import (
     SellLine,
     ShopLine,
 )
-from bisbo.hunting.emojis import ASSETS_DIR, EmojiSet
+from bisbo.hunting.emojis import ASSETS_DIR, EmojiSet, icon_path
 from bisbo.hunting.market import MarketGroup, MarketService, MyListing
+from bisbo.hunting.prices import PriceService
 from bisbo.hunting.service import HuntingError, HuntingService
 from bisbo.texts import Texts
 from bisbo.ui import camp_text as ct
@@ -73,6 +74,7 @@ class CampView(OwnedLayout):
         market: MarketService | None = None,
         name_of: Callable[[int], str | None] = lambda _user_id: None,
         notify: Callable[[int, str], Awaitable[None]] | None = None,
+        prices: PriceService | None = None,
     ):
         super().__init__(texts, owner_id, timeout=CAMP_TIMEOUT)
         self.color = color
@@ -85,6 +87,7 @@ class CampView(OwnedLayout):
         self.market = market
         self.name_of = name_of  # nome do caçador no servidor (para "À venda por")
         self.notify = notify  # mensagem direta ao vendedor
+        self.prices = prices  # histórico de preço (gráfico)
         # mercado
         self.market_mode = "buy"
         self.market_tab = "materials"
@@ -573,7 +576,10 @@ class CampView(OwnedLayout):
                 t("camp.market.button_sell", quantidade=self.quantity), self._market_sell,
                 style=discord.ButtonStyle.success, disabled=self.quantity <= 0,
             )
-        items.append(discord.ui.ActionRow(action, back))
+        row = [action, back]
+        if self.prices is not None:
+            row.insert(1, self._button(t("camp.price.button"), self._price_history(line)))
+        items.append(discord.ui.ActionRow(*row))
         return items
 
     # --- dados -----------------------------------------------------------------------------------
@@ -857,6 +863,27 @@ class CampView(OwnedLayout):
             buyer = getattr(interaction.user, "display_name", "") or self.texts.get("camp.market.unknown_seller")
             for sale in purchase.sales:
                 await self.notify(sale.seller_id, ct.dm_sold(self.texts, purchase.name, sale, buyer))
+
+    def _price_history(self, line):
+        async def callback(interaction: discord.Interaction) -> None:
+            import io
+
+            from bisbo.ui import price_chart
+
+            assert self.prices is not None and self.market is not None
+            base = self.market.base_market_price(line.kind, line.item_key, line.rank)
+            history = await self.prices.history(line.kind, line.item_key, line.rank, base)
+            name = line.name if line.kind == "material" else f"{line.name} (rank {line.rank})"
+            png = price_chart.render(
+                history, name, ct.chart_labels(self.texts, history), icon_path(line.monster_key, "wilds")
+            )
+            await interaction.response.send_message(
+                ct.price_summary(self.texts, name, history),
+                file=discord.File(io.BytesIO(png), filename="preco.png"),
+                ephemeral=True,
+            )
+
+        return callback
 
     async def _market_sell(self, interaction: discord.Interaction) -> None:
         if self.market_key is None or self.quantity <= 0:
