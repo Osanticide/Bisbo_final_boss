@@ -150,6 +150,23 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH5 (investigações)
+- Vencer o mesmo monstro **2 vezes no mesmo tier** (e na mesma região) libera a investigação
+  dele ali, para sempre. Vitórias de antes do MH5 contam; vitória em promoção também.
+  Zoh Shia nunca tem investigação (só aparece na promoção).
+- `/hunt investigacoes`: só para quem usou, mostra por região e tier o que está liberado e o
+  que falta ("1/2 vitórias"), com o preço de cada tier.
+- `/hunt investigar regiao monstro tier`: caça o monstro escolhido, sem sorteio. O
+  autocompletar só oferece o que está liberado.
+  - Custa 1/5 do preço de forja da arma rank 1 do tier, de 10 em 10: 170 CP no tier 1,
+    250 no 5 e 370 no 10 (carteira, depois banco, depois os dois).
+  - Estrelas sorteadas como no `/hunt` (o alívio de estrelas vale), mesmo nível, mesmo XP e
+    mesmos drops de uma caçada comum. Uma caçada por vez, 5 min de espera na derrota, sem
+    limite por dia. A derrota não devolve o CP.
+- O resumo da caçada avisa quando a vitória libera uma investigação.
+- Anúncios do canal de caçada passaram a usar os ícones desenhados (troféu e forja).
+  Dois ícones novos: `ui_search` e `ui_trophy` (o bot cria os emojis ao ligar).
+
 ### Monster Hunting — entrega MH4 (progressão e fechamento da v1)
 - `/hunt promotion regiao`: missão de promoção contra o chefe do seu tier, sem sorteio.
   - Precisa ter o nível mínimo do próximo tier. Custa o preço de forja da arma rank 1 do

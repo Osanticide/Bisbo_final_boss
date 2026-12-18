@@ -38,6 +38,7 @@ progression = """
 - Vencer dá **XP de caçador** (mais com mais estrelas e monstro de nível maior) e XP de perfil do servidor. Subir de nível libera monstros mais fortes do tier.
 - O Wilds tem **10 tiers**: 1 a 5 em Rank Baixo, 6 a 10 em Rank Alto. Cada tier tem um chefe.
 - **Missão de promoção** (`/hunt promotion`): contra o chefe do seu tier, ★★★, no nível mais alto. Custa o preço da arma rank 1 do próximo tier; vencer libera o próximo tier e dá XP e drops em dobro; perder devolve metade.
+- **Investigação:** vencer o mesmo monstro **2 vezes no mesmo tier** libera a investigação dele ali, para sempre. `/hunt investigacoes` lista o que você tem; `/hunt investigar` caça o monstro escolhido, sem sorteio, por um preço em CP que sobe com o tier. Rende como uma caçada comum; a derrota não devolve o CP.
 - **Histórico** (`/hunt historico`): as 15 últimas caçadas e a contagem por monstro e por arma.
 """
 forge_label = "Forja e economia"

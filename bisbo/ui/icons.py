@@ -32,6 +32,8 @@ SELL = "cp_coin"
 BOT_SHOP = "ui_stall"
 MARKET = "ui_market"
 UPGRADE = "buff_up"
+INVESTIGATION = "ui_search"
+TROPHY = "ui_trophy"
 BAR_SIZE = 10
 PIP_LIMIT = 10  # acima disso a bolsa não desenha marcadores
 

@@ -990,5 +990,8 @@ class CampView(OwnedLayout):
         if result is not None and result.plan.rank == 3 and self.announce is not None:
             item = result.plan.name if result.plan.kind == "weapon" else f"{result.plan.name} (armadura)"
             await self.announce(
-                self.texts.get("hunt.promotion.announce_rank3", membro=f"<@{self.owner_id}>", item=item)
+                self.texts.get(
+                    "hunt.promotion.announce_rank3",
+                    icone=ht.icon_prefix(self.icons.icon(ic.FORGE)), membro=f"<@{self.owner_id}>", item=item,
+                )
             )

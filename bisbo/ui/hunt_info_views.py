@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import discord
 
+from bisbo.hunting import rules
 from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.emojis import EmojiSet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
+from bisbo.ui import icons as ic
 from bisbo.ui.hunting_views import OwnedLayout, _container
 from bisbo.ui.icons import NO_ICONS
 
@@ -83,7 +85,66 @@ def history_weapons(texts: Texts, catalog: HuntingCatalog, rows, icons: EmojiSet
     return _cut_lines(texts, lines)
 
 
+def investigations_body(texts: Texts, catalog: HuntingCatalog, items, icons: EmojiSet = NO_ICONS) -> str:
+    """Lista do /hunt investigacoes: por região e tier, liberadas primeiro."""
+
+    if not items:
+        return texts.get("hunt.investigation.empty")
+    groups: dict[tuple[str, int], list] = {}
+    for item in items:
+        groups.setdefault((item.region, item.tier), []).append(item)
+    parts = []
+    for (region, tier), entries in sorted(groups.items()):
+        lines = [
+            texts.get(
+                "hunt.investigation.tier",
+                regiao=ht.region_text(texts, region),
+                tier=ht.tier_text(texts, tier),
+                preco=f"{ht.thousands(int(rules.investigation_cost(tier)))} CP",
+            )
+        ]
+        for item in sorted(entries, key=lambda i: (not i.unlocked, catalog.monsters[i.monster_key].name)):
+            name = ht.display_name(
+                texts, catalog.monsters[item.monster_key].name, emoji=icons.monster(item.monster_key, region)
+            )
+            if item.unlocked:
+                lines.append(texts.get("hunt.investigation.unlocked", monstro=name, vitorias=item.victories))
+            else:
+                lines.append(
+                    texts.get(
+                        "hunt.investigation.progress",
+                        monstro=name, vitorias=item.victories, total=rules.INVESTIGATION_KILLS,
+                    )
+                )
+        parts.append("\n".join(lines))
+    return "\n\n".join(parts)
+
+
 # --- telas -------------------------------------------------------------------------------------
+
+
+class InvestigationsView(OwnedLayout):
+    """/hunt investigacoes: só leitura."""
+
+    def __init__(self, texts: Texts, owner_id: int, color: discord.Color, body: str, icons: EmojiSet = NO_ICONS):
+        super().__init__(texts, owner_id)
+        self.color = color
+        self.body = body
+        self.icons = icons
+        self._build()
+
+    def _build(self) -> None:
+        self.clear_items()
+        t = self.texts.get
+        self.add_item(
+            _container(
+                self.color,
+                discord.ui.TextDisplay(t("hunt.investigation.title", icone=ht.icon_prefix(self.icons.icon(ic.INVESTIGATION)))),
+                discord.ui.Separator(),
+                discord.ui.TextDisplay(self.body[:3800]),
+                discord.ui.TextDisplay(t("hunt.investigation.note", total=rules.INVESTIGATION_KILLS)),
+            )
+        )
 
 
 class HistoryView(OwnedLayout):

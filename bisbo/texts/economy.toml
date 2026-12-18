@@ -83,6 +83,8 @@ market_fee = "Taxa do mercado · {item} de {outro}"
 promotion = "Missão de promoção · {item}"
 promotion_income = "Missão de promoção · {item} de {outro}"
 promotion_refund = "Promoção perdida: metade de volta · {item}"
+investigation = "Investigação · {item}"
+investigation_income = "Investigação · {item} de {outro}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -113,6 +115,8 @@ market_fee = "🏛️"
 promotion = "🏆"
 promotion_income = "🏛️"
 promotion_refund = "↩️"
+investigation = "🔎"
+investigation_income = "🏛️"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

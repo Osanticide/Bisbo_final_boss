@@ -9,6 +9,7 @@ started = "Sua caçada começou: {thread}"
 thread = "{monstro} · {nome}"
 # Nome da thread da missão de promoção. Campos: {monstro}, {nome}
 thread_promotion = "Promoção · {monstro} · {nome}"
+thread_investigation = "Investigação · {monstro} · {nome}"
 # Comando de teste. Campos: {membro}, {regiao}, {tier}
 tier_set = "{membro} agora tem o {regiao} liberado até o **{tier}**."
 
@@ -255,12 +256,31 @@ started = "Sua missão de promoção começou ({custo} pagos): {thread}"
 won = "{icone}**Promoção conquistada!** O **{tier}** está liberado. XP e drops vieram em dobro."
 # Campos: {icone}, {devolvido}
 lost = "{icone}A promoção falhou. Metade do custo, **{devolvido}**, voltou para a carteira."
-# Anúncio no canal de caçada. Campos: {membro}, {chefe}, {arma}, {turnos}, {tier}
-announce = "🏆 {membro} venceu **{chefe}** com **{arma}** em {turnos} turnos e foi promovido ao **{tier}**!"
-# Anúncio de equipamento rank 3 fabricado. Campos: {membro}, {item}
-announce_rank3 = "⚒️ {membro} forjou **{item}**, rank 3!"
+# Anúncio no canal de caçada. Campos: {icone}, {membro}, {chefe}, {arma}, {turnos}, {tier}
+announce = "{icone}{membro} venceu **{chefe}** com **{arma}** em {turnos} turnos e foi promovido ao **{tier}**!"
+# Anúncio de equipamento rank 3 fabricado. Campos: {icone}, {membro}, {item}
+announce_rank3 = "{icone}{membro} forjou **{item}**, rank 3!"
 # Informação do /hunt promotion quando não dá. Campos: {tier}, {chefe}, {nivel}, {custo}
 info = "Promoção do **{tier}**: chefe **{chefe}** ★★★, a partir do nível **{nivel}**, custa **{custo}** (metade volta se perder)."
+
+[investigation]
+# /hunt investigacoes (só para quem usou). Campo: {icone}
+title = "## {icone}Investigações"
+# Cabeçalho de cada tier. Campos: {regiao}, {tier}, {preco}
+tier = "**{regiao} · {tier}** · {preco} cada"
+# Monstro liberado. Campos: {monstro}, {vitorias}
+unlocked = "{monstro} · liberada ({vitorias} vitórias)"
+# Monstro com vitória, ainda não liberado. Campos: {monstro}, {vitorias}, {total}
+progress = "{monstro} · {vitorias}/{total} vitórias"
+empty = "Nenhuma investigação ainda. Vença o mesmo monstro **2 vezes no mesmo tier** para liberar a investigação dele."
+# Rodapé. Campo: {total}
+note = "-# {total} vitórias contra o mesmo monstro no mesmo tier liberam a investigação para sempre. Use `/hunt investigar` para escolher o alvo. A derrota não devolve o CP."
+# Resposta (só para quem usou) quando a investigação começa. Campos: {thread}, {custo}
+started = "Sua investigação começou ({custo} pagos): {thread}"
+# Linha no alto do resumo. Campos: {icone}, {monstro}, {tier}
+unlocked_now = "{icone}**Investigação liberada:** {monstro}, {tier}. Use `/hunt investigar` para caçá-lo quando quiser."
+# Autocompletar do monstro. Campos: {monstro}, {tiers}
+choice = "{monstro} ({tiers})"
 
 [history]
 title = "## Histórico de caçadas"
@@ -325,6 +345,11 @@ promotion_none = "Não há promoção para fazer agora: o próximo tier ainda n�
 promotion_level = "A promoção libera no nível **{nivel}** de caçador."
 # Campos: {preco}, {faltam}
 promotion_cp = "A promoção custa **{preco}**. Faltam **{faltam}** (carteira e banco juntos)."
+# Campo: {vitorias}
+investigation_locked = "Essa investigação ainda não está liberada. Vença esse monstro **{vitorias} vezes** nesse tier."
+# Campos: {preco}, {faltam}
+investigation_cp = "A investigação custa **{preco}**. Faltam **{faltam}** (carteira e banco juntos)."
+investigation_unknown = "Escolha um monstro e um tier da lista do autocompletar."
 hunt_active = "Você já tem uma caçada em andamento. Termine-a ou use `/hunt continue`."
 # Campo: {tier}
 tier_locked = "Você ainda não liberou o tier {tier} nesta região."

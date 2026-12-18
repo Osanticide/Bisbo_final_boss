@@ -452,6 +452,13 @@ def summary_blocks(
         blocks[0] += "\n" + t(
             "hunt.promotion.lost", icone=ht.icon_prefix(icons.icon(ic.SELL)), devolvido=f"{ht.thousands(outcome.refund)} CP"
         )
+    if getattr(outcome, "investigation_unlocked", False):
+        blocks[0] += "\n" + t(
+            "hunt.investigation.unlocked_now",
+            icone=ht.icon_prefix(icons.icon(ic.INVESTIGATION)),
+            monstro=s.combat.monster.name,
+            tier=ht.tier_text(texts, s.tier),
+        )
     if outcome.victory:
         drops = sorted(outcome.drops.items(), key=lambda kv: (catalog.materials[kv[0]].level, kv[0]))
         lines = [t("hunt.summary.drops_title")]

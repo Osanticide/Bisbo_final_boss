@@ -32,8 +32,17 @@ from bisbo.hunting.service import HuntingError
 from bisbo.texts import Texts
 from bisbo.ui import hunt_text as tx
 from bisbo.ui import hunting_text as ht
+from bisbo.ui import icons as ic
 from bisbo.ui.embeds import error_embed, warning_embed
-from bisbo.ui.hunt_info_views import GuideView, HistoryView, history_monsters, history_recent, history_weapons
+from bisbo.ui.hunt_info_views import (
+    GuideView,
+    HistoryView,
+    InvestigationsView,
+    history_monsters,
+    history_recent,
+    history_weapons,
+    investigations_body,
+)
 from bisbo.ui.hunt_views import RENDER_NAME, HuntSummaryView, HuntView
 
 if TYPE_CHECKING:
@@ -244,6 +253,84 @@ class HuntCog(commands.Cog):
             return
         await self._open_thread(interaction, session, promotion=True)
 
+    # --- /hunt investigacoes e /hunt investigar ------------------------------------------------
+
+    @hunt.command(name="investigacoes", description="Investigações liberadas e as que faltam uma vitória.")
+    async def hunt_investigations(self, interaction: discord.Interaction) -> None:
+        if not await self._guard(interaction):
+            return
+        user_id = interaction.user.id
+        try:
+            await self.bot.hunting.require_hunter(user_id)
+        except HuntingError as error:
+            await self._error(interaction, error.key, **error.fields)
+            return
+        icons = self.bot.hunting.emojis
+        body = investigations_body(self.texts, self.bot.hunting_catalog, await self.hunts.investigations(user_id), icons)
+        view = InvestigationsView(self.texts, user_id, await self.bot.person_color(user_id), body, icons)
+        await interaction.response.send_message(view=view, ephemeral=True)
+        view.message = await interaction.original_response()
+
+    @hunt.command(name="investigar", description="Caça o monstro escolhido num tier liberado, sem sorteio (custa CP).")
+    @app_commands.describe(regiao="Região (jogo).", monstro="Monstro com investigação liberada.", tier="Tier da investigação.")
+    @app_commands.choices(regiao=[app_commands.Choice(name="Wilds", value="wilds")])
+    async def hunt_investigate(self, interaction: discord.Interaction, regiao: str, monstro: str, tier: int) -> None:
+        if not await self._guard(interaction):
+            return
+        if self.bot.hunt_channel is None:
+            await self._warn(interaction, self.texts.get("hunting.channel.unset"))
+            return
+        if monstro not in self.bot.hunting_catalog.monsters:
+            await self._error(interaction, "investigation_unknown")
+            return
+        try:
+            session = await self.hunts.start_investigation(interaction.user.id, regiao, monstro, tier)
+        except HuntingError as error:
+            await self._error(interaction, error.key, **error.fields)
+            return
+        await self._open_thread(interaction, session, promotion=False)
+
+    async def _unlocked(self, interaction: discord.Interaction) -> dict[str, list[int]]:
+        """Monstro -> tiers liberados na região escolhida (para o autocompletar)."""
+
+        region = getattr(interaction.namespace, "regiao", None) or REGIONS[0]
+        try:
+            items = await self.hunts.investigations(interaction.user.id, region)
+        except Exception:  # noqa: BLE001 - autocomplete nunca quebra
+            return {}
+        out: dict[str, list[int]] = {}
+        for item in items:
+            if item.unlocked:
+                out.setdefault(item.monster_key, []).append(item.tier)
+        return out
+
+    @hunt_investigate.autocomplete("monstro")
+    async def investigate_monster_autocomplete(
+        self, interaction: discord.Interaction, current: str
+    ) -> list[app_commands.Choice[str]]:
+        catalog = self.bot.hunting_catalog
+        choices = []
+        for key, tiers in (await self._unlocked(interaction)).items():
+            name = catalog.monsters[key].name
+            if current.lower() not in name.lower():
+                continue
+            label = self.texts.get(
+                "hunt.investigation.choice", monstro=name, tiers=", ".join(ht.tier_text(self.texts, t) for t in tiers)
+            )
+            choices.append(app_commands.Choice(name=label[:100], value=key))
+        return sorted(choices, key=lambda c: c.name)[:25]
+
+    @hunt_investigate.autocomplete("tier")
+    async def investigate_tier_autocomplete(
+        self, interaction: discord.Interaction, current: str
+    ) -> list[app_commands.Choice[int]]:
+        unlocked = await self._unlocked(interaction)
+        monster = getattr(interaction.namespace, "monstro", None)
+        tiers = unlocked.get(monster) if monster else sorted({t for ts in unlocked.values() for t in ts})
+        return [
+            app_commands.Choice(name=ht.tier_text(self.texts, t), value=t) for t in (tiers or []) if current in str(t)
+        ][:25]
+
     async def _open_thread(self, interaction: discord.Interaction, session: HuntSession, *, promotion: bool) -> None:
         """Abre a thread e a tela da luta (caçada comum ou promoção)."""
 
@@ -254,7 +341,12 @@ class HuntCog(commands.Cog):
         weapon = sheet.weapon
         session.hunter_name = user.display_name
         session.weapon_name = ht.plain_name(self.texts, weapon.name, weapon.monster) if weapon else ""
-        key = "hunt.start.thread_promotion" if promotion else "hunt.start.thread"
+        if promotion:
+            key = "hunt.start.thread_promotion"
+        elif session.investigation:
+            key = "hunt.start.thread_investigation"
+        else:
+            key = "hunt.start.thread"
         name = self.texts.get(key, monstro=session.combat.monster.name, nome=user.display_name)
         try:
             thread = await channel.create_thread(
@@ -270,6 +362,10 @@ class HuntCog(commands.Cog):
         if promotion:
             text = self.texts.get(
                 "hunt.promotion.started", thread=thread.mention, custo=f"{ht.thousands(session.promotion_cost)} CP"
+            )
+        elif session.investigation:
+            text = self.texts.get(
+                "hunt.investigation.started", thread=thread.mention, custo=f"{ht.thousands(session.investigation_cost)} CP"
             )
         else:
             text = self.texts.get("hunt.start.started", thread=thread.mention)
@@ -418,6 +514,7 @@ class HuntCog(commands.Cog):
             return
         text = self.texts.get(
             "hunt.promotion.announce",
+            icone=ht.icon_prefix(self.bot.hunting.emojis.icon(ic.TROPHY)),
             membro=f"<@{session.user_id}>",
             chefe=session.combat.monster.name,
             arma=session.weapon_name or "?",

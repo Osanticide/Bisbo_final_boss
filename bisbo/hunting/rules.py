@@ -386,3 +386,15 @@ def promotion_cost(tier: int) -> Decimal:
 
 def promotion_refund(cost: Decimal) -> Decimal:
     return (cost * PROMOTION_REFUND).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+
+
+# --- investigações (MH5) -----------------------------------------------------------------------
+
+INVESTIGATION_KILLS = 2  # vitórias no mesmo monstro, tier e região para liberar a investigação
+INVESTIGATION_COST_FRACTION = Decimal("0.2")  # um quinto da forja da arma rank 1 do tier
+
+
+def investigation_cost(tier: int) -> Decimal:
+    """Preço de uma investigação: 1/5 da arma rank 1 do tier, de 10 em 10 (170 CP no tier 1)."""
+
+    return _round(crafting_cost(tier, 1) * INVESTIGATION_COST_FRACTION / 10) * 10

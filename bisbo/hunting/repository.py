@@ -704,6 +704,31 @@ class HuntingRepository:
             out.setdefault(row["monster_key"], set()).add(row["tier"])
         return out
 
+    async def tier_victories(self, user_id: int, region: str | None = None) -> list[asyncpg.Record]:
+        """Vitórias por monstro e tier (base das investigações): region, monster_key, tier, victories."""
+
+        return await self._pool.fetch(
+            """
+            SELECT region, monster_key, tier, victories FROM hunt_counts
+            WHERE user_id = $1 AND victories > 0 AND ($2::text IS NULL OR region = $2)
+            ORDER BY region, tier, monster_key;
+            """,
+            user_id,
+            region,
+        )
+
+    async def victories_in(
+        self, connection: asyncpg.Connection, user_id: int, region: str, monster_key: str, tier: int
+    ) -> int:
+        value = await connection.fetchval(
+            "SELECT victories FROM hunt_counts WHERE user_id = $1 AND region = $2 AND monster_key = $3 AND tier = $4;",
+            user_id,
+            region,
+            monster_key,
+            tier,
+        )
+        return int(value or 0)
+
     async def purge_history(self, keep: int) -> int:
         """Deixa só as keep caçadas mais recentes de cada caçador (as contagens ficam)."""
 

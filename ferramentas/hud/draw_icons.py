@@ -727,6 +727,37 @@ def ui_stall(name="ui_stall", stripe="#e5533d"):
     save(img, name)
 
 
+def ui_search():
+    """Investigação: lupa sobre uma pegada."""
+    img, d = new()
+    for x, y, r in ((150, 340, 34), (200, 290, 26), (110, 286, 26), (162, 240, 22)):
+        circle(d, x, y, r, "#8a5a36", width=12)
+    poly(d, [(318, 300), (356, 270), (470, 384), (432, 414)], "#8a5a36")  # cabo
+    circle(d, 268, 210, 128, "#9fd3ff")
+    d.ellipse([186, 128, 300, 200], fill="#e6f4ff")
+    d.ellipse([140, 82, 396, 338], outline=OL, width=W)
+    d.ellipse([158, 100, 378, 320], outline="#c0c4cc", width=22)
+    save(img, "ui_search")
+
+
+def ui_trophy():
+    """Promoção: troféu dourado."""
+    img, d = new()
+    for side in (-1, 1):  # alças
+        cx = 256 + side * 150
+        d.ellipse([cx - 70, 120, cx + 70, 260], outline=OL, width=58)
+        d.ellipse([cx - 70, 120, cx + 70, 260], outline="#e8b931", width=26)
+    poly(d, [(130, 90), (382, 90), (360, 230), (300, 290), (212, 290), (152, 230)], "#e8b931")
+    d.polygon([(150, 104), (230, 104), (210, 220), (170, 220)], fill="#f7dc7a")
+    rrect(d, [228, 286, 284, 360], 10, "#c99a3a")
+    rrect(d, [150, 356, 362, 440], 18, "#8a5a36")
+    rrect(d, [196, 378, 316, 414], 8, "#e8b931", width=10)
+    save(img, "ui_trophy")
+
+
+ui_backpack()
+ui_book()
+
 ui_backpack()
 ui_book()
 ui_check()
@@ -736,5 +767,7 @@ ui_forge()
 ui_shop()
 ui_stall()
 ui_stall("ui_market", "#3d8bff")
+ui_search()
+ui_trophy()
 
 print(len(list(OUTDIR.glob("*.png"))), "ícones em", OUTDIR)

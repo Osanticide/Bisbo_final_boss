@@ -129,6 +129,7 @@ class HuntSession:
     ending: str = ""  # resultado final (vitoria, derrota, desistencia, expirada)
     compact: bool = False  # tela compacta (o caçador escolhe; o bot lembra para as próximas)
     promotion_cost: int = 0  # missão de promoção: quanto custou (0 = caçada comum)
+    investigation_cost: int = 0  # investigação: quanto custou (0 = não é investigação)
     lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
     @property
@@ -161,6 +162,7 @@ class HuntSession:
             "items_used": self.items_used,
             "compact": self.compact,
             "promotion_cost": self.promotion_cost,
+            "investigation_cost": self.investigation_cost,
         }
 
     @classmethod
@@ -186,11 +188,30 @@ class HuntSession:
             items_used=dict(data.get("items_used", {})),
             compact=data.get("compact", False),
             promotion_cost=data.get("promotion_cost", 0),
+            investigation_cost=data.get("investigation_cost", 0),
         )
 
     @property
     def promotion(self) -> bool:
         return self.promotion_cost > 0
+
+    @property
+    def investigation(self) -> bool:
+        return self.investigation_cost > 0
+
+
+@dataclass(frozen=True, slots=True)
+class Investigation:
+    """Um monstro com vitória num tier: liberado com INVESTIGATION_KILLS vitórias."""
+
+    region: str
+    tier: int
+    monster_key: str
+    victories: int
+
+    @property
+    def unlocked(self) -> bool:
+        return self.victories >= rules.INVESTIGATION_KILLS
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,6 +231,7 @@ class HuntOutcome:
     cooldown_until: datetime | None
     promoted_to: int = 0  # promoção vencida: o tier liberado
     refund: int = 0  # promoção perdida: o CP que voltou
+    investigation_unlocked: bool = False  # esta vitória liberou a investigação do monstro no tier
 
     @property
     def victory(self) -> bool:
@@ -338,9 +360,62 @@ class HuntManager:
         )
         return session
 
+    # --- investigações (MH5) ---------------------------------------------------------------------
+
+    def investigable(self, monster_key: str, tier: int) -> bool:
+        """Só monstros do sorteio daquele tier (Zoh Shia, só de promoção, nunca)."""
+
+        return monster_key not in PROMOTION_ONLY and monster_key in monsters_of_tier(self.catalog, tier)
+
+    async def investigations(self, user_id: int, region: str | None = None) -> list[Investigation]:
+        """Investigações liberadas e as que faltam 1 vitória, por região, tier e monstro."""
+
+        out = []
+        for row in await self.repo.tier_victories(user_id, region):
+            if not self.investigable(row["monster_key"], row["tier"]):
+                continue
+            out.append(Investigation(row["region"], row["tier"], row["monster_key"], int(row["victories"])))
+        return out
+
+    async def start_investigation(
+        self, user_id: int, region: str, monster_key: str, tier: int, rng: random.Random | None = None
+    ) -> HuntSession:
+        """Caçada do monstro escolhido no tier, sem sorteio. Cobra o preço na hora; a derrota não devolve."""
+
+        rng = rng or random.Random()
+        hunter = await self._can_hunt(user_id, region)
+        unlocked = {(i.monster_key, i.tier) for i in await self.investigations(user_id, region) if i.unlocked}
+        if (monster_key, tier) not in unlocked:
+            raise HuntingError("investigation_locked", vitorias=rules.INVESTIGATION_KILLS)
+        if self.economy is None:
+            raise HuntingError("action_invalid")
+        cost = rules.investigation_cost(tier)
+
+        from bisbo.economy.models import EntryKind
+        from bisbo.economy.money import EconomyError
+        from bisbo.economy.purchase import purchase_changes
+
+        monster = self.catalog.monsters[monster_key]
+        async with self.economy.lock([user_id, self.bot_user_id]) as (connection, balances):
+            balance = balances[user_id]
+            try:
+                changes = purchase_changes(
+                    buyer_id=user_id, bot_user_id=self.bot_user_id, balance=balance, price=cost,
+                    note=f"{monster.name} · tier {tier}", kind=EntryKind.INVESTIGATION,
+                    income_kind=EntryKind.INVESTIGATION_INCOME,
+                )
+            except EconomyError:
+                raise HuntingError("investigation_cp", preco=cost, faltam=cost - balance.total) from None
+            await self.economy.apply(connection, changes)
+        level = monster_level(hunter.level, tier, rng)
+        stars = stars_for(tier, await self.repo.recent_stars(user_id), rng)
+        return await self._begin(
+            user_id, region, tier, monster_key, rng.choice(monster.maps), level, stars, investigation_cost=int(cost)
+        )
+
     async def _begin(
         self, user_id: int, region: str, tier: int, monster_key: str, map_key: str, level: int, stars: int,
-        *, promotion_cost: int = 0,
+        *, promotion_cost: int = 0, investigation_cost: int = 0,
     ) -> HuntSession:
         recent = await self.repo.recent_stars(user_id)
         loadout = await self.service.loadout(user_id)
@@ -354,6 +429,7 @@ class HuntManager:
             known_weak=await self.repo.knowledge(user_id, monster_key),
             compact=await self.repo.hunt_compact(user_id),
             promotion_cost=promotion_cost,
+            investigation_cost=investigation_cost,
         )
         self.sessions[user_id] = session
         await self.save(session)
@@ -462,6 +538,7 @@ class HuntManager:
         if not victory:
             cooldown = datetime.now(timezone.utc) + timedelta(minutes=rules.DEFEAT_COOLDOWN_MINUTES)
 
+        unlocked_now = False
         async with self.repo.transaction() as connection:
             hunter = await self.repo.lock_hunter(connection, session.user_id)
             level, xp, gained = (hunter.level, hunter.xp, 0) if hunter else (1, 0, 0)
@@ -490,6 +567,11 @@ class HuntManager:
                     "started_at": datetime.fromtimestamp(session.started_at, timezone.utc),
                     "promotion": session.promotion,
                 })
+                if victory and self.investigable(monster.key, session.tier):
+                    wins = await self.repo.victories_in(
+                        connection, session.user_id, session.region, monster.key, session.tier
+                    )
+                    unlocked_now = wins == rules.INVESTIGATION_KILLS
                 await self.repo.set_cooldown(connection, session.user_id, cooldown)
                 if promoted_to:
                     await self.repo.set_region_tier(session.user_id, session.region, promoted_to, connection=connection)
@@ -511,6 +593,7 @@ class HuntManager:
             cooldown_until=cooldown,
             promoted_to=promoted_to,
             refund=int(refund),
+            investigation_unlocked=unlocked_now,
         )
 
     async def _refund(self, session: HuntSession, amount: Decimal) -> None:

@@ -483,6 +483,17 @@ class FakeRepository:
     async def recent_history(self, user_id, limit):
         return list(reversed([h for h in self.history if h["user_id"] == user_id]))[:limit]
 
+    async def tier_victories(self, user_id, region=None):
+        rows = [
+            {"region": r, "monster_key": m, "tier": t, "victories": w}
+            for (uid, r, m, t), (w, _l) in self.counts.items()
+            if uid == user_id and w > 0 and (region is None or r == region)
+        ]
+        return sorted(rows, key=lambda x: (x["region"], x["tier"], x["monster_key"]))
+
+    async def victories_in(self, connection, user_id, region, monster_key, tier):
+        return self.counts.get((user_id, region, monster_key, tier), (0, 0))[0]
+
     async def monster_counts(self, user_id):
         out = {}
         for (uid, region, monster, _tier), (w, l) in self.counts.items():
@@ -770,7 +781,7 @@ def test_todos_os_icones_existem():
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
         assert len(spec.name) <= 32
-    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 71}
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 73}
     assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 

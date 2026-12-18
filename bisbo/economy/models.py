@@ -41,6 +41,8 @@ class EntryKind(StrEnum):
     PROMOTION = "promotion"  # missão de promoção do Monster Hunting
     PROMOTION_INCOME = "promotion_income"  # o Bisbo recebendo o valor da promoção
     PROMOTION_REFUND = "promotion_refund"  # metade devolvida da promoção perdida (CP criado)
+    INVESTIGATION = "investigation"  # investigação do Monster Hunting
+    INVESTIGATION_INCOME = "investigation_income"  # o Bisbo recebendo o valor da investigação
 
 
 @dataclass(frozen=True, slots=True)
