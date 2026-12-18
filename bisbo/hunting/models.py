@@ -57,6 +57,7 @@ class EquipmentLine:
     attribute: str = ""  # arma
     hp: int = 0  # armadura
     defense: int = 0  # armadura
+    type_key: str = ""  # arma: chave do tipo (para o ícone)
 
     @property
     def is_weapon(self) -> bool:

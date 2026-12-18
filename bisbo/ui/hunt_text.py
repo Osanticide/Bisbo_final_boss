@@ -9,20 +9,16 @@ from bisbo.hunting.engine.weapons import SHELLING
 from bisbo.hunting.hunts import HuntSession
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
+from bisbo.ui import icons as ic
+from bisbo.ui.icons import ELEMENT_ICONS, ITEM_ICONS, NO_ICONS, STATUS_ICONS  # noqa: F401 (usados abaixo e nos testes)
 
 BAR_SIZE = 10
 LOW_HP = 0.30  # abaixo disso a barra do caçador fica âmbar
 
-STATUS_ICONS = {"veneno": "st_poison", "sono": "st_sleep", "paralisia": "st_paralysis",
-                "sangramento": "st_bleed", "explosão": "st_blast"}
-ELEMENT_ICONS = {"fogo": "el_fire", "água": "el_water", "trovão": "el_thunder", "gelo": "el_ice", "dragão": "el_dragon"}
-ITEM_ICONS = {"potion": "item_potion", "mega_potion": "item_mega_potion", "antidote": "item_antidote",
-              "deodorant": "item_deodorant", "wild_jerky": "item_wild_jerky"}
 COATING_ICONS = {"veneno": "st_poison", "paralisia": "st_paralysis", "sono": "st_sleep", "explosão": "st_blast"}
 NOTE_ICONS = {"branca": "note_white", "vermelha": "note_red", "azul": "note_blue"}
 EXTRACT_ICONS = {"vermelho": "gauge_red", "branco": "gauge_white", "laranja": "gauge_orange", "verde": "gauge_blue"}
 BLADE_LEVELS = ("gauge_empty", "gauge_white", "gauge_yellow", "gauge_red")  # lâmina da Long Sword, nível 0 a 3
-NO_ICONS = EmojiSet()
 
 
 def hp_bar(hp: int, max_hp: int) -> str:
@@ -413,8 +409,24 @@ def end_text(texts: Texts, s: HuntSession, kind: str) -> str:
 SUMMARY_TITLES = {"vitoria": "victory", "derrota": "defeat", "desistencia": "gave_up", "expirada": "expired"}
 
 
+def summary_drop(texts: Texts, catalog: HuntingCatalog, region: str, key: str, qty: int, icons: EmojiSet) -> str:
+    material = catalog.materials[key]
+    mark = ic.material_icon(icons, material.level)
+    emoji = icons.monster(material.monster, region)
+    if mark and emoji:
+        return texts.get("hunt.summary.drop_icons", icones=emoji + mark, nome=material.name, quantidade=qty)
+    return texts.get("hunt.summary.drop", nome=material.name, quantidade=qty, nivel=material.level)
+
+
+def summary_item(texts: Texts, catalog: HuntingCatalog, key: str, qty: int, icons: EmojiSet) -> str:
+    icon = ic.item_icon(icons, key)
+    if icon:
+        return texts.get("hunt.summary.item_icon", icone=icon, quantidade=qty)
+    return texts.get("hunt.summary.item", nome=catalog.items[key].name, quantidade=qty)
+
+
 def summary_blocks(
-    texts: Texts, catalog: HuntingCatalog, s: HuntSession, outcome, close_at: int
+    texts: Texts, catalog: HuntingCatalog, s: HuntSession, outcome, close_at: int, icons: EmojiSet = NO_ICONS
 ) -> list[str]:
     """Os blocos do resumo do fim da caçada (cada um vira um TextDisplay, com separador entre eles)."""
 
@@ -425,7 +437,7 @@ def summary_blocks(
             t(f"hunt.summary.title_{SUMMARY_TITLES[outcome.result]}"),
             t(
                 "hunt.summary.subtitle",
-                monstro=m.name,
+                monstro=ic.with_icon(icons.monster(m.key, s.region), m.name),
                 estrelas="★" * m.stars,
                 nivel=m.level,
                 turnos=t("hunt.summary.turn_one" if outcome.turns == 1 else "hunt.summary.turn_many", n=outcome.turns),
@@ -435,16 +447,15 @@ def summary_blocks(
     if outcome.victory:
         drops = sorted(outcome.drops.items(), key=lambda kv: (catalog.materials[kv[0]].level, kv[0]))
         lines = [t("hunt.summary.drops_title")]
-        lines += [
-            t("hunt.summary.drop", nome=catalog.materials[key].name, quantidade=qty, nivel=catalog.materials[key].level)
-            for key, qty in drops
-        ] or [t("hunt.summary.no_drops")]
+        lines += [summary_drop(texts, catalog, s.region, key, qty, icons) for key, qty in drops] or [
+            t("hunt.summary.no_drops")
+        ]
         blocks.append("\n".join(lines))
         xp = [
             t("hunt.summary.hunter_xp", xp=ht.thousands(outcome.hunter_xp)),
             t(
                 "hunt.summary.hunter_bar",
-                barra=ht.xp_bar(outcome.xp, outcome.xp_needed),
+                barra=ht.xp_bar_display(icons, outcome.xp, outcome.xp_needed),
                 nivel=outcome.level,
                 atual=ht.thousands(outcome.xp),
                 proximo=ht.thousands(outcome.xp_needed),
@@ -456,11 +467,9 @@ def summary_blocks(
         blocks.append("\n".join(xp))
     foot = []
     if outcome.items_used:
-        items = ", ".join(
-            t("hunt.summary.item", nome=catalog.items[key].name, quantidade=qty)
-            for key, qty in sorted(outcome.items_used.items())
-            if key in catalog.items
-        )
+        used = [(key, qty) for key, qty in sorted(outcome.items_used.items()) if key in catalog.items]
+        sep = " · " if all(ic.item_icon(icons, key) for key, _ in used) else ", "
+        items = sep.join(summary_item(texts, catalog, key, qty, icons) for key, qty in used)
         foot.append(t("hunt.summary.items_used", itens=items))
     if outcome.cooldown_until is not None:
         foot.append(t("hunt.summary.cooldown", quando=f"<t:{int(outcome.cooldown_until.timestamp())}:R>"))

@@ -550,4 +550,74 @@ fury()
 tired()
 concussion()
 
+
+# --- telas fora da caçada (ficha, inventário, bolsa, /camp) -------------------------------------
+
+hp_segment("xp_blue", "#4c8dff", 1)
+hp_segment("xp_blue_half", "#4c8dff", 0.5)
+
+
+def rarity(name, level, color):
+    """Marcador de raridade do material: um losango com 1, 2 ou 3 faixas."""
+    img, d = new()
+    c = S / 2
+    rrect(d, [70, 70, S - 70, S - 70], 70, color)
+    gap = 66
+    xs = [c + (i - (level - 1) / 2) * gap for i in range(level)]
+    for x in xs:
+        d.rounded_rectangle([x - 20, 150, x + 20, S - 150], 14, fill="#ffffff")
+    rrect(d, [70, 70, S - 70, S - 70], 70, None)
+    save(img, name)
+
+
+rarity("mat_1", 1, "#7f8a96")
+rarity("mat_2", 2, "#3d8bff")
+rarity("mat_3", 3, "#d99a1e")
+
+
+def cp_coin():
+    img, d = new()
+    circle(d, S / 2, S / 2, 200, "#e8b931")
+    circle(d, S / 2, S / 2, 140, "#f5d36b", outline="#b8860b", width=14)
+    # losango no centro, como uma marca de moeda
+    poly(d, [(256, 160), (340, 256), (256, 352), (172, 256)], "#e8b931", outline="#b8860b", width=14)
+    d.arc([96, 96, 416, 416], 200, 260, fill=(255, 255, 255, 170), width=20)
+    save(img, "cp_coin")
+
+
+def stat_hp():
+    img, d = new()
+    pts = []
+    for i in range(0, 361, 4):
+        t = math.radians(i)
+        x = 16 * math.sin(t) ** 3
+        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((256 + x * 12.5, 250 - y * 12.5))
+    poly(d, pts, "#e5384f")
+    d.ellipse([150, 150, 220, 210], fill=(255, 255, 255, 140))
+    save(img, "stat_hp")
+
+
+def stat_def():
+    img, d = new()
+    shield(d, "#9aa3ad", rim="#d9dde3")
+    save(img, "stat_def")
+
+
+def stat_power():
+    """Poder: espada larga na diagonal, com um brilho âmbar atrás."""
+    img, d = new()
+    d.ellipse([60, 60, 452, 452], fill=(240, 164, 44, 70))
+    poly(d, [(430, 40), (472, 82), (230, 324), (188, 282)], "#dfe3ea")
+    poly(d, [(140, 250), (262, 372), (226, 408), (104, 286)], "#c99a3a")
+    poly(d, [(170, 348), (204, 382), (100, 486), (66, 452)], "#7b4a2a")
+    d.line([(420, 70), (230, 260)], fill=(255, 255, 255, 210), width=16)
+    save(img, "stat_power")
+
+
+cp_coin()
+stat_hp()
+stat_def()
+stat_power()
+
 print(len(list(OUTDIR.glob("*.png"))), "ícones em", OUTDIR)

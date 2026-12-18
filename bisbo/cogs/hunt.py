@@ -314,7 +314,9 @@ class HuntCog(commands.Cog):
             return
         close_at = await self.hunts.schedule_close(thread.id)
         color = await self.bot.person_color(session.user_id)
-        blocks = tx.summary_blocks(self.texts, self.bot.hunting_catalog, session, outcome, close_at)
+        blocks = tx.summary_blocks(
+            self.texts, self.bot.hunting_catalog, session, outcome, close_at, self.bot.hunting.emojis
+        )
         try:
             await thread.send(view=HuntSummaryView(blocks, color))
         except discord.HTTPException:

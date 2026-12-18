@@ -25,6 +25,13 @@ name_monster = "**{nome}** ({monstro})"
 # O mesmo, sem negrito (menus e sugestões, onde o Discord não formata).
 name_plain_monster = "{nome} ({monstro})"
 
+# Reserva dos ícones de Poder, vida e defesa, para quando o emoji do bot não existir
+# (os emojis são criados ao ligar, a partir de bisbo/assets/hud_icons/).
+[icons]
+power = "⚔️"
+hp = "❤️"
+defense = "🛡️"
+
 # Fora do canal de caçada. Campo em wrong: {canal}
 [channel]
 wrong = "O Monster Hunting só funciona em {canal} (e nas threads de caçada dele)."
@@ -37,6 +44,9 @@ weapon = "{tipo} · {tier} · rank {rank}"
 weapon_starter = "{tipo} · inicial"
 armor = "Armadura · {tier} · rank {rank}"
 armor_starter = "Armadura · inicial"
+# Arma no inventário, quando o ícone do tipo já aparece antes do nome.
+weapon_short = "{tier} · rank {rank}"
+weapon_short_starter = "inicial"
 
 # /hunter profile create: tela de seleção da arma inicial.
 [create]
@@ -48,9 +58,9 @@ Depois dá para fabricar outras armas e trocar quando quiser, fora da luta."""
 select_placeholder = "Escolha a arma inicial"
 # Descrição de cada opção do menu. Campos: {nome_pt}, {estilo}, {vida}
 option_description = "{nome_pt} · estilo {estilo} · vida {vida}"
-# Arma escolhida. Campos: {arma}, {tipo}, {nome_pt}, {estilo}, {vida}, {dano}
+# Arma escolhida. Campos: {icone} (emoji do tipo e espaço, ou vazio), {arma}, {tipo}, {nome_pt}, {estilo}, {vida}, {dano}
 chosen = """
-**{arma}** ({tipo} · {nome_pt})
+{icone}**{arma}** ({tipo} · {nome_pt})
 Estilo **{estilo}** · vida **{vida}** · poder **{dano}**"""
 choose_first = "Escolha uma arma no menu para ver os detalhes."
 confirm = "Criar ficha"
@@ -74,8 +84,8 @@ level = "Caçador nível **{nivel}** · {regioes}"
 region = "{regiao} **{tier}**"
 # Separa as regiões quando houver mais de uma.
 region_separator = " · "
-# Barra de XP. Campos: {barra}, {xp}, {necessario}
-xp = "`{barra}` {xp} / {necessario} XP"
+# Barra de XP. Campos: {barra} (emojis, ou a barra de texto em código), {xp}, {necessario}
+xp = "{barra} {xp} / {necessario} XP"
 # Próxima promoção (uma linha por região). Campos: {regiao}, {tier}, {nivel}
 promotion_locked = "-# Promoção para o {tier} libera no nível {nivel}"
 promotion_open = "-# Promoção para o {tier} liberada"
@@ -83,26 +93,28 @@ promotion_open = "-# Promoção para o {tier} liberada"
 weapon_label = "-# **ARMA**"
 armor_label = "-# **ARMADURA**"
 history_label = "-# **HISTÓRICO**"
-# Arma. Campos: {arma} (nome já formatado), {detalhe}, {poder}, {estilo}, {atributo}
+# Arma. Campos: {arma} (nome já formatado), {detalhe}, {poder}, {estilo}, {atributo},
+# {icone_poder}, {icone_vida}, {icone_defesa} (emoji, ou a reserva do [icons])
 weapon = """
 {arma}
 {detalhe}
-**Poder {poder}** · estilo {estilo} · {atributo}"""
+{icone_poder} **Poder {poder}** · estilo {estilo} · {atributo}"""
 no_attribute = "sem elemento"
 weapon_none = "Nenhuma arma equipada."
-# Armadura. Campos: {armadura} (nome já formatado), {detalhe}, {vida}, {defesa}, {resistencias}
+# Armadura. Campos: {armadura} (nome já formatado), {detalhe}, {vida}, {defesa}, {resistencias},
+# {icone_poder}, {icone_vida}, {icone_defesa}
 armor = """
 {armadura}
 {detalhe}
-Vida **{vida}** · defesa **{defesa}** · {resistencias}"""
+{icone_vida} **{vida}** · {icone_defesa} **{defesa}** · {resistencias}"""
 armor_none = "Nenhuma armadura equipada."
 # Campo: {lista}
 resists = "resiste a {lista}"
 weak = "fraco a {lista}"
 resists_separator = " · "
 no_resists = "sem resistências"
-# Campos: {vida}, {reducao}
-stats = "❤️ Vida total **{vida}** · a defesa reduz **{reducao}%** do dano físico"
+# Campos: {vida}, {reducao}, {icone_poder}, {icone_vida}, {icone_defesa}
+stats = "{icone_vida} Vida total **{vida}** · {icone_defesa} a defesa reduz **{reducao}%** do dano físico"
 # Enquanto não existem caçadas (o histórico chega com o /hunt).
 history_empty = "Ainda nenhuma caçada. O histórico começa na primeira."
 # Linha do histórico na ficha. Campos: {cacadas}, {vitorias}
@@ -114,6 +126,8 @@ bag = "👜 Bolsa: {itens}"
 bag_empty = "👜 Bolsa vazia"
 # Um item no resumo. Campos: {quantidade}, {nome}
 bag_item = "{quantidade} {nome}"
+# O mesmo, com o desenho do item. Campos: {icone}, {quantidade}
+bag_item_icon = "{icone} {quantidade}"
 bag_separator = " · "
 # Aviso do guia. Campo: {arma} (tipo da arma, em inglês)
 guide_hint = "-# 📖 Como a {arma} funciona: `/weapon guide`"
@@ -130,19 +144,24 @@ tab_weapons = "Armas ({quantidade})"
 tab_armors = "Armaduras ({quantidade})"
 tab_materials = "Materiais ({quantidade})"
 tab_items = "Itens ({quantidade})"
-# Linhas de equipamento. Campos: {nome} (já formatado), {quantidade} (" ×2" ou vazio),
-# {detalhe}, {dano}, {atributo}, {vida}, {defesa}, {equipado} (marca ou vazio)
-line_weapon = "{nome}{quantidade} · {detalhe} · ⚔️ {dano}{atributo}{equipado}"
-line_armor = "{nome}{quantidade} · {detalhe} · ❤️ {vida} · 🛡️ {defesa}{equipado}"
+# Linhas de equipamento. Campos: {nome} (já formatado, com os ícones), {quantidade} (" ×2" ou vazio),
+# {detalhe}, {dano}, {atributo}, {vida}, {defesa}, {equipado} (marca ou vazio),
+# {icone_poder}, {icone_vida}, {icone_defesa}
+line_weapon = "{nome}{quantidade} · {detalhe} · {icone_poder} {dano}{atributo}{equipado}"
+line_armor = "{nome}{quantidade} · {detalhe} · {icone_vida} {vida} · {icone_defesa} {defesa}{equipado}"
 # Campo: {quantidade}
 count = " ×{quantidade}"
 equipped_mark = " · ✅ equipado"
 # Campo: {atributo}
 attribute = " · {atributo}"
-# Campos: {nome} (já formatado), {quantidade}, {monstro}, {rank}, {nivel}
+# Material sem os ícones. Campos: {nome} (já formatado), {quantidade}, {monstro}, {rank}, {nivel}
 line_material = "{nome} ×{quantidade} · {monstro}, {rank}, material {nivel}"
-# Campos: {nome}, {quantidade}
-line_item = "**{nome}** ×{quantidade}"
+# Material com o ícone do monstro e o da raridade. Campos: {icones}, {nome}, {quantidade}, {rank}
+line_material_icons = "{icones} **{nome}** ×{quantidade} · {rank}"
+# Legenda da raridade (aba Materiais, quando os ícones existem). Campos: {m1}, {m2}, {m3}
+materials_legend = "-# {m1} material 1 · {m2} material 2 · {m3} material 3: cada um serve a um rank do equipamento"
+# Campos: {icone} (emoji e espaço, ou vazio), {nome}, {quantidade}
+line_item = "{icone}**{nome}** ×{quantidade}"
 empty_weapons = "Nenhuma arma."
 empty_armors = "Nenhuma armadura."
 empty_materials = "Nenhum material ainda. Eles caem das caçadas."
@@ -159,19 +178,20 @@ option_armor = "{detalhe} · ❤️ {vida} · 🛡️ {defesa}"
 [equip]
 # Campo: {nome} (já formatado), {detalhe}
 done = "✅ Equipado: {nome} ({detalhe})."
-# Comparação antes e depois; só aparecem as linhas que mudaram. Campos: {antes}, {depois}
-compare_damage = "⚔️ Poder {antes} → **{depois}**"
-compare_hp = "❤️ Vida {antes} → **{depois}**"
-compare_defense = "🛡️ A defesa reduz {antes}% → **{depois}%** do dano físico"
+# Comparação antes e depois; só aparecem as linhas que mudaram. Campos: {antes}, {depois}, {icone}
+compare_damage = "{icone} Poder {antes} → **{depois}**"
+compare_hp = "{icone} Vida {antes} → **{depois}**"
+compare_defense = "{icone} A defesa reduz {antes}% → **{depois}%** do dano físico"
 
 # /hunter bag (só quem usou vê).
 [bag]
 title = "## 👜 Bolsa"
 description = "-# Antes de caçar, a bolsa é preenchida com o que houver no estoque: o que faltar não é reposto."
 empty = "A bolsa está vazia. Escolha um item no menu abaixo ou use `/hunter bag add`."
-# Campos: {nome}, {quantidade}, {limite}, {estoque}
-line = "**{nome}** {quantidade}/{limite} · estoque {estoque}"
-line_short = "**{nome}** {quantidade}/{limite} · estoque {estoque} ⚠️ não cobre a bolsa"
+# Campos: {nome}, {quantidade}, {limite}, {estoque}, {icone} (desenho do item e espaço, ou vazio),
+# {marcas} (a quantidade em marcadores e espaço, ou vazio)
+line = "{icone}**{nome}** {marcas}{quantidade}/{limite} · estoque {estoque}"
+line_short = "{icone}**{nome}** {marcas}{quantidade}/{limite} · estoque {estoque} ⚠️ não cobre a bolsa"
 added = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
 removed = "👜 **{nome}** na bolsa: {quantidade}/{limite} (estoque {estoque})."
 # Sugestão do campo item. Campos: {nome}, {limite}
@@ -190,8 +210,8 @@ button_clear = "Tirar"
 # /weapon guide: guia de cada tipo de arma (só quem usou vê).
 # O conteúdo de cada arma fica em weapon_guide.toml.
 [guide]
-# Campo: {emoji}, {arma}
-title = "## 📖 {arma}"
+# Campos: {icone} (emoji do tipo e espaço, ou vazio), {arma}
+title = "## 📖 {icone}{arma}"
 # Campos: {nome_pt}, {estilo}, {vida}, {resumo}
 subtitle = """
 -# {nome_pt} · estilo {estilo} · vida {vida}

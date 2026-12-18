@@ -152,7 +152,43 @@ def crafting_cost(tier: int, rank: int) -> Decimal:
 
 
 def upgrade_cost(tier: int, new_rank: int) -> Decimal:
-    return _round(crafting_cost(tier, new_rank) * UPGRADE_COST_FRACTION)
+    """75% de fabricar o rank novo do zero, arredondado de 10 em 10."""
+
+    return _round(crafting_cost(tier, new_rank) * UPGRADE_COST_FRACTION / 10) * 10
+
+
+# --- receitas da forja -------------------------------------------------------------------------
+
+# Material do mesmo monstro e do mesmo rank do jogo: nível do material -> quantidade.
+# A chave é (rank novo, upgrade?). O upgrade sempre pede menos caçadas que o rank do zero.
+WEAPON_RECIPES: dict[tuple[int, bool], dict[int, int]] = {
+    (1, False): {1: 7},
+    (2, True): {2: 6},
+    (2, False): {2: 7, 1: 4},
+    (3, True): {3: 5},
+    (3, False): {3: 6, 2: 4},
+}
+ARMOR_RECIPES: dict[tuple[int, bool], dict[int, int]] = {
+    (1, False): {1: 10},
+    (2, True): {2: 9},
+    (2, False): {2: 10, 1: 6},
+    (3, True): {3: 7},
+    (3, False): {3: 8, 2: 6},
+}
+
+
+def forge_recipe(kind: str, rank: int, *, upgrade: bool) -> dict[int, int]:
+    """Materiais para fabricar (ou fazer o upgrade para) o rank: nível -> quantidade."""
+
+    recipes = WEAPON_RECIPES if kind == "weapon" else ARMOR_RECIPES
+    try:
+        return dict(recipes[(rank, upgrade)])
+    except KeyError:
+        raise ValueError(f"Receita inválida: {kind} rank {rank} upgrade={upgrade}.") from None
+
+
+def forge_cost(tier: int, rank: int, *, upgrade: bool) -> Decimal:
+    return upgrade_cost(tier, rank) if upgrade else crafting_cost(tier, rank)
 
 
 def material_price(tier: int, level: int) -> Decimal:

@@ -164,6 +164,7 @@ class FakeRepository:
         self.counts: dict[tuple, tuple] = {}
         self.closes: dict[int, object] = {}
         self.compact: dict[int, bool] = {}
+        self.bot_stock: list[dict] = []
         self._next_id = 1
 
     def _hunter(self, user_id):
@@ -228,6 +229,20 @@ class FakeRepository:
         for column in ("weapon_id", "armor_id"):
             if self.hunters[user_id][column] == equipment_id:
                 self.hunters[user_id][column] = None
+
+    async def set_equipment_rank(self, connection, user_id, equipment_id, rank):
+        old = self.equipment[equipment_id]
+        self.equipment[equipment_id] = Equipment(old.id, old.user_id, old.kind, old.item_key, rank, old.obtained_at)
+
+    async def add_bot_stock(self, connection, **row):
+        self.bot_stock.append(row)
+
+    async def hunted_tiers(self, user_id):
+        out = {}
+        for (uid, _region, monster, tier), (wins, _losses) in self.counts.items():
+            if uid == user_id and wins > 0:
+                out.setdefault(monster, set()).add(tier)
+        return out
 
     async def stock_quantity(self, connection, user_id, item_key):
         return self.stocks.get(user_id, {}).get(item_key, 0)
@@ -598,7 +613,7 @@ def test_todos_os_icones_existem():
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
         assert len(spec.name) <= 32
-    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 53}
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 62}
     assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 
@@ -655,3 +670,114 @@ def test_canal_de_cacada_no_env(monkeypatch, tmp_path):
     assert load_config().hunt_channel_id == 1582530501216968764
     monkeypatch.setenv("HUNT_CHANNEL_ID", "")
     assert load_config().hunt_channel_id is None
+
+
+# --- MH3a: emojis nas telas fora da caçada ---------------------------------------------------------
+
+
+def _icons():
+    """Emojis de mentira para todas as famílias (nome curto, para ler nos testes)."""
+
+    from bisbo.hunting.emojis import EmojiSet, build_specs
+
+    es = EmojiSet()
+    for spec in build_specs({"wilds": list(CATALOG.monsters)}, list(CATALOG.weapon_types)):
+        tag = f"<:{spec.name}:1>"
+        if spec.family == "monster":
+            es.monsters[spec.key] = tag
+        elif spec.family == "weapon":
+            es.weapons[spec.key] = tag
+        else:
+            es.hud[spec.key] = tag
+    return es
+
+
+def test_barra_de_xp_em_segmentos_azuis():
+    from bisbo.ui import icons as ic
+
+    es = _icons()
+    full, half, empty = "<:mh_hud_xp_blue:1>", "<:mh_hud_xp_blue_half:1>", "<:mh_hud_hp_empty:1>"
+    assert ic.xp_bar(es, 120, 255) == full * 4 + half + empty * 5  # 47%: quatro e meio
+    assert ic.xp_bar(es, 0, 255) == empty * 10
+    assert ic.xp_bar(es, 999, 255) == full * 10
+    assert ic.xp_bar(ic.NO_ICONS, 120, 255) == ""
+    assert ht.xp_bar_display(ic.NO_ICONS, 120, 255) == "`▰▰▰▰▱▱▱▱▱▱`"
+
+
+def test_ficha_com_emojis(service):
+    es = _icons()
+    service.emojis = es
+    run(service.create(1, "charge_blade"))
+    run(service.give_equipment(1, "armor:chatacabra_baixo", 1))
+    run(service.equip(1, run(service.equip_choices(1))[0].equipment.id))
+    run(service.give_stock(1, "potion", 3))
+    run(service.bag_add(1, "potion", 3))
+    parts = ht.sheet_parts(TEXTS, run(service.sheet(1)), "Ana", own=True, icons=es)
+    assert "<:mh_hud_hp_empty:1>" * 10 + " 0 / " in parts.header and "`" not in parts.header
+    assert "<:mh_wpn_charge_blade:1> Charge Blade · inicial" in parts.weapon
+    assert "<:mh_hud_stat_power:1> **Poder 210**" in parts.weapon
+    assert "<:mh_wilds_chatacabra:1> **" in parts.armor
+    assert "<:mh_hud_stat_hp:1> **" in parts.armor and "<:mh_hud_stat_def:1> **" in parts.armor
+    assert "resiste a <:mh_hud_el_water:1> água" in parts.armor
+    assert parts.stats.startswith("<:mh_hud_stat_hp:1> Vida total")
+    assert parts.bag == "👜 Bolsa: <:mh_hud_item_potion:1> 3"
+
+    # Sem os emojis, a reserva do [icons] e a barra de texto.
+    plain = ht.sheet_parts(TEXTS, run(service.sheet(1)), "Ana", own=True)
+    assert "⚔️ **Poder 210**" in plain.weapon and "❤️ **" in plain.armor and "`▱" in plain.header
+
+
+def test_inventario_com_emojis(service):
+    es = _icons()
+    service.emojis = es
+    run(service.create(1, "lance"))
+    run(service.give_equipment(1, "weapon:quematrice_baixo_long_sword", 1))
+    run(service.give_stock(1, "chatacabra_baixo_1", 9))
+    run(service.give_stock(1, "chatacabra_baixo_3", 1))
+    run(service.give_stock(1, "potion", 6))
+
+    lines = run(service.equipment_lines(1))
+    entries = ht.equipment_entries(TEXTS, lines, es)
+    sword = next(e for e, l in zip(entries, lines) if l.type_key == "long_sword")
+    assert sword.text.startswith("<:mh_wpn_long_sword:1><:mh_wilds_quematrice:1> **")
+    assert "Long Sword" not in sword.text  # o tipo vira ícone
+    assert "· tier 1 · rank 1 · <:mh_hud_stat_power:1> 300 · <:mh_hud_el_fire:1> fogo" in sword.text
+    assert sword.option.emoji == "<:mh_wpn_long_sword:1>" and "<:" not in sword.option.description
+    hope = next(e for e, l in zip(entries, lines) if l.starter and l.is_weapon)
+    assert hope.text.startswith("<:mh_wpn_lance:1> **") and "· inicial ·" in hope.text
+
+    materials = ht.stock_entries(TEXTS, run(service.stock_lines(1, materials=True)), materials=True, icons=es)
+    assert materials[0].text.startswith("<:mh_wilds_chatacabra:1><:mh_hud_mat_1:1> **")
+    assert materials[0].text.endswith("×9 · Rank Baixo")
+    assert "<:mh_hud_mat_3:1>" in materials[1].text
+    assert "mat_2" in ht.materials_legend(TEXTS, es) and ht.materials_legend(TEXTS, ht.NO_ICONS) == ""
+
+    items = ht.stock_entries(TEXTS, run(service.stock_lines(1, materials=False)), materials=False, icons=es)
+    assert items[0].text == "<:mh_hud_item_potion:1> **Potion** ×6"
+
+
+def test_bolsa_com_marcadores(service):
+    es = _icons()
+    run(service.create(1, "bow"))
+    run(service.give_stock(1, "potion", 6))
+    run(service.bag_set(1, "potion", 3))
+    body = ht.bag_body(TEXTS, run(service.bag_lines(1, only_filled=False)), es)
+    amber, empty = "<:mh_hud_gauge_amber:1>", "<:mh_hud_gauge_empty:1>"
+    assert body == f"<:mh_hud_item_potion:1> **Potion** {amber * 3}{empty} 3/4 · estoque 6"
+    assert ht.bag_body(TEXTS, run(service.bag_lines(1, only_filled=False))) == "**Potion** 3/4 · estoque 6"
+
+
+def test_equipar_mostra_os_icones(service):
+    es = _icons()
+    run(service.create(1, "bow"))
+    run(service.give_equipment(1, "weapon:chatacabra_baixo_sword_and_shield", 2))
+    result = run(service.equip(1, run(service.equip_choices(1))[0].equipment.id))
+    message = ht.equip_message(TEXTS, result.line, result.before, result.after, es)
+    assert "<:mh_hud_stat_power:1> Poder 210 → **360**" in message
+
+
+def test_guia_e_criacao_com_o_icone_da_arma():
+    es = _icons()
+    header, _ = ht.guide_page(TEXTS, CATALOG.weapon_types["hammer"], "overview", es)
+    assert header.startswith("## 📖 <:mh_wpn_hammer:1> Hammer")
+    assert ht.chosen_weapon(TEXTS, CATALOG, "hammer", es).strip().startswith("<:mh_wpn_hammer:1> **")

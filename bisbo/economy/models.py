@@ -28,6 +28,11 @@ class EntryKind(StrEnum):
     CASINO_HOUSE = "casino_house"  # o Bisbo recebendo a parte dele da perda
     JACKPOT = "jackpot"  # prêmio do sorteio do Jackpot do Bisbo
     CASINO_REFUND = "casino_refund"  # aposta devolvida (bot reiniciou com o jogo aberto)
+    FORGE = "forge"  # fabricação ou upgrade na forja do /camp
+    FORGE_INCOME = "forge_income"  # o Bisbo recebendo o valor da forja
+    CAMP_SHOP = "camp_shop"  # compra na loja de itens do /camp
+    CAMP_SHOP_INCOME = "camp_shop_income"  # o Bisbo recebendo o valor da loja de itens
+    CAMP_SALE = "camp_sale"  # venda ao bot no /camp (CP criado na hora)
 
 
 @dataclass(frozen=True, slots=True)

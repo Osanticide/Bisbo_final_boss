@@ -14,11 +14,12 @@ from collections.abc import Awaitable, Callable, Sequence
 import discord
 
 from bisbo.hunting.catalog import HuntingCatalog
-from bisbo.hunting.emojis import emoji_image_url
+from bisbo.hunting.emojis import EmojiSet, emoji_image_url
 from bisbo.hunting.models import BagLine, HunterSheet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
 from bisbo.ui.embeds import error_embed
+from bisbo.ui.icons import NO_ICONS, item_icon
 
 PANEL_TIMEOUT = 300  # telas com botões (inventário, bolsa, criação): 5 minutos
 SHEET_TIMEOUT = 3600  # botões da ficha pública: 1 hora
@@ -105,8 +106,10 @@ class SheetView(OwnedLayout):
         on_inventory: Opener | None = None,
         on_bag: Opener | None = None,
         on_guide: Opener | None = None,
+        icons: EmojiSet = NO_ICONS,
     ):
         self.own = any(x is not None for x in (on_inventory, on_bag, on_guide))
+        self.icons = icons
         super().__init__(texts, member.id, timeout=SHEET_TIMEOUT if self.own else None)
         self.color = color
         self.sheet = sheet
@@ -129,7 +132,7 @@ class SheetView(OwnedLayout):
     def _build(self) -> None:
         texts = self.texts
         self.clear_items()
-        parts = ht.sheet_parts(texts, self.sheet, self.member.display_name, own=self.own)
+        parts = ht.sheet_parts(texts, self.sheet, self.member.display_name, own=self.own, icons=self.icons)
         header = f"{self.headline}\n{parts.header}" if self.headline else parts.header
 
         items: list[discord.ui.Item] = [
@@ -179,11 +182,13 @@ class WeaponGuideView(OwnedLayout):
         owner_id: int,
         color: discord.Color,
         type_key: str,
+        icons: EmojiSet = NO_ICONS,
     ):
         super().__init__(texts, owner_id)
         self.catalog = catalog
         self.color = color
         self.type_key = type_key
+        self.icons = icons
         self.tab = "overview"
         self._build()
 
@@ -191,7 +196,7 @@ class WeaponGuideView(OwnedLayout):
         texts = self.texts
         self.clear_items()
         weapon_type = self.catalog.weapon_types[self.type_key]
-        header, body = ht.guide_page(texts, weapon_type, self.tab)
+        header, body = ht.guide_page(texts, weapon_type, self.tab, self.icons)
 
         tabs = []
         for tab in ht.GUIDE_TABS:
@@ -217,6 +222,7 @@ class WeaponGuideView(OwnedLayout):
                         label=other.name,
                         value=other.key,
                         description=other.name_pt,
+                        emoji=_emoji(self.icons.weapon(other.key)),
                         default=other.key == self.type_key,
                     )
                     for other in self.catalog.weapon_types.values()
@@ -289,8 +295,10 @@ class CreateHunterView(OwnedLayout):
         owner_id: int,
         color: discord.Color,
         on_confirm: CreateCallback,
+        icons: EmojiSet = NO_ICONS,
     ):
         super().__init__(texts, owner_id)
+        self.icons = icons
         self.catalog = catalog
         self.color = color
         self.on_confirm = on_confirm
@@ -309,6 +317,7 @@ class CreateHunterView(OwnedLayout):
                     label=weapon_type.name,
                     value=weapon_type.key,
                     description=ht.weapon_option_description(texts, weapon_type),
+                    emoji=_emoji(self.icons.weapon(weapon_type.key)),
                     default=weapon_type.key == self.selected,
                 )
                 for weapon_type in self.catalog.weapon_types.values()
@@ -332,7 +341,7 @@ class CreateHunterView(OwnedLayout):
         cancel.callback = self._on_cancel  # type: ignore[method-assign]
 
         chosen = (
-            ht.chosen_weapon(texts, self.catalog, self.selected)
+            ht.chosen_weapon(texts, self.catalog, self.selected, self.icons)
             if self.selected
             else texts.get("hunting.create.choose_first")
         )
@@ -403,9 +412,11 @@ class InventoryView(OwnedLayout):
         data: InventoryData,
         load: InventoryLoader,
         equip: EquipAction,
+        notes: dict[str, str] | None = None,
     ):
         super().__init__(texts, owner_id)
         self.color = color
+        self.notes = notes or {}  # linha fixa por aba (a legenda da raridade dos materiais)
         self.tabs, self.counts = data
         self.load = load
         self.equip = equip
@@ -446,6 +457,8 @@ class InventoryView(OwnedLayout):
             discord.ui.Separator(),
             discord.ui.TextDisplay(body),
         ]
+        if self.notes.get(self.tab) and entries:
+            items.append(discord.ui.TextDisplay(self.notes[self.tab]))
 
         options = [entry.option for entry in entries if entry.option is not None]
         if options and not self.expired:
@@ -528,9 +541,11 @@ class BagView(OwnedLayout):
         lines: list[BagLine],
         load: BagLoader,
         set_quantity: BagSetter,
+        icons: EmojiSet = NO_ICONS,
     ):
         super().__init__(texts, owner_id)
         self.color = color
+        self.icons = icons
         self.lines = lines
         self.load = load
         self.set_quantity = set_quantity
@@ -548,7 +563,7 @@ class BagView(OwnedLayout):
         items: list[discord.ui.Item] = [
             discord.ui.TextDisplay(f"{texts.get('hunting.bag.title')}\n{texts.get('hunting.bag.description')}"),
             discord.ui.Separator(),
-            discord.ui.TextDisplay(ht.bag_body(texts, self.lines)),
+            discord.ui.TextDisplay(ht.bag_body(texts, self.lines, self.icons)),
         ]
         if self.notice:
             items.append(discord.ui.TextDisplay(self.notice))
@@ -561,6 +576,7 @@ class BagView(OwnedLayout):
                         label=line.name[:100],
                         value=line.key,
                         description=texts.get("hunting.bag.option_description", **ht.bag_fields(line))[:100],
+                        emoji=_emoji(item_icon(self.icons, line.key)),
                         default=line.key == self.selected,
                     )
                     for line in self.lines[:25]

@@ -145,6 +145,7 @@ class HuntingCog(commands.Cog):
             on_inventory=self._open_inventory if own else None,
             on_bag=self._open_bag if own else None,
             on_guide=self._open_guide_from_sheet if own else None,
+            icons=self.hunting.emojis,
         )
 
     async def _create_view(self, interaction: discord.Interaction) -> CreateHunterView:
@@ -177,7 +178,7 @@ class HuntingCog(commands.Cog):
                 view=view, allowed_mentions=discord.AllowedMentions.none(), wait=True
             )
 
-        return CreateHunterView(self.texts, self.hunting.catalog, user.id, color, confirm)
+        return CreateHunterView(self.texts, self.hunting.catalog, user.id, color, confirm, self.hunting.emojis)
 
     async def _open_create_from_button(self, interaction: discord.Interaction) -> None:
         """Botão "Criar ficha agora": troca o aviso pela tela de escolher a arma."""
@@ -193,16 +194,17 @@ class HuntingCog(commands.Cog):
         view.message = await interaction.original_response()
 
     async def _inventory_data(self, user_id: int):
+        icons = self.hunting.emojis
         equipment = await self.hunting.equipment_lines(user_id)
         weapons = [line for line in equipment if line.is_weapon]
         armors = [line for line in equipment if not line.is_weapon]
         materials = await self.hunting.stock_lines(user_id, materials=True)
         items = await self.hunting.stock_lines(user_id, materials=False)
         tabs = {
-            "weapons": ht.equipment_entries(self.texts, weapons),
-            "armors": ht.equipment_entries(self.texts, armors),
-            "materials": ht.stock_entries(self.texts, materials, materials=True),
-            "items": ht.stock_entries(self.texts, items, materials=False),
+            "weapons": ht.equipment_entries(self.texts, weapons, icons),
+            "armors": ht.equipment_entries(self.texts, armors, icons),
+            "materials": ht.stock_entries(self.texts, materials, materials=True, icons=icons),
+            "items": ht.stock_entries(self.texts, items, materials=False, icons=icons),
         }
         counts = {
             "weapons": sum(line.count for line in weapons),
@@ -228,10 +230,11 @@ class HuntingCog(commands.Cog):
                 result = await self.hunting.equip(user_id, equipment_id)
             except HuntingError as error:
                 return self._error_text(error)
-            return ht.equip_message(self.texts, result.line, result.before, result.after)
+            return ht.equip_message(self.texts, result.line, result.before, result.after, self.hunting.emojis)
 
         color = await self.bot.person_color(user_id)
-        view = InventoryView(self.texts, user_id, color, data, load, equip)
+        notes = {"materials": ht.materials_legend(self.texts, self.hunting.emojis)}
+        view = InventoryView(self.texts, user_id, color, data, load, equip, notes)
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
@@ -254,13 +257,15 @@ class HuntingCog(commands.Cog):
             return ""
 
         color = await self.bot.person_color(user_id)
-        view = BagView(self.texts, user_id, color, lines, load, set_quantity)
+        view = BagView(self.texts, user_id, color, lines, load, set_quantity, self.hunting.emojis)
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
     async def _open_guide(self, interaction: discord.Interaction, type_key: str) -> None:
         color = await self.bot.person_color(interaction.user.id)
-        view = WeaponGuideView(self.texts, self.hunting.catalog, interaction.user.id, color, type_key)
+        view = WeaponGuideView(
+            self.texts, self.hunting.catalog, interaction.user.id, color, type_key, self.hunting.emojis
+        )
         await interaction.response.send_message(view=view, ephemeral=True)
         view.message = await interaction.original_response()
 
@@ -330,7 +335,9 @@ class HuntingCog(commands.Cog):
         except HuntingError as error:
             await self._error(interaction, error)
             return
-        await self._notice(interaction, ht.equip_message(self.texts, result.line, result.before, result.after))
+        await self._notice(
+            interaction, ht.equip_message(self.texts, result.line, result.before, result.after, self.hunting.emojis)
+        )
 
     @equip.autocomplete("equipamento")
     async def equip_autocomplete(self, interaction: discord.Interaction, current: str) -> list[app_commands.Choice[str]]:

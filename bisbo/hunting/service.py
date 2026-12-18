@@ -203,7 +203,7 @@ class HuntingService:
                     equipment=equipment, count=count, name=info.name, monster=info.monster,
                     emoji=info.emoji, type_name=info.type_name, type_short=info.type_short,
                     tier=info.tier, rank=info.rank, starter=info.starter, equipped=equipped,
-                    damage=info.damage, attribute=info.attribute,
+                    damage=info.damage, attribute=info.attribute, type_key=info.type_key,
                 )
         else:
             info = self.armor_info(equipment)

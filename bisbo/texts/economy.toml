@@ -70,6 +70,11 @@ casino = "Cassino · {item}"
 casino_house = "Cassino · {item} de {outro}"
 jackpot = "Jackpot do Bisbo"
 casino_refund = "Devolução · {item}"
+forge = "Forja · {item}"
+forge_income = "Forja · {item} de {outro}"
+camp_shop = "Loja do acampamento · {item}"
+camp_shop_income = "Loja do acampamento · {item} de {outro}"
+camp_sale = "Venda ao bot · {item}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -87,6 +92,11 @@ casino = "🎰"
 casino_house = "🏛️"
 jackpot = "💰"
 casino_refund = "↩️"
+forge = "⚒️"
+forge_income = "🏛️"
+camp_shop = "🧪"
+camp_shop_income = "🏛️"
+camp_sale = "💰"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

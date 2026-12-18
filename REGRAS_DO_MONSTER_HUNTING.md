@@ -23,7 +23,7 @@ respostas que já demos, para servir de modelo.
 | Decisões fixas do gerador (tipos de arma, itens da bolsa) | `ferramentas/mhdados/catalogo.py` | Claude, depois que o Henrique decide |
 | Ícones e renders dos monstros, **por região** (os ícones viram emojis `mh_<região>_<monstro>`) | `bisbo/assets/<região>/monster_icons/<chave>.png` (128×128, menos de 256 KB) e `bisbo/assets/<região>/monster_renders/<chave>.png` | Henrique garimpa; Claude prepara |
 | Ícones das armas (emojis `mh_wpn_<tipo>`) | `bisbo/assets/weapon_icons/<tipo>.png`, 128×128 | Henrique garimpa; Claude prepara |
-| Ícones do HUD da caçada (emojis `mh_hud_<nome>`) | `bisbo/assets/hud_icons/<nome>.png`, 128×128, desenhados por `ferramentas/hud/draw_icons.py` | Claude |
+| Ícones do HUD da caçada e das outras telas (emojis `mh_hud_<nome>`) | `bisbo/assets/hud_icons/<nome>.png`, 128×128, desenhados por `ferramentas/hud/draw_icons.py` | Claude |
 | Regras escondidas | `REGRAS_DA_CASA.txt` | Claude, junto com o código |
 
 Regras:

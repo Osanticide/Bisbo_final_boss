@@ -150,6 +150,44 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH3c (loja de itens e venda ao bot)
+- **Loja de itens** no `/camp`: lista com preço e quanto você tem; escolhe o item, ajusta
+  com +1, +5, +10 e Zerar e vê o total antes de comprar (até 99 por vez). Vende sempre;
+  o limite de cada item vale só para a bolsa. Paga pelo plano da loja, CP para o Bisbo.
+- **Vender ao bot:** abas Materiais (2% do custo da arma do tier e rank do material) e
+  Armas e armaduras (30% do custo de fabricar; equipado e inicial não aparecem). +1, +5,
+  +10, Tudo e Zerar. O CP é criado na hora na carteira (tipo "Venda ao bot" no extrato).
+- Tudo o que é vendido entra no estoque da Loja do bot (migração `016_camp_bot_stock.sql`),
+  com o preço que o bot pagou. A Loja do bot, que revende por 3×, chega no MH3d.
+
+### Monster Hunting — entrega MH3b (/camp e forja)
+- **`/camp`** (canal de caçada, só quem usou vê): imagem do acampamento abaixo do título,
+  saldo e a grade 2×3. Forja ligada; Loja de itens, Vender e Loja do bot aparecem
+  "em breve" até as próximas partes; Mercado e Palicos ficam para depois.
+- **Forja:** monstro (só os que você venceu ou de que tem material) → Armas ou Armadura
+  (e Rank Baixo / Rank Alto, quando houver os dois) → item. ✅ marca o que dá para fazer
+  agora. O cartão mostra o antes e depois (contra o que está equipado), o que você tem de
+  cada material, o custo e de onde sai. Botões Rank 1, 2, 3 e Upgrade trocam a ação.
+- **Upgrade no lugar:** o mesmo equipamento sobe de rank e continua equipado. O custo do
+  upgrade agora é arredondado de 10 em 10 (rank 2 do tier 1: 1.150).
+- **Pagamento:** plano da loja (carteira, senão banco, senão os dois); o CP vai para a
+  carteira do Bisbo, com o tipo novo "Forja" no `/extrato`. CP, materiais e equipamento
+  mudam numa transação só.
+- Imagem em `bisbo/assets/camp/banner.jpg`. Sem migração nova.
+
+### Monster Hunting — entrega MH3a (emojis nas outras telas)
+- **Ficha:** barra de XP em segmentos azuis, ícone do tipo de arma, Poder, vida e
+  defesa com espada, coração e escudo, elementos da armadura e itens da bolsa desenhados.
+- **Inventário:** tipo de arma e monstro em ícone na frente do nome (o tipo sai do texto),
+  Poder e elemento com ícone; materiais com o marcador de raridade (cinza, azul, dourado)
+  e a legenda; itens desenhados. O menu Equipar mostra o ícone do tipo de arma.
+- **Bolsa:** item desenhado e a quantidade em marcadores (3 de 4). **Resumo da caçada:**
+  drops com monstro e raridade, barra de XP azul, itens gastos desenhados.
+- **Guia e criação da ficha:** ícone do tipo de arma no título e nos menus.
+- 9 ícones novos em `bisbo/assets/hud_icons/` (62 no total): `xp_blue`, `xp_blue_half`,
+  `mat_1` a `mat_3`, `cp_coin` (para o `/camp`), `stat_hp`, `stat_def`, `stat_power`.
+  Sem os emojis, as telas usam a reserva de `[icons]` em `hunting.toml` (⚔️ ❤️ 🛡️).
+
 ### Monster Hunting — entrega MH2.5 (HUD com emojis e ajustes)
 - **HUD com emojis:** barras de vida em segmentos (verde, âmbar abaixo de 30%,
   vermelho no monstro), ícone do monstro e da arma, frascos, cartuchos, medidores,
@@ -336,13 +374,15 @@ bisbo/
     wilds/monster_icons/    ícones dos monstros do Wilds (viram emojis mh_wilds_<monstro>)
     wilds/monster_renders/  renders dos monstros do Wilds (a imagem grande da caçada)
     weapon_icons/           ícones dos 14 tipos de arma (emojis mh_wpn_<tipo>)
-    hud_icons/              os 53 ícones do HUD da caçada (emojis mh_hud_<nome>)
+    hud_icons/              os 62 ícones do HUD e das telas (emojis mh_hud_<nome>)
+    camp/banner.jpg         a imagem do acampamento (menu do /camp)
   hunting/                  Monster Hunting (sem Discord)
     catalog.py              leitor e conferência dos catálogos gerados
     rules.py                tiers, XP do caçador, atributos, preços, bolsa
     repository.py           SQL da ficha, equipamentos, estoque e bolsa
     service.py              ponto de acesso usado pelo cog
     emojis.py               cria os emojis (monstros por região, armas, HUD) ao ligar
+    camp.py                 o /camp: forja, loja de itens e venda ao bot
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
@@ -362,6 +402,7 @@ bisbo/
     casino.py               /cassino ... e /jackpot ... (e o sorteio de segunda)
     admin_tools.py          /admin dar-cp (temporário) e /admin cassino
     hunting.py              /hunter ... (Monster Hunting)
+    camp.py                 /camp (menu do acampamento, forja, loja e venda)
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual
 tests/                      testes com pytest

@@ -1,0 +1,160 @@
+# Textos do /camp (acampamento): o menu, a forja, a loja de itens e a venda ao bot.
+# A Loja do bot chega na próxima parte.
+# As regras de edição estão no começo do common.toml.
+# Nomes de equipamentos e materiais vêm do catálogo gerado, em inglês.
+# Rótulos de botão: até 80 caracteres; opções de menu: até 100.
+
+[menu]
+title = "## Acampamento"
+# Campos: {nivel}, {regioes} (cada região com o tier, já montada)
+subtitle = "-# Caçador nível {nivel} · {regioes}"
+# Saldo, no menu e em cada tela. Campos: {moeda} (ícone e espaço, ou vazio), {carteira}, {banco}
+balance = "-# {moeda}Carteira **{carteira}** · Banco **{banco}**"
+prompt = "O que você quer fazer?"
+# Botões da grade 2×3 (o bot completa com espaços invisíveis para ficarem da mesma largura).
+button_forge = "⚒️ Forja"
+button_shop = "🧪 Loja de itens"
+button_sell = "💰 Vender"
+button_bot_shop = "🛒 Loja do bot"
+button_market = "Mercado · em breve"
+button_palicos = "Palicos · em breve"
+# Enquanto a parte não chega, o botão fica desligado com este rótulo. Campo: {nome}
+soon = "{nome} · em breve"
+button_back = "Voltar"
+expired = "-# Esta tela expirou. Use `/camp` de novo."
+
+[forge]
+title = "## ⚒️ Forja"
+monster_placeholder = "Escolha o monstro"
+# Descrição do monstro no menu. Campos: {tier}, {ranks}
+monster_option = "{tier} · {ranks}"
+item_placeholder = "Escolha o que fabricar"
+weapons = "Armas"
+armor = "Armadura"
+# Antes de escolher o monstro.
+pick_monster = "Escolha um monstro que você já caçou. Cada equipamento pede materiais dele e CP."
+none = "Você ainda não venceu nenhum monstro. Os materiais caem das caçadas: volte depois da primeira vitória."
+pick_item = "Escolha a arma ou a armadura no menu."
+none_kind = "Este monstro não tem esse equipamento neste rank do jogo."
+# Opção do menu de itens. Campos: {marca} ("✅ " quando dá para fazer agora, ou vazio), {nome}, {rank}
+option_craft = "{marca}{nome} · rank {rank}"
+# Campos: {marca}, {antes}, {depois}
+option_upgrade = "{marca}{antes} → {depois} · upgrade"
+# Descrição da opção. Campos: {tipo}, {custo}
+option_description = "{tipo} · {custo}"
+armor_type = "Armadura"
+
+# Cartão do item. Campos: {icone} (ícone do tipo e espaço, ou vazio), {nome}, {tipo}, {rank}, {rank_jogo}
+card_craft = "{icone}**{nome}** · {tipo} · rank {rank} · {rank_jogo}"
+# Campos: {icone}, {antes}, {depois}, {tipo}, {estado} (" · equipada", " · equipado" ou vazio)
+card_upgrade = "{icone}**{antes} → {depois}** · {tipo} · upgrade{estado}"
+equipped_weapon = " · equipada"
+equipped_armor = " · equipado"
+# Atributos, antes e depois. Campos: {icone}, {antes}, {depois}, {diferenca} ("+90", "−30" ou "=")
+power = "{icone} Poder **{antes}** → **{depois}** ({diferenca})"
+power_new = "{icone} Poder **{depois}**"
+hp = "{icone} Vida **{antes}** → **{depois}** ({diferenca})"
+defense = "{icone} Defesa **{antes}** → **{depois}** ({diferenca})"
+# Campo: {atributo}
+attribute = "{atributo}"
+no_attribute = "sem elemento"
+# Campo: {lista}
+resists = "resiste a {lista}"
+weak = "fraco a {lista}"
+no_resists = "sem resistências"
+# Material da receita. Campos: {icones} (monstro e raridade, ou vazio), {nome}, {tem}, {precisa}, {faltam}
+material_ok = "✅ {icones}{nome} · **{tem}** / {precisa}"
+material_missing = "❌ {icones}{nome} · **{tem}** / {precisa} (faltam {faltam})"
+# Custo. Campos: {custo}, {faltam}
+cost_wallet = "Custo **{custo}** · sai da carteira"
+cost_bank = "Custo **{custo}** · sai do banco"
+cost_both = "Custo **{custo}** · sai da carteira e do banco"
+cost_missing = "Custo **{custo}** · ❌ faltam **{faltam}**"
+# Nota do upgrade. Campos: {rank}, {receita}, {custo}
+upgrade_note = "-# Sobe de rank no lugar e continua equipado, se estiver. O rank {rank} do zero pede {receita} e custa {custo}."
+# Item da receita na nota. Campos: {quantidade}, {nome}
+recipe_item = "{quantidade} {nome}"
+recipe_and = " + "
+craft_note = "-# O novo vai para o inventário; equipe pelo `/hunter inventory`."
+# Botões de ação do cartão. Campo: {rank}
+mode_rank = "Rank {rank}"
+mode_upgrade = "Upgrade"
+# Campos: {custo}
+button_craft = "Fabricar · {custo}"
+button_upgrade = "Upgrade · {custo}"
+# Depois de fabricar. Campos: {nome}, {rank}
+done_craft = "✅ Fabricado: **{nome}** (rank {rank}). Está no inventário."
+# Campos: {antes}, {depois}
+done_upgrade = "⬆️ Upgrade feito: {antes} → **{depois}**."
+# Páginas do menu de monstros (mais de 25). Campos: {pagina}, {paginas}
+page = "-# Monstros: página {pagina} de {paginas}"
+
+# Botões de quantidade (loja e venda).
+[quantity]
+plus_1 = "+1"
+plus_5 = "+5"
+plus_10 = "+10"
+all = "Tudo"
+clear = "Zerar"
+
+[shop]
+title = "## 🧪 Loja de itens"
+# Uma linha da lista. Campos: {icone} (desenho e espaço, ou vazio), {nome}, {preco}, {tem}
+line = "{icone}**{nome}** · **{preco}** · você tem {tem}"
+placeholder = "Escolha um item"
+# Opção do menu. Campos: {nome}, {preco}
+option = "{nome} · {preco}"
+# Campos: {tem}, {limite}
+option_description = "você tem {tem} · bolsa até {limite}"
+pick = "Escolha um item no menu e a quantidade nos botões."
+pick_quantity = "Escolha a quantidade nos botões."
+# Campos: {quantidade}, {nome}, {total}, {fica}
+summary = "Comprar **{quantidade} {nome}** · total **{total}** · você fica com {fica}"
+# Campo: {faltam}
+missing = "❌ Faltam **{faltam}** (carteira e banco juntos)."
+# Campos: {limite}, {nome}
+note = "-# A loja vende sempre. O limite de {limite} {nome} vale só para a bolsa de cada caçada."
+# Campo: {total}
+button = "Comprar · {total}"
+# Depois de comprar. Campos: {quantidade}, {nome}, {total}, {tem}
+done = "✅ Comprado: **{quantidade} {nome}** por **{total}**. Você tem {tem}."
+
+[sell]
+title = "## 💰 Vender ao bot"
+materials = "Materiais"
+equipment = "Armas e armaduras"
+placeholder = "Escolha o que vender"
+# Opção do menu. Campos: {nome}, {tem}, {rank}
+option_material = "{nome} · você tem {tem}"
+option_equipment = "{nome} · rank {rank} · você tem {tem}"
+# Descrição. Campos: {preco}, {nivel}, {tipo}
+option_material_description = "{preco} cada · material {nivel}"
+option_equipment_description = "{tipo} · {preco} cada"
+pick = "Escolha no menu o que vender e a quantidade nos botões."
+pick_quantity = "Escolha a quantidade nos botões."
+empty_materials = "Você não tem materiais para vender. Eles caem das caçadas."
+empty_equipment = "Nada para vender: equipado e equipamento inicial não podem ser vendidos."
+# Campos: {quantidade}, {nome}, {total}
+summary = "Vender **{quantidade} {nome}** · você recebe **{total}** na carteira"
+note = "-# O bot paga barato e revende por 3× o preço na Loja do bot. Vender para outro caçador vai sair melhor quando o mercado chegar."
+note_equipment = "-# Equipado e equipamento inicial não podem ser vendidos. Arma e armadura: 30% do custo de fabricar."
+# Campo: {total}
+button = "Vender · +{total}"
+# Depois de vender. Campos: {quantidade}, {nome}, {total}
+done = "💰 Vendido: **{quantidade} {nome}** por **{total}**, na carteira."
+# Páginas do menu (mais de 25). Campos: {pagina}, {paginas}
+page = "-# Página {pagina} de {paginas}"
+
+[errors]
+title = "Acampamento"
+forge_unknown = "Esse equipamento não está na forja."
+forge_nothing_to_upgrade = "Você não tem esse equipamento abaixo do rank 3 para fazer o upgrade."
+# Campos: {nome}, {faltam}
+forge_no_materials = "Faltam **{faltam} {nome}**."
+# Campos: {preco}, {faltam}
+forge_no_cp = "Faltam **{faltam}** para pagar **{preco}** (carteira e banco juntos)."
+# Campo: {maximo}
+camp_bad_quantity = "A quantidade vai de 1 a {maximo} por vez."
+# Campos: {nome}, {tem}
+camp_not_enough = "Você só tem **{tem} {nome}**."
+camp_cannot_sell = "Isso não pode ser vendido (equipado ou equipamento inicial)."

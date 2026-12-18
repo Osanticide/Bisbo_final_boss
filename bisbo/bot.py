@@ -17,11 +17,12 @@ from bisbo.database.migrations import apply_migrations
 from bisbo.database.pool import Database
 from bisbo.economy.repository import EconomyRepository
 from bisbo.economy.service import EconomyService
+from bisbo.hunting.camp import CampService
 from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.emojis import build_specs, old_emoji_name, sync_emojis
+from bisbo.hunting.hunts import HuntManager
 from bisbo.hunting.repository import HuntingRepository
 from bisbo.hunting.service import HuntingService
-from bisbo.hunting.hunts import HuntManager
 from bisbo.jobs.repository import JobRepository
 from bisbo.jobs.service import JobService
 from bisbo.profiles.leveling import LevelProgress
@@ -47,6 +48,7 @@ EXTENSIONS = (
     "bisbo.cogs.casino",
     "bisbo.cogs.hunting",
     "bisbo.cogs.hunt",
+    "bisbo.cogs.camp",
     "bisbo.cogs.admin_tools",  # temporário (sai com a CLI)
 )
 
@@ -134,6 +136,7 @@ class BisboBot(commands.Bot):
         self._casino: CasinoService | None = None
         self._hunting: HuntingService | None = None
         self._hunts: HuntManager | None = None
+        self._camp: CampService | None = None
         self._shutdown_hooks: list[ShutdownHook] = []
 
     # --- acesso aos serviços ------------------------------------------------
@@ -185,6 +188,12 @@ class BisboBot(commands.Bot):
         if self._hunting is None:
             raise RuntimeError("O serviço do Monster Hunting ainda não foi iniciado.")
         return self._hunting
+
+    @property
+    def camp(self) -> CampService:
+        if self._camp is None:
+            raise RuntimeError("O serviço do /camp ainda não foi iniciado.")
+        return self._camp
 
     @property
     def hunts(self) -> HuntManager:
@@ -358,6 +367,7 @@ class BisboBot(commands.Bot):
         hunting_repository = HuntingRepository(self.db.pool)
         self._hunting = HuntingService(self.hunting_catalog, hunting_repository)
         self._hunts = HuntManager(self.hunting_catalog, self._hunting, hunting_repository)
+        self._camp = CampService(self._hunting, hunting_repository, economy_repository, bot_user_id=self.user.id)
         await self._sync_monster_emojis()
         # Títulos de nível retroativos (inclusive os recém-criados no catálogo).
         await self._titles.grant_all_level_titles()

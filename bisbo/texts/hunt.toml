@@ -260,17 +260,21 @@ turn_many = "{n} turnos"
 drops_title = "**Drops**"
 # Campos: {nome}, {quantidade}, {nivel}
 drop = "{nome} ×{quantidade} · material {nivel}"
+# Com o ícone do monstro e o da raridade. Campos: {icones}, {nome}, {quantidade}
+drop_icons = "{icones} **{nome}** ×{quantidade}"
 no_drops = "Nenhum material desta vez."
 # Campo: {xp}
 hunter_xp = "**XP de caçador** +{xp}"
-# Campos: {barra}, {nivel}, {atual}, {proximo}
-hunter_bar = "`{barra}` nível {nivel} · {atual} / {proximo}"
+# Campos: {barra} (emojis, ou a barra de texto em código), {nivel}, {atual}, {proximo}
+hunter_bar = "{barra} nível {nivel} · {atual} / {proximo}"
 # Campo: {nivel}
 level_up = "⬆️ Subiu para o **nível {nivel}** de caçador!"
 # Campo: {xp}
 social_xp = "**XP de perfil** +{xp}"
 # Campos: {nome}, {quantidade}
 item = "{nome} ×{quantidade}"
+# Com o desenho do item. Campos: {icone}, {quantidade}
+item_icon = "{icone} ×{quantidade}"
 # Campo: {itens}
 items_used = "-# Itens gastos: {itens}"
 # Campo: {quando} (contagem do Discord)

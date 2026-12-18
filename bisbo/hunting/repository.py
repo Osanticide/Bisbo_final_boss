@@ -11,7 +11,9 @@ from typing import TYPE_CHECKING, Any
 from bisbo.hunting.models import Equipment, Hunter
 
 if TYPE_CHECKING:
-    import asyncpg
+    from decimal import Decimal
+
+import asyncpg
 
 
 class HuntingRepository:
@@ -140,6 +142,15 @@ class HuntingRepository:
         # Se estava equipado, a chave estrangeira deixa o espaço vazio (ON DELETE SET NULL).
         await connection.execute(
             "DELETE FROM hunter_equipment WHERE id = $1 AND user_id = $2;", equipment_id, user_id
+        )
+
+    async def set_equipment_rank(
+        self, connection: asyncpg.Connection, user_id: int, equipment_id: int, rank: int
+    ) -> None:
+        """Upgrade no lugar: o mesmo equipamento (e o mesmo id, então continua equipado) sobe de rank."""
+
+        await connection.execute(
+            "UPDATE hunter_equipment SET rank = $3 WHERE id = $1 AND user_id = $2;", equipment_id, user_id, rank
         )
 
     async def equip(self, connection: asyncpg.Connection, user_id: int, equipment: Equipment) -> None:
@@ -374,6 +385,45 @@ class HuntingRepository:
             top["monster_key"] if top else "",
             int(top["wins"]) if top else 0,
         )
+
+    # --- Loja do bot ---------------------------------------------------------------------------
+
+    async def add_bot_stock(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        kind: str,
+        item_key: str,
+        rank: int,
+        unit_paid: Decimal,
+        quantity: int,
+        seller_id: int,
+    ) -> None:
+        """Guarda o que o bot comprou de um caçador (a Loja do bot revende)."""
+
+        await connection.execute(
+            """
+            INSERT INTO bot_shop_stock (kind, item_key, rank, unit_paid, quantity, seller_id)
+            VALUES ($1, $2, $3, $4, $5, $6);
+            """,
+            kind,
+            item_key,
+            rank,
+            unit_paid,
+            quantity,
+            seller_id,
+        )
+
+    async def hunted_tiers(self, user_id: int) -> dict[str, set[int]]:
+        """Monstros com pelo menos uma vitória: monstro -> tiers em que venceu."""
+
+        rows = await self._pool.fetch(
+            "SELECT monster_key, tier FROM hunt_counts WHERE user_id = $1 AND victories > 0;", user_id
+        )
+        out: dict[str, set[int]] = {}
+        for row in rows:
+            out.setdefault(row["monster_key"], set()).add(row["tier"])
+        return out
 
     async def purge_history(self, days: int) -> int:
         result = await self._pool.execute(

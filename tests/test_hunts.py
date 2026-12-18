@@ -284,6 +284,17 @@ def test_texto_do_resumo(manager):
     assert "Derrota" in text and "caçar de novo" in text and "Drops" not in text and "0 turnos" in text
 
 
+def test_resumo_com_emojis(manager):
+    icons = _real_icons()
+    session = run(manager.start(1, "wilds", 1, random.Random(40)))
+    session.items_used = {"potion": 2}
+    outcome = run(manager.finish(session, "vitoria", random.Random(41)))
+    text = "\n".join(tx.summary_blocks(TEXTS, CATALOG, session, outcome, 1800000000, icons))
+    monster = session.combat.monster.key
+    assert f"<:mh_wilds_{monster}:" in text and "<:mh_hud_mat_" in text and "<:mh_hud_xp_blue" in text
+    assert "<:mh_hud_item_potion:1234567890123456789> ×2" in text and "`" not in text
+
+
 # --- MH2.5: HUD com emojis, modo compacto, histórico na ficha ------------------------------------
 
 
