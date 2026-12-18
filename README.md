@@ -150,6 +150,24 @@ sobre um núcleo comum.
   perde a aposta. Se o bot reiniciar com jogos abertos, a aposta volta
   ("Devolução" no extrato).
 
+### Monster Hunting — entrega MH3.5a (mercado entre caçadores)
+- **Mercado** no `/camp` (o botão deixou de ser "em breve"), com três modos:
+  - **Comprar:** abas Materiais e Armas e armaduras; o mesmo item de vários vendedores
+    aparece numa linha só, com "À venda por: Ana (5), Beto (4)". Compra parcial, do anúncio
+    mais antigo ao mais novo; ninguém compra de si mesmo.
+  - **Anunciar:** as mesmas regras da venda ao bot (equipado e inicial não entram). O item
+    sai do inventário. Preço fixo de 2× o que o bot pagaria (material 1 do tier 1: 34 CP).
+    Até 10 anúncios ativos por caçador.
+  - **Meus anúncios:** lista com quando cada um vence e o botão Tirar do mercado.
+- **Dinheiro:** o comprador paga pelo plano da loja; cada vendedor recebe 90% da parte dele
+  e os 10% vão para o Bisbo. No `/extrato`: Mercado (compra e venda) e Taxa do mercado.
+- **Vencimento:** em 7 dias o item volta sozinho ao inventário (manutenção de minuto em
+  minuto no cog do `/camp`).
+- **Aviso por mensagem direta** ao vendedor quando vende ou vence (quem bloqueia mensagens
+  do servidor só fica sem o aviso).
+- Migração `018_market.sql`; apagar a ficha apaga os anúncios. Ícone novo `ui_market`
+  (71 ícones no total).
+
 ### Monster Hunting — entrega MH3d (Loja do bot)
 - **Loja do bot** no `/camp`: vende só o que os caçadores venderam ao bot nesta semana, por
   3× o que ele pagou (material 1 do tier 1: 17 → 51 CP). Abas Materiais e Armas e
@@ -402,6 +420,7 @@ bisbo/
     service.py              ponto de acesso usado pelo cog
     emojis.py               cria os emojis (monstros por região, armas, HUD) ao ligar
     camp.py                 o /camp: forja, loja de itens, venda ao bot e Loja do bot
+    market.py               o mercado entre caçadores (anúncios, compra, vencimento)
   titles/                   inventário de títulos, níveis, equipar, comprar
   colors/                   inventário de cores, cor livre, escolher, comprar
   jobs/                     empregos: salário, níveis, intervalo, contratos
@@ -421,7 +440,7 @@ bisbo/
     casino.py               /cassino ... e /jackpot ... (e o sorteio de segunda)
     admin_tools.py          /admin dar-cp (temporário) e /admin cassino
     hunting.py              /hunter ... (Monster Hunting)
-    camp.py                 /camp (menu do acampamento, forja, lojas e venda)
+    camp.py                 /camp (acampamento: forja, lojas, venda e mercado)
   texts/                    textos do bot (TOML) e a lista do que cada um aceita
   ui/                       embeds e formatação visual
 tests/                      testes com pytest

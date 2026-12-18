@@ -708,8 +708,8 @@ def ui_shop():
     save(img, "ui_shop")
 
 
-def ui_stall():
-    """Loja do bot: barraca com toldo listrado."""
+def ui_stall(name="ui_stall", stripe="#e5533d"):
+    """Loja do bot: barraca com toldo listrado (vermelho). O mercado usa a mesma, em azul."""
     img, d = new()
     rrect(d, [110, 220, 130, 460], 8, "#8a5a36", width=14)
     rrect(d, [382, 220, 402, 460], 8, "#8a5a36", width=14)
@@ -717,14 +717,14 @@ def ui_stall():
     poly(d, [(60, 230), (110, 70), (402, 70), (452, 230)], "#eef0f3")
     for i in range(4):
         x0, x1 = 110 + i * 73, 110 + i * 73 + 36
-        d.polygon([(x0, 70), (x1, 70), (x1 + (x1 - 256) * 0.17 + 0, 230), (x0 + (x0 - 256) * 0.17, 230)], fill="#e5533d")
+        d.polygon([(x0, 70), (x1, 70), (x1 + (x1 - 256) * 0.17 + 0, 230), (x0 + (x0 - 256) * 0.17, 230)], fill=stripe)
     poly(d, [(60, 230), (110, 70), (402, 70), (452, 230)], None)
     for i in range(5):
         cx = 92 + i * 82
-        d.pieslice([cx - 41, 190, cx + 41, 272], 0, 180, fill="#e5533d" if i % 2 == 0 else "#eef0f3", outline=OL, width=14)
+        d.pieslice([cx - 41, 190, cx + 41, 272], 0, 180, fill=stripe if i % 2 == 0 else "#eef0f3", outline=OL, width=14)
     circle(d, 200, 312, 22, "#e8b931", width=12)
-    circle(d, 300, 312, 22, "#3d8bff", width=12)
-    save(img, "ui_stall")
+    circle(d, 300, 312, 22, "#3d8bff" if name == "ui_stall" else "#3fbf5f", width=12)
+    save(img, name)
 
 
 ui_backpack()
@@ -735,5 +735,6 @@ ui_warning()
 ui_forge()
 ui_shop()
 ui_stall()
+ui_stall("ui_market", "#3d8bff")
 
 print(len(list(OUTDIR.glob("*.png"))), "ícones em", OUTDIR)

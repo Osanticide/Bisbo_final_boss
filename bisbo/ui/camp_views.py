@@ -1,5 +1,5 @@
 """Telas do /camp (Components V2): o menu com a imagem do acampamento, a forja, a loja de
-itens, a venda ao bot e a Loja do bot.
+itens, a venda ao bot, a Loja do bot e o mercado entre caçadores.
 
 Uma mensagem só (só quem usou vê): os botões trocam a tela no lugar. A imagem aparece
 só no menu; ao entrar na forja ela sai da mensagem, e volta com o Voltar.
@@ -7,6 +7,7 @@ só no menu; ao entrar na forja ela sai da mensagem, e volta com o Voltar.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 import discord
@@ -22,6 +23,7 @@ from bisbo.hunting.camp import (
     ShopLine,
 )
 from bisbo.hunting.emojis import ASSETS_DIR, EmojiSet
+from bisbo.hunting.market import MarketGroup, MarketService, MyListing
 from bisbo.hunting.service import HuntingError, HuntingService
 from bisbo.texts import Texts
 from bisbo.ui import camp_text as ct
@@ -68,6 +70,9 @@ class CampView(OwnedLayout):
         header: str,
         balance: Balance,
         has_banner: bool,
+        market: MarketService | None = None,
+        name_of: Callable[[int], str | None] = lambda _user_id: None,
+        notify: Callable[[int, str], Awaitable[None]] | None = None,
     ):
         super().__init__(texts, owner_id, timeout=CAMP_TIMEOUT)
         self.color = color
@@ -77,6 +82,17 @@ class CampView(OwnedLayout):
         self.header = header
         self.balance = balance
         self.has_banner = has_banner
+        self.market = market
+        self.name_of = name_of  # nome do caçador no servidor (para "À venda por")
+        self.notify = notify  # mensagem direta ao vendedor
+        # mercado
+        self.market_mode = "buy"
+        self.market_tab = "materials"
+        self.market_groups: list[MarketGroup] = []
+        self.market_listable: list[SellLine] = []
+        self.market_mine: list[MyListing] = []
+        self.market_key: str | None = None
+        self.market_page = 0
         self.screen = "menu"
         self.notice = ""
         # forja
@@ -117,6 +133,7 @@ class CampView(OwnedLayout):
             "shop": self._shop_items,
             "sell": self._sell_items,
             "bot_shop": self._bot_items,
+            "market": self._market_items,
         }
         items = screens[self.screen]()
         if self.expired:
@@ -147,7 +164,10 @@ class CampView(OwnedLayout):
             self._button(labels[2], self._open_sell, emoji=icon(ic.SELL)),
             self._button(labels[3], self._open_bot_shop, emoji=icon(ic.BOT_SHOP)),
         ]
-        buttons += [self._button(label, self._noop, disabled=True) for label in labels[4:]]
+        buttons.append(
+            self._button(labels[4], self._open_market, emoji=icon(ic.MARKET), disabled=self.market is None)
+        )
+        buttons.append(self._button(labels[5], self._noop, disabled=True))
         for i in range(0, 6, 2):
             items.append(discord.ui.ActionRow(*buttons[i : i + 2]))
         return items
@@ -430,6 +450,132 @@ class CampView(OwnedLayout):
         items.append(discord.ui.ActionRow(buy, back))
         return items
 
+    def _market_items(self) -> list[discord.ui.Item]:
+        from bisbo.hunting import rules
+
+        t = self.texts.get
+        items = self._head("camp.market.title", ic.MARKET)
+        items.append(discord.ui.TextDisplay(t("camp.market.intro")))
+        back = self._button(t("camp.menu.button_back"), self._back)
+        modes = [("buy", t("camp.market.buy")), ("sell", t("camp.market.sell")),
+                 ("mine", t("camp.market.mine", quantidade=len(self.market_mine)))]
+        items.append(
+            discord.ui.ActionRow(
+                *[
+                    self._button(
+                        label, self._set_market_mode(mode),
+                        style=discord.ButtonStyle.primary if mode == self.market_mode else discord.ButtonStyle.secondary,
+                    )
+                    for mode, label in modes
+                ]
+            )
+        )
+
+        if self.market_mode == "mine":
+            if not self.market_mine:
+                items += [discord.ui.TextDisplay(t("camp.market.empty_mine")), discord.ui.ActionRow(back)]
+                return items
+            items.append(discord.ui.TextDisplay(ct.mine_lines(self.texts, self.market_mine)))
+            options = []
+            for listing in self.market_mine[:OPTIONS_PER_PAGE]:
+                label, description = ct.mine_option(self.texts, listing)
+                options.append(
+                    discord.SelectOption(
+                        label=label, value=str(listing.id), description=description,
+                        emoji=_emoji(ct.sell_icon(self.icons, listing)), default=str(listing.id) == self.market_key,
+                    )
+                )
+            select = discord.ui.Select(placeholder=t("camp.market.mine_placeholder"), options=options, disabled=self.expired)
+            select.callback = self._select_market(select)  # type: ignore[method-assign]
+            cancel = self._button(
+                t("camp.market.button_cancel"), self._market_cancel, style=discord.ButtonStyle.danger,
+                disabled=self.market_key is None,
+            )
+            items += [discord.ui.ActionRow(select), discord.ui.ActionRow(cancel, back)]
+            return items
+
+        items.append(
+            discord.ui.ActionRow(
+                *[
+                    self._button(
+                        t(f"camp.market.{tab}"), self._set_market_tab(tab),
+                        style=discord.ButtonStyle.primary if tab == self.market_tab else discord.ButtonStyle.secondary,
+                    )
+                    for tab in ("materials", "equipment")
+                ]
+            )
+        )
+        buying = self.market_mode == "buy"
+        lines = self.market_groups if buying else self.market_listable
+        if not lines:
+            empty = "camp.market.empty_buy" if buying else f"camp.market.empty_sell_{self.market_tab}"
+            items += [discord.ui.TextDisplay(t(empty)), discord.ui.ActionRow(back)]
+            return items
+
+        pages = max(1, -(-len(lines) // OPTIONS_PER_PAGE))
+        self.market_page = max(0, min(self.market_page, pages - 1))
+        shown = lines[self.market_page * OPTIONS_PER_PAGE : (self.market_page + 1) * OPTIONS_PER_PAGE]
+        options = []
+        for line in shown:
+            if buying:
+                label, description = ct.market_option(self.texts, self.camp.catalog, line)
+            else:
+                label, description = ct.market_sell_option(
+                    self.texts, self.camp.catalog, line, self.market.listing_price(line)
+                )
+            options.append(
+                discord.SelectOption(
+                    label=label, value=line.key, description=description,
+                    emoji=_emoji(ct.sell_icon(self.icons, line)), default=line.key == self.market_key,
+                )
+            )
+        placeholder = t("camp.market.buy_placeholder" if buying else "camp.market.sell_placeholder")
+        select = discord.ui.Select(placeholder=placeholder, options=options, disabled=self.expired)
+        select.callback = self._select_market(select)  # type: ignore[method-assign]
+        items.append(discord.ui.ActionRow(select))
+        if pages > 1:
+            items.append(discord.ui.TextDisplay(t("camp.market.page", pagina=self.market_page + 1, paginas=pages)))
+            items.append(
+                discord.ui.ActionRow(
+                    self._button("◀", self._market_page_step(-1), disabled=self.market_page <= 0),
+                    self._button("▶", self._market_page_step(1), disabled=self.market_page >= pages - 1),
+                )
+            )
+
+        line = next((line for line in lines if line.key == self.market_key), None)
+        if line is None:
+            items += [discord.ui.TextDisplay(t("camp.market.pick_buy" if buying else "camp.market.pick_sell")),
+                      discord.ui.ActionRow(back)]
+            return items
+
+        if buying:
+            limit = min(line.available, MAX_QUANTITY)
+            total = line.unit_price * self.quantity
+            items += [
+                discord.ui.TextDisplay(ct.sellers_line(self.texts, line, self.name_of)),
+                self._quantity_row(limit, with_all=True),
+                discord.ui.TextDisplay(ct.market_buy_summary(self.texts, line, self.quantity, self.balance, self.icons)),
+            ]
+            action = self._button(
+                t("camp.market.button_buy", total=ct.cp(total)), self._market_buy, style=discord.ButtonStyle.success,
+                disabled=self.quantity <= 0 or self.balance.total < total,
+            )
+        else:
+            limit = min(line.have, MAX_QUANTITY)
+            price = self.market.listing_price(line)
+            items += [
+                self._quantity_row(limit, with_all=True),
+                discord.ui.TextDisplay(
+                    ct.market_sell_summary(self.texts, line, price, self.quantity, rules.MARKET_MAX_LISTINGS)
+                ),
+            ]
+            action = self._button(
+                t("camp.market.button_sell", quantidade=self.quantity), self._market_sell,
+                style=discord.ButtonStyle.success, disabled=self.quantity <= 0,
+            )
+        items.append(discord.ui.ActionRow(action, back))
+        return items
+
     # --- dados -----------------------------------------------------------------------------------
 
     async def _reload(self, *, mode: str | None = None) -> None:
@@ -462,6 +608,30 @@ class CampView(OwnedLayout):
             self.sell_key, self.quantity = None, 0
         else:
             self.quantity = min(self.quantity, line.have, MAX_QUANTITY)
+
+    async def _reload_market(self) -> None:
+        if self.market is None:
+            return
+        uid = self.owner_id
+        self.balance = await self.camp.balance(uid)
+        self.market_mine = await self.market.my_listings(uid)
+        if self.market_mode == "buy":
+            self.market_groups = await self.market.groups(uid, self.market_tab)
+            lines = self.market_groups
+            limit_of = lambda line: line.available
+        elif self.market_mode == "sell":
+            self.market_listable = await self.market.listable(uid, self.market_tab)
+            lines = self.market_listable
+            limit_of = lambda line: line.have
+        else:
+            if self.market_key not in {str(listing.id) for listing in self.market_mine}:
+                self.market_key = None
+            return
+        line = next((line for line in lines if line.key == self.market_key), None)
+        if line is None:
+            self.market_key, self.quantity = None, 0
+        else:
+            self.quantity = min(self.quantity, limit_of(line), MAX_QUANTITY)
 
     async def _reload_bot(self) -> None:
         self.balance = await self.camp.balance(self.owner_id)
@@ -627,6 +797,92 @@ class CampView(OwnedLayout):
         else:
             self.notice, self.quantity = ct.bot_done(self.texts, result, self.icons), 0
         await self._reload_bot()
+        await self._show(interaction)
+
+    async def _open_market(self, interaction: discord.Interaction) -> None:
+        self.screen, self.notice, self.quantity, self.market_key, self.market_page = "market", "", 0, None, 0
+        try:
+            await self._reload_market()
+        except HuntingError as error:
+            self.notice = error_text(self.texts, error)
+        await self._show(interaction, attachments=[])
+
+    def _set_market_mode(self, mode: str):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.market_mode, self.market_key, self.quantity, self.market_page, self.notice = mode, None, 0, 0, ""
+            await self._reload_market()
+            await self._show(interaction)
+
+        return callback
+
+    def _set_market_tab(self, tab: str):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.market_tab, self.market_key, self.quantity, self.market_page, self.notice = tab, None, 0, 0, ""
+            await self._reload_market()
+            await self._show(interaction)
+
+        return callback
+
+    def _market_page_step(self, step: int):
+        async def callback(interaction: discord.Interaction) -> None:
+            self.market_page += step
+            self.notice = ""
+            await self._show(interaction)
+
+        return callback
+
+    def _select_market(self, select: discord.ui.Select):
+        async def callback(interaction: discord.Interaction) -> None:
+            if select.values[0] != self.market_key:
+                self.market_key, self.quantity = select.values[0], 0
+            self.notice = ""
+            await self._show(interaction)
+
+        return callback
+
+    async def _market_buy(self, interaction: discord.Interaction) -> None:
+        if self.market_key is None or self.quantity <= 0:
+            await interaction.response.defer()
+            return
+        purchase = None
+        try:
+            purchase = await self.market.buy(self.owner_id, self.market_key, self.quantity)
+        except HuntingError as error:
+            self.notice = error_text(self.texts, error)
+        else:
+            self.notice, self.quantity = ct.market_done_buy(self.texts, purchase, self.icons), 0
+        await self._reload_market()
+        await self._show(interaction)
+        if purchase is not None and self.notify is not None:
+            buyer = getattr(interaction.user, "display_name", "") or self.texts.get("camp.market.unknown_seller")
+            for sale in purchase.sales:
+                await self.notify(sale.seller_id, ct.dm_sold(self.texts, purchase.name, sale, buyer))
+
+    async def _market_sell(self, interaction: discord.Interaction) -> None:
+        if self.market_key is None or self.quantity <= 0:
+            await interaction.response.defer()
+            return
+        try:
+            result = await self.market.create_listing(self.owner_id, self.market_key, self.quantity)
+        except HuntingError as error:
+            self.notice = error_text(self.texts, error)
+        else:
+            self.notice, self.quantity = ct.market_done_sell(self.texts, result, self.icons), 0
+        await self._reload_market()
+        await self._show(interaction)
+
+    async def _market_cancel(self, interaction: discord.Interaction) -> None:
+        if self.market_key is None:
+            await interaction.response.defer()
+            return
+        try:
+            returned = await self.market.cancel(self.owner_id, int(self.market_key))
+        except (HuntingError, ValueError) as error:
+            self.notice = error_text(self.texts, error) if isinstance(error, HuntingError) else ""
+        else:
+            self.notice = ct.market_done_cancel(self.texts, returned, self.icons)
+        self.market_key = None
+        await self._reload_market()
         await self._show(interaction)
 
     async def _back(self, interaction: discord.Interaction) -> None:

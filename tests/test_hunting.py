@@ -165,6 +165,7 @@ class FakeRepository:
         self.closes: dict[int, object] = {}
         self.compact: dict[int, bool] = {}
         self.bot_stock: list[dict] = []
+        self.listings: dict[int, dict] = {}
         self._next_id = 1
 
     def _hunter(self, user_id):
@@ -275,6 +276,42 @@ class FakeRepository:
                 self.bot_stock.remove(r)
             taken += use
         return taken
+
+    # mercado
+    async def add_listing(self, connection, **row):
+        row = dict(row, id=self._next_id, created_at=self._next_id)
+        self._next_id += 1
+        self.listings[row["id"]] = row
+        return row["id"]
+
+    async def count_listings(self, connection, seller_id, now):
+        return sum(1 for r in self.listings.values() if r["seller_id"] == seller_id and r["expires_at"] > now)
+
+    async def active_listings(self, now):
+        return sorted((r for r in self.listings.values() if r["expires_at"] > now), key=lambda r: r["id"])
+
+    async def seller_listings(self, seller_id, now):
+        return [r for r in await self.active_listings(now) if r["seller_id"] == seller_id]
+
+    async def lock_listings(self, connection, *, kind, item_key, rank, unit_price, exclude_seller, now):
+        return [
+            dict(r) for r in await self.active_listings(now)
+            if (r["kind"], r["item_key"], r["rank"], r["unit_price"]) == (kind, item_key, rank, unit_price)
+            and r["seller_id"] != exclude_seller
+        ]
+
+    async def lock_listing(self, connection, listing_id):
+        row = self.listings.get(listing_id)
+        return dict(row) if row else None
+
+    async def set_listing_quantity(self, connection, listing_id, quantity):
+        if quantity <= 0:
+            self.listings.pop(listing_id, None)
+        else:
+            self.listings[listing_id]["quantity"] = quantity
+
+    async def expired_listing_ids(self, now):
+        return sorted(i for i, r in self.listings.items() if r["expires_at"] <= now)
 
     async def hunted_tiers(self, user_id):
         out = {}
@@ -653,7 +690,7 @@ def test_todos_os_icones_existem():
         assert data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) < 256 * 1024
         assert struct.unpack(">II", data[16:24]) == (128, 128)  # largura e altura do PNG
         assert len(spec.name) <= 32
-    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 70}
+    assert families == {"monster": len(CATALOG.monsters), "weapon": 14, "hud": 71}
     assert len({spec.name for spec in specs}) == len(specs)  # nomes únicos
 
 

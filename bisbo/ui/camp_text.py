@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from bisbo.economy.models import Balance
 from bisbo.economy.money import format_money
+from bisbo.hunting import rules
 from bisbo.hunting.camp import (
     BotShopLine,
     ForgeMonster,
@@ -19,6 +20,14 @@ from bisbo.hunting.camp import (
 )
 from bisbo.hunting.catalog import HuntingCatalog
 from bisbo.hunting.emojis import EmojiSet
+from bisbo.hunting.market import (
+    ListingResult,
+    MarketGroup,
+    MarketPurchase,
+    MarketSale,
+    MyListing,
+    ReturnedListing,
+)
 from bisbo.hunting.models import HunterSheet
 from bisbo.texts import Texts
 from bisbo.ui import hunting_text as ht
@@ -371,3 +380,123 @@ def bot_done(texts: Texts, result: TradeResult, icons: EmojiSet = NO_ICONS) -> s
         "camp.bot_shop.done", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=result.quantity,
         nome=result.name, total=cp(result.total),
     )
+
+
+# --- mercado entre caçadores -------------------------------------------------------------------
+
+
+def market_option(texts: Texts, catalog: HuntingCatalog, group: MarketGroup) -> tuple[str, str]:
+    price = cp(group.unit_price)
+    if group.kind == "material":
+        label = texts.get("camp.market.option_material", nome=group.name, disponivel=group.available, rank=0)
+        description = texts.get("camp.market.option_material_description", preco=price, nivel=group.level, tipo="")
+    else:
+        label = texts.get("camp.market.option_equipment", nome=group.name, disponivel=group.available, rank=group.rank)
+        kind = catalog.weapon_types[group.type_key].name if group.kind == "weapon" else texts.get("camp.forge.armor_type")
+        description = texts.get("camp.market.option_equipment_description", preco=price, nivel=0, tipo=kind)
+    return ht._cut(label), ht._cut(description)
+
+
+def market_sell_option(texts: Texts, catalog: HuntingCatalog, line: SellLine, price: Decimal) -> tuple[str, str]:
+    if line.kind == "material":
+        label = texts.get("camp.market.sell_option_material", nome=line.name, tem=line.have, rank=0)
+        description = texts.get(
+            "camp.market.sell_option_material_description", preco=cp(price), nivel=line.level, tipo=""
+        )
+    else:
+        label = texts.get("camp.market.sell_option_equipment", nome=line.name, tem=line.have, rank=line.rank)
+        kind = catalog.weapon_types[line.type_key].name if line.kind == "weapon" else texts.get("camp.forge.armor_type")
+        description = texts.get("camp.market.sell_option_equipment_description", preco=cp(price), nivel=0, tipo=kind)
+    return ht._cut(label), ht._cut(description)
+
+
+def sellers_line(texts: Texts, group: MarketGroup, name_of) -> str:
+    """"À venda por: Ana (5), Beto (4)" (do anúncio mais antigo ao mais novo)."""
+
+    names = [
+        texts.get("camp.market.seller", nome=name_of(seller) or texts.get("camp.market.unknown_seller"), quantidade=qty)
+        for seller, qty in group.sellers
+    ]
+    return texts.get("camp.market.sellers", lista=ht.join_list(texts, names))
+
+
+def market_buy_summary(
+    texts: Texts, group: MarketGroup, quantity: int, balance: Balance, icons: EmojiSet = NO_ICONS
+) -> str:
+    note = texts.get("camp.market.buy_note")
+    if quantity <= 0:
+        return "\n".join([texts.get("camp.market.pick_quantity"), note])
+    total = group.unit_price * quantity
+    lines = [texts.get("camp.market.buy_summary", quantidade=quantity, nome=group.name, total=cp(total))]
+    if balance.total < total:
+        lines.append(
+            texts.get("camp.market.missing", icone=ht.icon_prefix(icons.icon(ic.CROSS)), faltam=cp(total - balance.total))
+        )
+    lines.append(note)
+    return "\n".join(lines)
+
+
+def market_sell_summary(texts: Texts, line: SellLine, price: Decimal, quantity: int, maximum: int) -> str:
+    note = texts.get("camp.market.sell_note", maximo=maximum)
+    if quantity <= 0:
+        return "\n".join([texts.get("camp.market.pick_quantity"), note])
+    total = price * quantity
+    receives = total - rules.market_fee(total)
+    summary = texts.get(
+        "camp.market.sell_summary", quantidade=quantity, nome=line.name, preco=cp(price), recebe=cp(receives)
+    )
+    return f"{summary}\n{note}"
+
+
+def mine_lines(texts: Texts, listings: Sequence[MyListing]) -> str:
+    return "\n".join(
+        texts.get(
+            "camp.market.mine_line",
+            nome=listing.name,
+            rank=f" · rank {listing.rank}" if listing.kind != "material" else "",
+            quantidade=listing.quantity,
+            preco=cp(listing.unit_price),
+            vence=f"<t:{int(listing.expires_at.timestamp())}:R>",
+        )
+        for listing in listings
+    )
+
+
+def mine_option(texts: Texts, listing: MyListing) -> tuple[str, str]:
+    name = listing.name if listing.kind == "material" else f"{listing.name} (rank {listing.rank})"
+    return (
+        ht._cut(texts.get("camp.market.mine_option", nome=name, quantidade=listing.quantity)),
+        ht._cut(texts.get("camp.market.mine_option_description", preco=cp(listing.unit_price))),
+    )
+
+
+def market_done_buy(texts: Texts, purchase: MarketPurchase, icons: EmojiSet = NO_ICONS) -> str:
+    return texts.get(
+        "camp.market.done_buy", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=purchase.quantity,
+        nome=purchase.name, total=cp(purchase.total),
+    )
+
+
+def market_done_sell(texts: Texts, result: ListingResult, icons: EmojiSet = NO_ICONS) -> str:
+    return texts.get(
+        "camp.market.done_sell", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=result.quantity,
+        nome=result.name, preco=cp(result.unit_price),
+    )
+
+
+def market_done_cancel(texts: Texts, returned: ReturnedListing, icons: EmojiSet = NO_ICONS) -> str:
+    return texts.get(
+        "camp.market.done_cancel", icone=ht.icon_prefix(icons.icon(ic.CHECK)), quantidade=returned.quantity,
+        nome=returned.name,
+    )
+
+
+def dm_sold(texts: Texts, name: str, sale: MarketSale, buyer: str) -> str:
+    return texts.get(
+        "camp.market_dm.sold", quantidade=sale.quantity, nome=name, comprador=buyer, recebe=cp(sale.received),
+        taxa=cp(sale.fee),
+    )
+
+
+def dm_expired(texts: Texts, returned: ReturnedListing) -> str:
+    return texts.get("camp.market_dm.expired", quantidade=returned.quantity, nome=returned.name)

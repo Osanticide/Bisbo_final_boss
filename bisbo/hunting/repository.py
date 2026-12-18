@@ -403,6 +403,93 @@ class HuntingRepository:
             list(hashes.items()),
         )
 
+    # --- mercado entre caçadores ---------------------------------------------------------------
+
+    async def add_listing(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        seller_id: int,
+        kind: str,
+        item_key: str,
+        rank: int,
+        unit_price: Decimal,
+        quantity: int,
+        expires_at: datetime,
+    ) -> int:
+        return await connection.fetchval(
+            """
+            INSERT INTO market_listings (seller_id, kind, item_key, rank, unit_price, quantity, expires_at)
+            VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id;
+            """,
+            seller_id,
+            kind,
+            item_key,
+            rank,
+            unit_price,
+            quantity,
+            expires_at,
+        )
+
+    async def count_listings(self, connection: asyncpg.Connection, seller_id: int, now: datetime) -> int:
+        return await connection.fetchval(
+            "SELECT count(*) FROM market_listings WHERE seller_id = $1 AND expires_at > $2;", seller_id, now
+        )
+
+    async def active_listings(self, now: datetime) -> list[asyncpg.Record]:
+        return await self._pool.fetch(
+            "SELECT * FROM market_listings WHERE expires_at > $1 ORDER BY created_at, id;", now
+        )
+
+    async def seller_listings(self, seller_id: int, now: datetime) -> list[asyncpg.Record]:
+        return await self._pool.fetch(
+            "SELECT * FROM market_listings WHERE seller_id = $1 AND expires_at > $2 ORDER BY created_at, id;",
+            seller_id,
+            now,
+        )
+
+    async def lock_listings(
+        self,
+        connection: asyncpg.Connection,
+        *,
+        kind: str,
+        item_key: str,
+        rank: int,
+        unit_price: Decimal,
+        exclude_seller: int,
+        now: datetime,
+    ) -> list[asyncpg.Record]:
+        """Anúncios ativos de um item (sem os do comprador), do mais antigo ao mais novo, travados."""
+
+        return await connection.fetch(
+            """
+            SELECT * FROM market_listings
+            WHERE kind = $1 AND item_key = $2 AND rank = $3 AND unit_price = $4
+              AND seller_id <> $5 AND expires_at > $6
+            ORDER BY created_at, id
+            FOR UPDATE;
+            """,
+            kind,
+            item_key,
+            rank,
+            unit_price,
+            exclude_seller,
+            now,
+        )
+
+    async def lock_listing(self, connection: asyncpg.Connection, listing_id: int) -> asyncpg.Record | None:
+        return await connection.fetchrow("SELECT * FROM market_listings WHERE id = $1 FOR UPDATE;", listing_id)
+
+    async def set_listing_quantity(self, connection: asyncpg.Connection, listing_id: int, quantity: int) -> None:
+        if quantity <= 0:
+            await connection.execute("DELETE FROM market_listings WHERE id = $1;", listing_id)
+        else:
+            await connection.execute("UPDATE market_listings SET quantity = $2 WHERE id = $1;", listing_id, quantity)
+
+    async def expired_listing_ids(self, now: datetime) -> list[int]:
+        rows = await self._pool.fetch("SELECT id FROM market_listings WHERE expires_at <= $1 ORDER BY id;", now)
+        return [row["id"] for row in rows]
+
     # --- Loja do bot ---------------------------------------------------------------------------
 
     async def add_bot_stock(

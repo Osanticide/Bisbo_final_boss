@@ -77,6 +77,9 @@ camp_shop_income = "Loja do acampamento · {item} de {outro}"
 camp_sale = "Venda ao bot · {item}"
 bot_shop = "Loja do bot · {item}"
 bot_shop_income = "Loja do bot · {item} de {outro}"
+market_buy = "Mercado · {item} de {outro}"
+market_sale = "Mercado · {item} para {outro}"
+market_fee = "Taxa do mercado · {item} de {outro}"
 
 # Emoji de cada tipo de movimentação.
 [statement.emojis]
@@ -101,6 +104,9 @@ camp_shop_income = "🏛️"
 camp_sale = "💰"
 bot_shop = "🛒"
 bot_shop_income = "🏛️"
+market_buy = "🏪"
+market_sale = "🏪"
+market_fee = "🏛️"
 
 # Mensagens de erro (só quem usou o comando vê).
 # Campos aceitos: {valor}, {saldo}, {conta} ("na carteira" / "no banco")

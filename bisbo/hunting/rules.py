@@ -321,3 +321,21 @@ def bot_shop_week(now: datetime) -> tuple[datetime, datetime]:
     local = now.astimezone(BRASILIA)
     start = (local - timedelta(days=local.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
     return start, start + timedelta(days=7)
+
+
+# --- mercado entre caçadores -------------------------------------------------------------------
+
+MARKET_MARKUP = 2  # o anúncio custa 2× o que o bot pagaria (fixo; oferta e demanda no MH3.5b)
+MARKET_FEE = Decimal("0.10")  # 10% de cada venda vai para o Bisbo
+MARKET_DAYS = 7  # o anúncio vence e o item volta ao inventário
+MARKET_MAX_LISTINGS = 10  # anúncios ao mesmo tempo por caçador
+
+
+def market_price(bot_pays: Decimal) -> Decimal:
+    return bot_pays * MARKET_MARKUP
+
+
+def market_fee(total: Decimal) -> Decimal:
+    """A taxa do Bisbo sobre uma venda, arredondada ao centavo."""
+
+    return (total * MARKET_FEE).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)

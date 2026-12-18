@@ -1,4 +1,5 @@
-# Textos do /camp (acampamento): o menu, a forja, a loja de itens, a venda ao bot e a Loja do bot.
+# Textos do /camp (acampamento): o menu, a forja, a loja de itens, a venda ao bot, a Loja do bot
+# e o mercado entre caçadores.
 # As regras de edição estão no começo do common.toml.
 # Nomes de equipamentos e materiais vêm do catálogo gerado, em inglês.
 # Rótulos de botão: até 80 caracteres; opções de menu: até 100.
@@ -16,7 +17,7 @@ button_forge = "Forja"
 button_shop = "Loja de itens"
 button_sell = "Vender"
 button_bot_shop = "Loja do bot"
-button_market = "Mercado · em breve"
+button_market = "Mercado"
 button_palicos = "Palicos · em breve"
 # Enquanto a parte não chega, o botão fica desligado com este rótulo. Campo: {nome}
 soon = "{nome} · em breve"
@@ -139,7 +140,7 @@ empty_materials = "Você não tem materiais para vender. Eles caem das caçadas.
 empty_equipment = "Nada para vender: equipado e equipamento inicial não podem ser vendidos."
 # Campos: {quantidade}, {nome}, {total}
 summary = "Vender **{quantidade} {nome}** · você recebe **{total}** na carteira"
-note = "-# O bot paga barato e revende por 3× o preço na Loja do bot. Vender para outro caçador vai sair melhor quando o mercado chegar."
+note = "-# O bot paga barato e revende por 3× o preço na Loja do bot. No Mercado, outro caçador paga 2× isso (você fica com 90%)."
 note_equipment = "-# Equipado e equipamento inicial não podem ser vendidos. Arma e armadura: 30% do custo de fabricar."
 # Campo: {total}
 button = "Vender · +{total}"
@@ -168,13 +169,82 @@ empty = "Nada à venda nesta aba: ninguém vendeu isso ao bot desde segunda."
 summary = "Comprar **{quantidade} {nome}** · total **{total}**"
 # Campos: {icone}, {faltam}
 missing = "{icone}Faltam **{faltam}** (carteira e banco juntos)."
-note = "-# O bot só vende o que os caçadores venderam a ele, por 3× o que pagou. Comprar de outro caçador vai sair mais barato quando o mercado chegar."
+note = "-# O bot só vende o que os caçadores venderam a ele, por 3× o que pagou. No Mercado, comprar de outro caçador sai mais barato (2×)."
 # Campo: {total}
 button = "Comprar · {total}"
 # Depois de comprar. Campos: {icone}, {quantidade}, {nome}, {total}
 done = "{icone}Comprado na Loja do bot: **{quantidade} {nome}** por **{total}**."
 # Páginas do menu (mais de 25). Campos: {pagina}, {paginas}
 page = "-# Página {pagina} de {paginas}"
+
+[market]
+title = "## {icone}Mercado"
+intro = "-# Os caçadores vendem entre si pelo preço que o bot define: 2× o que ele pagaria. O vendedor recebe 90%; 10% vão para o Bisbo."
+buy = "Comprar"
+sell = "Anunciar"
+# Campo: {quantidade} (anúncios ativos)
+mine = "Meus anúncios ({quantidade})"
+materials = "Materiais"
+equipment = "Armas e armaduras"
+buy_placeholder = "Escolha o que comprar"
+sell_placeholder = "Escolha o que anunciar"
+mine_placeholder = "Escolha um anúncio para tirar"
+# Opção de compra. Campos: {nome}, {disponivel}, {rank}
+option_material = "{nome} · {disponivel} à venda"
+option_equipment = "{nome} · rank {rank} · {disponivel} à venda"
+# Descrição. Campos: {preco}, {nivel}, {tipo}
+option_material_description = "{preco} cada · material {nivel}"
+option_equipment_description = "{tipo} · {preco} cada"
+# Opção para anunciar. Campos: {nome}, {tem}, {rank}
+sell_option_material = "{nome} · você tem {tem}"
+sell_option_equipment = "{nome} · rank {rank} · você tem {tem}"
+# Descrição. Campos: {preco}, {nivel}, {tipo}
+sell_option_material_description = "{preco} cada no mercado · material {nivel}"
+sell_option_equipment_description = "{tipo} · {preco} cada no mercado"
+# Quem vende o item escolhido. Campo: {lista}
+sellers = "À venda por: {lista}"
+# Um vendedor na lista. Campos: {nome}, {quantidade}
+seller = "{nome} ({quantidade})"
+unknown_seller = "alguém"
+pick_buy = "Escolha no menu o que comprar e a quantidade nos botões."
+pick_sell = "Escolha no menu o que anunciar e a quantidade nos botões."
+pick_quantity = "Escolha a quantidade nos botões."
+empty_buy = "Nada à venda nesta aba agora."
+empty_sell_materials = "Você não tem materiais para anunciar."
+empty_sell_equipment = "Nada para anunciar: equipado e equipamento inicial não entram."
+empty_mine = "Você não tem anúncios no mercado."
+# Compra. Campos: {quantidade}, {nome}, {total}
+buy_summary = "Comprar **{quantidade} {nome}** · total **{total}**"
+# Campos: {icone}, {faltam}
+missing = "{icone}Faltam **{faltam}** (carteira e banco juntos)."
+buy_note = "-# A compra pega do anúncio mais antigo primeiro. Os vendedores recebem uma mensagem direta."
+# Anúncio. Campos: {quantidade}, {nome}, {preco}, {recebe}
+sell_summary = "Anunciar **{quantidade} {nome}** a **{preco}** cada · se tudo vender, você recebe **{recebe}** (já sem os 10%)"
+# Campo: {maximo}
+sell_note = "-# O item sai do inventário enquanto estiver anunciado. Se ninguém comprar em 7 dias, ele volta. Até {maximo} anúncios ao mesmo tempo."
+# Um anúncio meu. Campos: {nome}, {rank} (" · rank 2" ou vazio), {quantidade}, {preco}, {vence}
+mine_line = "**{nome}**{rank} ×{quantidade} · {preco} cada · vence {vence}"
+# Opção do menu para tirar. Campos: {nome}, {quantidade}
+mine_option = "{nome} ×{quantidade}"
+# Campos: {preco}
+mine_option_description = "{preco} cada"
+# Botões. Campo: {total} ou {quantidade}
+button_buy = "Comprar · {total}"
+button_sell = "Anunciar · {quantidade}"
+button_cancel = "Tirar do mercado"
+# Depois de agir. Campos: {icone}, {quantidade}, {nome}, {total} / {preco}
+done_buy = "{icone}Comprado no mercado: **{quantidade} {nome}** por **{total}**."
+done_sell = "{icone}Anunciado: **{quantidade} {nome}** a **{preco}** cada. Vence em 7 dias."
+done_cancel = "{icone}Tirado do mercado: **{quantidade} {nome}** voltou para o inventário."
+# Páginas do menu (mais de 25). Campos: {pagina}, {paginas}
+page = "-# Página {pagina} de {paginas}"
+
+# Mensagens diretas ao vendedor.
+[market_dm]
+# Campos: {quantidade}, {nome}, {comprador}, {recebe}, {taxa}
+sold = "Seu anúncio vendeu no mercado do Monster Hunting: **{quantidade} {nome}** para **{comprador}**. Você recebeu **{recebe}** na carteira (a taxa de 10%, {taxa}, foi para o Bisbo)."
+# Campos: {quantidade}, {nome}
+expired = "Seu anúncio de **{quantidade} {nome}** venceu sem comprador no mercado do Monster Hunting e voltou para o seu inventário."
 
 [errors]
 title = "Acampamento"
@@ -192,3 +262,8 @@ camp_cannot_sell = "Isso não pode ser vendido (equipado ou equipamento inicial)
 bot_shop_gone = "Esse item não está mais na Loja do bot."
 # Campos: {nome}, {tem}
 bot_shop_not_enough = "A Loja do bot só tem **{tem} {nome}** agora."
+market_gone = "Esse anúncio não está mais no mercado."
+# Campos: {nome}, {tem}
+market_not_enough = "O mercado só tem **{tem} {nome}** agora."
+# Campo: {maximo}
+market_full = "Você já tem {maximo} anúncios no mercado. Tire um ou espere vender."

@@ -35,6 +35,9 @@ class EntryKind(StrEnum):
     CAMP_SALE = "camp_sale"  # venda ao bot no /camp (CP criado na hora)
     BOT_SHOP = "bot_shop"  # compra na Loja do bot (o que os caçadores venderam)
     BOT_SHOP_INCOME = "bot_shop_income"  # o Bisbo recebendo o valor da Loja do bot
+    MARKET_BUY = "market_buy"  # compra no mercado entre caçadores
+    MARKET_SALE = "market_sale"  # venda no mercado (o vendedor recebe 90%)
+    MARKET_FEE = "market_fee"  # os 10% de taxa do mercado, para o Bisbo
 
 
 @dataclass(frozen=True, slots=True)
