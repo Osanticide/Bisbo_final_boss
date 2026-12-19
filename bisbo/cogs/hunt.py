@@ -118,10 +118,35 @@ class HuntCog(commands.Cog):
         if extra:
             text = f"{text}\n{extra}"
         embed = error_embed(self.texts, text, title=self.texts.get("hunting.errors.title"))
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(embed=embed, ephemeral=True)
+            else:
+                await interaction.response.send_message(embed=embed, ephemeral=True)
+        except discord.HTTPException:  # o clique já expirou: o aviso não chega, mas o bot segue
+            log.info("Aviso de erro não entregue (%s) para %s", key, interaction.user.id)
+
+    @staticmethod
+    async def _ack(interaction: discord.Interaction) -> bool:
+        """Confirma o clique na hora (o Discord dá só 3 s). Depois a tela é editada com _edit."""
+
         if interaction.response.is_done():
-            await interaction.followup.send(embed=embed, ephemeral=True)
-        else:
-            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return True
+        try:
+            await interaction.response.defer()
+            return True
+        except discord.HTTPException:
+            log.info("Clique expirado antes de responder (%s)", interaction.user.id)
+            return False
+
+    @staticmethod
+    async def _edit(interaction: discord.Interaction, view: discord.ui.LayoutView) -> None:
+        """Atualiza a mensagem do botão já confirmado (vale por 15 min)."""
+
+        try:
+            await interaction.edit_original_response(view=view)
+        except discord.HTTPException:
+            log.warning("Não consegui atualizar a tela de %s", interaction.user.id)
 
     def _view(self, session: HuntSession, color: discord.Color, *, final: str = "") -> HuntView:
         return HuntView(
@@ -479,20 +504,22 @@ class HuntCog(commands.Cog):
         if session is None or not session.between or (message and message.id != session.message_id):
             await self._error(interaction, "hunt_over")
             return
+        if not await self._ack(interaction):
+            return
         async with session.lock:
             if not session.between:
                 await self._error(interaction, "hunt_over")
                 return
             color = await self.bot.person_color(user_id)
             if command == "giveup":
-                await interaction.response.edit_message(view=self._break_view(session, color, confirm=True))
+                await self._edit(interaction, self._break_view(session, color, confirm=True))
                 return
             if command == "giveup:confirm":
-                await interaction.response.edit_message(view=self._break_view(session, color, final="gave_up"))
+                await self._edit(interaction, self._break_view(session, color, final="gave_up"))
                 await self._finish(session, "desistencia")
                 return
             if command == "next":
-                await interaction.response.edit_message(view=self._break_view(session, color, final="next"))
+                await self._edit(interaction, self._break_view(session, color, final="next"))
                 thread = await self._thread(session) or interaction.channel
                 try:
                     new = await self.hunts.next_trial_fight(session)
@@ -534,6 +561,8 @@ class HuntCog(commands.Cog):
         if session is None or session.paused or session.finished or (message and message.id != session.message_id):
             await self._error(interaction, "hunt_over")
             return
+        if not await self._ack(interaction):  # confirma antes de esperar a vez (outro clique, turno automático)
+            return
         async with session.lock:
             if session.finished or session.paused:
                 await self._error(interaction, "hunt_over")
@@ -541,24 +570,24 @@ class HuntCog(commands.Cog):
             color = await self.bot.person_color(user_id)
             if command == "compact":
                 await self.hunts.set_compact(session, not session.compact)
-                await interaction.response.edit_message(view=self._view(session, color))
+                await self._edit(interaction, self._view(session, color))
                 return
             if command.startswith("mode:"):
                 session.mode = command.removeprefix("mode:")
                 session.confirm_giveup = False
-                await interaction.response.edit_message(view=self._view(session, color))
+                await self._edit(interaction, self._view(session, color))
                 return
             if command == "pause":
                 self._stop_clock(user_id)
                 await self.hunts.pause(session)
-                await interaction.response.edit_message(view=self._view(session, color, final="paused"))
+                await self._edit(interaction, self._view(session, color, final="paused"))
                 return
             if command == "giveup":
                 session.confirm_giveup = True
-                await interaction.response.edit_message(view=self._view(session, color))
+                await self._edit(interaction, self._view(session, color))
                 return
             if command == "giveup:confirm":
-                await interaction.response.edit_message(view=self._view(session, color, final="gave_up"))
+                await self._edit(interaction, self._view(session, color, final="gave_up"))
                 await self._finish(session, "desistencia")
                 return
             if command.startswith("action:"):
@@ -570,11 +599,11 @@ class HuntCog(commands.Cog):
                     return
                 if session.finished:
                     result = self.hunts.result_of(session)
-                    await interaction.response.edit_message(view=self._view(session, color, final=FINAL_SCREENS[result]))
+                    await self._edit(interaction, self._view(session, color, final=FINAL_SCREENS[result]))
                     await self._finish(session, result)
                     return
                 self._start_clock(session)
-                await interaction.response.edit_message(view=self._view(session, color))
+                await self._edit(interaction, self._view(session, color))
 
     # --- fim da caçada -------------------------------------------------------------------------
 
